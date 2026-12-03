@@ -1,0 +1,149 @@
+@extends('layouts.app', ['title' => 'Ringkasan Nasabah · Bank Sampah Sahabat Ibu', 'dataView' => 'home', 'pageTitle' => 'Ringkasan nasabah'])
+
+@section('content')
+<small class="kick">Dashboard</small>
+<h1>Halo, <em>{{ $user->name }}</em></h1>
+<p class="lead">Nomor nasabah: <b>{{ $nasabah->nomor_nasabah }}</b></p>
+
+<x-alat tool="scan" plat="Cek saldo">
+    <x-slot:layar>
+        <small>Saldo tersedia</small>
+        <b class="angka" data-hitung="{{ $nasabah->saldo_tersedia }}" data-awalan="Rp ">Rp {{ number_format($nasabah->saldo_tersedia, 0, ',', '.') }}</b>
+        <div class="kisi blade-mt-14px" >
+            <div>
+                <small>Sedang ditahan</small>
+                <b class="angka kecil kuning" data-hitung="{{ $nasabah->saldo_ditahan }}" data-awalan="Rp ">Rp {{ number_format($nasabah->saldo_ditahan, 0, ',', '.') }}</b>
+            </div>
+            <div>
+                <small>Total berat setoran</small>
+                <b class="angka kecil" data-hitung="{{ $totalBeratSetoran }}" data-desimal="2" data-akhiran=" kg">{{ number_format($totalBeratSetoran, 2, ',', '.') }} kg</b>
+            </div>
+            <div>
+                <small>Total setoran</small>
+                <b class="angka kecil" data-hitung="{{ $totalNilaiSetoran }}" data-desimal="2" data-awalan="Rp ">Rp {{ number_format($totalNilaiSetoran, 2, ',', '.') }}</b>
+            </div>
+        </div>
+    </x-slot:layar>
+
+    <div class="deret">
+        <a href="{{ route('nasabah.penarikan.index') }}" class="key r besar">Ajukan penarikan</a>
+        <a href="{{ route('nasabah.setoran.index') }}" class="key p">Riwayat setoran</a>
+        <a href="{{ route('nasabah.katalog.index') }}" class="key p">Harga hari ini</a>
+    </div>
+</x-alat>
+
+@php
+    $totalSaldo = max(0.0, (float) $nasabah->saldo);
+    $ditahan = (float) $nasabah->saldo_ditahan;
+@endphp
+<div class="dash">
+    <section class="kartu g s6">
+        <h3>Saldo saya</h3>
+        <p class="sub">Total saldo: <span data-hitung="{{ $totalSaldo }}" data-awalan="Rp ">Rp {{ number_format($totalSaldo, 0, ',', '.') }}</span></p>
+        <x-progres label="Tersedia untuk ditarik" :nilai="max(0, $totalSaldo - $ditahan)" :maks="max(1, $totalSaldo)"
+                   :teks="'Rp '.number_format(max(0, $totalSaldo - $ditahan), 0, ',', '.')" :hitung="max(0, $totalSaldo - $ditahan)" hitung-awalan="Rp " />
+        <x-progres label="Sedang ditahan" :nilai="$ditahan" :maks="max(1, $totalSaldo)"
+                   :teks="'Rp '.number_format($ditahan, 0, ',', '.')" :hitung="$ditahan" hitung-awalan="Rp " warna="kuning" />
+        <dl class="mini-stat">
+            <div><dt>Kali setor</dt><dd data-hitung="{{ $jumlahTransaksiSetoran }}">{{ $jumlahTransaksiSetoran }}</dd></div>
+            <div><dt>Total berat</dt><dd data-hitung="{{ $totalBeratSetoran }}" data-desimal="2" data-akhiran=" kg">{{ number_format($totalBeratSetoran, 2, ',', '.') }} kg</dd></div>
+            <div><dt>Rata-rata setoran</dt><dd data-hitung="{{ $jumlahTransaksiSetoran > 0 ? $totalNilaiSetoran / $jumlahTransaksiSetoran : 0 }}" data-awalan="Rp ">Rp {{ number_format($jumlahTransaksiSetoran > 0 ? $totalNilaiSetoran / $jumlahTransaksiSetoran : 0, 0, ',', '.') }}</dd></div>
+            <div><dt>Setor terakhir</dt><dd>{{ $setoranTerbaru->first()?->tanggal?->format('d/m/Y') ?? '-' }}</dd></div>
+        </dl>
+    </section>
+    <section class="kartu g s6">
+        <x-donat judul="Sampah yang pernah saya setor" satuan="kg" :hitung="true" :items="$rekapJenis->map(fn ($r) => ['label' => $r->nama, 'nilai' => $r->total_berat])->all()" />
+    </section>
+    <section class="kartu g">
+        <x-batang judul="Nilai setoran saya 6 bulan terakhir" awalan="Rp " tinggi="120" :hitung="true" :items="collect($grafikBulan)->map(fn ($b) => ['label' => $b['label'], 'nilai' => $b['nilai']])->all()" />
+    </section>
+</div>
+
+<div class="tabs" data-tabs>
+    <section data-tab="Setoran terbaru" data-tab-id="setoran" data-tab-n="{{ $setoranTerbaru->count() }}">
+    <h2>Setoran terbaru</h2>
+    <div class="tbl">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Tanggal</th>
+                    <th>Total berat</th>
+                    <th>Nilai (Rp)</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($setoranTerbaru as $setoran)
+                    <tr>
+                        <td><b>{{ $setoran->kode }}</b></td>
+                        <td>{{ $setoran->tanggal->format('d/m/Y') }}</td>
+                        <td>{{ number_format($setoran->total_berat, 2, ',', '.') }} kg</td>
+                        <td>Rp {{ number_format($setoran->total_nilai, 2, ',', '.') }}</td>
+                        <td>
+                            <span class="pill {{ $setoran->status === 'berhasil' ? 'ok' : 'no' }}">
+                                {{ ucfirst($setoran->status) }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ route('nasabah.setoran.show', $setoran) }}" class="btn o sm blade-td-none" >Detail</a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6">Belum ada setoran yang tercatat.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    </section>
+    <section data-tab="Penarikan aktif" data-tab-id="penarikan" data-tab-n="{{ $penarikanAktif->count() }}">
+    <h2>Pengajuan penarikan aktif</h2>
+    @if($penarikanAktif->isNotEmpty())
+        <div class="tbl">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Diajukan</th>
+                        <th>Nominal</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($penarikanAktif as $tarik)
+                        <tr>
+                            <td><b>{{ $tarik->kode }}</b></td>
+                            <td>{{ $tarik->diajukan_pada->format('d/m/Y H:i') }}</td>
+                            <td><b>Rp {{ number_format($tarik->nominal, 0, ',', '.') }}</b></td>
+                            <td>
+                                <span class="pill {{ $tarik->status === 'disetujui' ? 'ok' : '' }}">
+                                    {{ ucfirst($tarik->status) }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($tarik->status === 'menunggu')
+                                    <form method="POST" action="{{ route('nasabah.penarikan.batalkan', $tarik) }}"  class="blade-m-0" >
+                                        @csrf
+                                        <button class="btn o sm" type="submit" onclick="return confirm('Batalkan pengajuan penarikan ini?')">
+                                            Batalkan
+                                        </button>
+                                    </form>
+                                @elseif($tarik->metode === 'transfer')
+                                    <small  class="blade-c-var-em" >Sedang diproses untuk transfer</small>
+                                @else
+                                    <small  class="blade-c-var-em" >Silakan temui pengurus untuk menerima uang</small>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @else
+        <p class="lead">Belum ada pengajuan penarikan yang aktif.</p>
+    @endif
+    </section>
+</div>
+@endsection
