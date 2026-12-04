@@ -1,6 +1,6 @@
 if(!window.THREE)document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:20;left:16px;right:16px;bottom:16px;padding:14px 18px;border-radius:16px;background:#3a2a10;color:#fff;font:700 15px sans-serif;text-align:center">Tampilan 3D gagal dimuat. Periksa koneksi internet, lalu <a href="" style="color:#f3c64f">muat ulang halaman</a>.</div>')
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
-const fmt=k=>k.toFixed(2).replace('.',',');
+const fmt=k=>Number(k).toFixed(2).replace('.',',');
 const $=id=>document.getElementById(id);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
 const J={Plastik:{h:3000,c:0x6fb4e6,d:'Botol PET bersih, tanpa tutup & label'},Kertas:{h:2000,c:0xd9b27a,d:'Kertas & kardus kering, diikat rapi'},Logam:{h:5000,c:0xaab3bb,d:'Kaleng & besi, sisa isi dibersihkan'}};

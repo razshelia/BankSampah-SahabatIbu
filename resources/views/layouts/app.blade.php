@@ -148,7 +148,7 @@
     <script id="garasi-data" type="application/json">{!! json_encode($garasiData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <script>window.GARASI = JSON.parse(document.getElementById('garasi-data').textContent);</script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-    <script defer src="{{ asset('assets/js/inti.js') }}"></script>
+    <script defer src="{{ asset('assets/js/inti.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/dekor.js') }}"></script>
     <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
     <script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>
