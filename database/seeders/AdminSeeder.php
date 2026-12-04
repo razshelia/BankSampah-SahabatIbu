@@ -10,10 +10,10 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $nama     = (string) config('bank_sampah.admin.nama');
-        $email    = (string) config('bank_sampah.admin.email');
-        $password = (string) config('bank_sampah.admin.password');
-        $reset    = (bool) config('bank_sampah.admin.reset_password');
+        $nama     = (string) config('app.bank_sampah.admin.nama');
+        $email    = (string) config('app.bank_sampah.admin.email');
+        $password = (string) config('app.bank_sampah.admin.password');
+        $reset    = (bool) config('app.bank_sampah.admin.reset_password');
 
         if ($email === '' || $password === '') {
             throw new RuntimeException('Isi ADMIN_EMAIL dan ADMIN_PASSWORD di berkas .env sebelum menjalankan seeder '

@@ -5,7 +5,7 @@
 <h1>Profil <em>Ibu</em></h1>
 <p class="lead">
     <b>{{ $user->name }}</b> · {{ $nasabah->nomor_nasabah }} · {{ $user->email }}
-    <span class="pill ok blade-ml-8px" >{{ ucfirst($user->status->value) }}</span>
+    <span class="pill ok blade-ml-8px" >{{ ucfirst($user->status) }}</span>
 </p>
 
 <form class="form-profil-nasabah" method="POST" action="{{ route('nasabah.profile.update') }}" novalidate>

@@ -26,7 +26,7 @@ php artisan db:seed
 
 Seeder awal membuat akun pengurus, jenis sampah Kertas, Botol Plastik, dan Logam, serta harga awal berupa contoh. Harga yang sudah ditetapkan pengurus tidak akan ditimpa saat seeder dijalankan lagi. Pengurus perlu mengganti kata sandi setelah login pertama.
 
-Alamat email dan kata sandi pengurus berasal dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD`. Batas penarikan nasabah umum diatur lewat `BATAS_PENARIKAN_UMUM`; nilai awalnya Rp100.000, dan isi `0` untuk menonaktifkannya. Pengaturannya ada di [config/bank_sampah.php](./config/bank_sampah.php). Kalau `.env` baru saja diubah setelah konfigurasi di-cache, jalankan `php artisan config:clear`.
+Alamat email dan kata sandi pengurus berasal dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD`. Batas penarikan nasabah umum diatur lewat `BATAS_PENARIKAN_UMUM`; nilai awalnya Rp100.000, dan isi `0` untuk menonaktifkannya. Pengaturan aplikasi ada di [config/app.php](./config/app.php). Kalau `.env` baru saja diubah setelah konfigurasi di-cache, jalankan `php artisan config:clear`.
 
 ## Mencoba dengan data demo
 

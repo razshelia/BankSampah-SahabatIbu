@@ -13,7 +13,7 @@
         '1.00'
     );
     $total = $data->reduce(fn (string $sum, $d): string => bcadd($sum, $d['nilai'], 2), '0.00');
-    $format = fn ($v) => $awalan.\App\Support\Decimal::format($v, $desimal, ',', '.').$akhiran;
+    $format = fn ($v) => $awalan.\App\Models\Nasabah::decimalFormat($v, $desimal, ',', '.').$akhiran;
 @endphp
 <figure class="batang-wrap">
     <figcaption class="donat-judul">{{ $judul }}</figcaption>
@@ -23,7 +23,7 @@
             @foreach ($data as $n => $d)
                 <div class="batang-kolom {{ $loop->last ? 'akhir' : '' }}">
                     <span class="batang-nilai" @if($hitung && bccomp($d['nilai'], '0', 2) > 0) data-hitung="{{ $d['nilai'] }}" data-awalan="{{ $awalan }}" data-akhiran="{{ $akhiran }}" data-desimal="{{ $desimal }}" @endif>{{ bccomp($d['nilai'], '0', 2) > 0 ? $format($d['nilai']) : '' }}</span>
-                    <i style="--h:{{ \App\Support\Decimal::round(bcmul(bcdiv($d['nilai'], $maks, 6), '100', 2), 1) }}%;--n:{{ $n }}"></i>
+                    <i style="--h:{{ \App\Models\Nasabah::decimalRound(bcmul(bcdiv($d['nilai'], $maks, 6), '100', 2), 1) }}%;--n:{{ $n }}"></i>
                     <small>{{ $d['label'] }}</small>
                 </div>
             @endforeach

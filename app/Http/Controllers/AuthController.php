@@ -1,0 +1,510 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\LogAktivitas;
+use App\Models\Nasabah;
+use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Laravel\Socialite\Facades\Socialite;
+use RuntimeException;
+use Throwable;
+
+class AuthController extends Controller
+{
+    private const PREFERRED_LOGIN_EMAIL_COOKIE = 'preferred_login_email';
+
+    public function showLoginForm(Request $request): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route(User::loginRoute(Auth::user()));
+        }
+
+        $preferredEmail = $request->cookie(self::PREFERRED_LOGIN_EMAIL_COOKIE);
+        if (
+            ! is_string($preferredEmail)
+            || strlen($preferredEmail) > 255
+            || filter_var($preferredEmail, FILTER_VALIDATE_EMAIL) === false
+        ) {
+            $preferredEmail = null;
+        }
+
+        return view('auth.login', compact('preferredEmail'));
+    }
+
+    public function login(Request $request): RedirectResponse|Response
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+            'remember' => ['sometimes', 'boolean'],
+            'remember_email' => ['sometimes', 'boolean'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
+
+        $this->queuePreferredLoginEmail(
+            $validated['email'],
+            (bool) ($validated['remember_email'] ?? false)
+        );
+
+        $kunciEmail = Str::transliterate(Str::lower($validated['email']).'|'.$request->ip());
+        $kunciIp = 'login-ip|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($kunciEmail, config('app.bank_sampah.login.maks_per_email'))) {
+            return $this->tolakTerlaluBanyak($request, RateLimiter::availableIn($kunciEmail), 'email');
+        }
+
+        if (RateLimiter::tooManyAttempts($kunciIp, config('app.bank_sampah.login.maks_per_ip'))) {
+            return $this->tolakTerlaluBanyak($request, RateLimiter::availableIn($kunciIp), 'ip');
+        }
+
+        $credentials = [
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ];
+
+        if (Auth::attempt($credentials, (bool) ($validated['remember'] ?? false))) {
+            RateLimiter::clear($kunciEmail);
+            // Pertahankan batas IP.
+            $this->startAuthenticatedSession($request);
+
+            $user = Auth::user();
+
+            LogAktivitas::catat(
+                aksi: 'login_berhasil',
+                objekTipe: 'User',
+                objekId: $user->id,
+                user: $user
+            );
+
+            return redirect()->route(User::loginRoute($user));
+        }
+
+        RateLimiter::hit($kunciEmail, config('app.bank_sampah.login.detik'));
+        RateLimiter::hit($kunciIp, config('app.bank_sampah.login.detik'));
+
+        LogAktivitas::catat(
+            aksi: 'login_gagal',
+            keterangan: ['email' => $validated['email']]
+        );
+
+        return back()->withErrors([
+            'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
+        ])->onlyInput('email');
+    }
+
+    private function tolakTerlaluBanyak(Request $request, int $detik, string $jenis): Response
+    {
+        $detik = max(1, $detik);
+
+        LogAktivitas::catat(
+            aksi: 'login_gagal',
+            keterangan: [
+                'email' => $request->input('email'),
+                'detik' => $detik,
+                'dibatasi' => true,
+                'batas' => $jenis,
+            ]
+        );
+
+        $request->session()->now('_old_input', ['email' => $request->input('email')]);
+        $request->session()->now('error', "Terlalu banyak percobaan masuk yang gagal. Coba lagi dalam {$detik} detik.");
+
+        return response()->view('auth.login', [], 429)->header('Retry-After', (string) $detik);
+    }
+
+    private function startAuthenticatedSession(Request $request): void
+    {
+        $request->session()->regenerate();
+        $request->session()->put('auth.logged_in_at', now()->toIso8601String());
+    }
+
+    private function queuePreferredLoginEmail(string $email, bool $remember): void
+    {
+        $path = config('session.path', '/');
+        $domain = config('session.domain');
+
+        if (! $remember) {
+            Cookie::queue(Cookie::forget(self::PREFERRED_LOGIN_EMAIL_COOKIE, $path, $domain));
+
+            return;
+        }
+
+        Cookie::queue(
+            self::PREFERRED_LOGIN_EMAIL_COOKIE,
+            $email,
+            60 * 24 * 180,
+            $path,
+            $domain,
+            config('session.secure'),
+            true,
+            false,
+            config('session.same_site', 'lax')
+        );
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        if ($user) {
+            LogAktivitas::catat(
+                aksi: 'logout',
+                objekTipe: 'User',
+                objekId: $user->id,
+                user: $user
+            );
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Ibu sudah keluar dari akun.');
+    }
+
+    public function showRegistrationForm(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect('/');
+        }
+
+        return view('auth.register');
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        $throttleKey = 'register|'.$request->ip();
+
+        // Batas 10 registrasi per jam per IP (Lampiran D)
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'email' => "Terlalu banyak permintaan pendaftaran. Coba lagi dalam {$seconds} detik.",
+            ])->withInput();
+        }
+
+        $request->merge(['email' => is_string($request->input('email')) ? Str::lower(trim($request->input('email'))) : $request->input('email')]);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
+            ...Nasabah::aturanAlamat(),
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+            'persetujuan_privasi' => ['accepted'],
+        ], [
+            ...Nasabah::pesanAlamat(),
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'telepon.regex' => 'Format nomor telepon hanya boleh berisi angka dan tanda +.',
+            'password.regex' => 'Kata sandi harus terdiri dari minimal 8 karakter dan memuat kombinasi huruf dan angka.',
+            'persetujuan_privasi.accepted' => 'Anda wajib menyetujui Kebijakan Privasi dan pemrosesan data pribadi untuk melanjutkan.',
+        ]);
+
+        RateLimiter::hit($throttleKey, 3600);
+
+        $user = User::registerMandiri($validated);
+
+        Auth::login($user);
+        $this->startAuthenticatedSession($request);
+
+        return redirect()->route('account.status')
+            ->with('success', 'Pendaftaran Ibu sudah dikirim. Pengurus akan memeriksa data sebelum akun diaktifkan.');
+    }
+
+    public function showChangeForm(): View
+    {
+        return view('auth.change-password', [
+            'isMustChange' => Auth::user()->must_change_password,
+        ]);
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        $mustChangePassword = $user->must_change_password;
+        $rules = ['password' => ['required', 'string', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/']];
+        if (! $mustChangePassword) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+        $validated = $request->validate($rules, [
+            'password.regex' => 'Kata sandi baru harus terdiri dari minimal 8 karakter, dengan huruf dan angka.',
+            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
+        ]);
+
+        $user->forceFill([
+            'password' => $validated['password'],
+            'must_change_password' => false,
+        ])->save();
+
+        LogAktivitas::catat(
+            aksi: 'ganti_kata_sandi',
+            objekTipe: 'User',
+            objekId: $user->id,
+            user: $user
+        );
+
+        if ($user->role === 'admin') {
+            $targetRoute = 'admin.dashboard';
+        } elseif ($mustChangePassword) {
+            $targetRoute = 'nasabah.dashboard';
+        } else {
+            $targetRoute = 'nasabah.profile.show';
+        }
+
+        $redirect = redirect()->route($targetRoute);
+        $message = 'Kata sandi berhasil diperbarui.';
+
+        if ($targetRoute === 'nasabah.profile.show') {
+            return $redirect->with('password_change_success', $message);
+        }
+
+        return $redirect->with('success', $message);
+    }
+
+    public function showForgotForm(): View
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['email' => ['required', 'email']], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+        ]);
+
+        $throttleKey = 'reset_pass|'.Str::lower($validated['email']).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'email' => "Terlalu banyak permintaan tautan reset. Coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 600);
+
+        // Keep the response identical whether or not the email is registered.
+        $user = User::where('email', $validated['email'])->first();
+        $status = Password::sendResetLink($validated);
+
+        if ($user && $status === Password::RESET_LINK_SENT) {
+            LogAktivitas::catat(
+                aksi: 'permintaan_reset_kata_sandi',
+                keterangan: ['email' => $validated['email']]
+            );
+        }
+
+        return back()->with('status', 'Jika email terdaftar, tautan untuk mengatur ulang kata sandi akan dikirim.');
+    }
+
+    public function showResetForm(Request $request, string $token): View|RedirectResponse
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+        ], [
+            'token.required' => 'Token reset kata sandi wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'password.regex' => 'Kata sandi harus minimal 8 karakter dan memuat kombinasi huruf dan angka.',
+        ]);
+
+        $status = Password::reset(
+            [...$validated, 'password_confirmation' => $request->input('password_confirmation')],
+            function (User $user, string $password): void {
+                $user->forceFill([
+                    'password' => $password,
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+
+                LogAktivitas::catat(
+                    aksi: 'reset_kata_sandi_berhasil',
+                    objekTipe: 'User',
+                    objekId: $user->id,
+                    user: $user
+                );
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return back()->withErrors([
+                'email' => 'Tautan reset tidak valid, sudah digunakan, atau sudah kedaluwarsa. Minta tautan baru.',
+            ]);
+        }
+
+        return redirect()->route('login')->with('success', 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru.');
+    }
+
+    public function show(): View|RedirectResponse
+    {
+        $user = Auth::user();
+
+        // Jika profil sudah lengkap, arahkan sesuai status
+        if ($user->nasabah && ! empty($user->nasabah->telepon) && ! empty($user->nasabah->alamat)) {
+            if ($user->status === \App\Models\User::STATUS_MENUNGGU || $user->status === \App\Models\User::STATUS_DITOLAK) {
+                return redirect()->route('account.status');
+            }
+            return redirect()->route('nasabah.dashboard');
+        }
+
+        return view('auth.complete-profile', compact('user'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
+            ...Nasabah::aturanAlamat(),
+            'persetujuan_privasi' => ['accepted'],
+        ], [
+            ...Nasabah::pesanAlamat(),
+            'telepon.regex' => 'Format nomor telepon hanya boleh berisi angka dan tanda +.',
+            'persetujuan_privasi.accepted' => 'Anda wajib menyetujui Kebijakan Privasi dan pemrosesan data pribadi untuk melanjutkan.',
+        ]);
+
+        User::lengkapiProfilGoogle(Auth::user(), $validated);
+
+        return redirect()->route('account.status')
+            ->with('success', 'Data profil Ibu sudah lengkap. Pengurus akan memeriksa pendaftaran sebelum akun diaktifkan.');
+    }
+
+    public function showAccountStatus(): View|RedirectResponse
+    {
+        $user = Auth::user();
+
+        if ($user->role === 'admin' || $user->status === \App\Models\User::STATUS_AKTIF) {
+            return $user->role === 'admin'
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('nasabah.dashboard');
+        }
+
+        $nasabah = $user->nasabah;
+
+        return view('auth.status-pendaftaran', compact('user', 'nasabah'));
+    }
+
+    public function ajukanUlang(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        abort_unless($user->role === 'nasabah' && $user->status === User::STATUS_DITOLAK, 403);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
+            ...Nasabah::aturanAlamat(),
+        ], [
+            ...Nasabah::pesanAlamat(),
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'telepon.regex' => 'Format nomor telepon hanya boleh berisi angka dan tanda +.',
+        ]);
+
+        try {
+            User::ajukanUlangPendaftaran($user, $validated);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage())->withInput();
+        }
+
+        return redirect()->route('account.status')
+            ->with('success', 'Perbaikan data berhasil dikirim. Pendaftaran Ibu kembali menunggu pemeriksaan pengurus.');
+    }
+
+    public function redirectToGoogle(): RedirectResponse
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback(Request $request): RedirectResponse
+    {
+        $throttleKey = 'google_oauth|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            return redirect()->route('login')->with('error', 'Terlalu banyak permintaan masuk dengan Google. Coba lagi sebentar.');
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+
+        // Jika pengguna menekan tombol Batal / Cancel di layar izin Google (GO-06)
+        if ($request->has('error')) {
+            return redirect()->route('login')->with('error', 'Proses masuk dengan akun Google dibatalkan.');
+        }
+
+        try {
+            $googleUser = Socialite::driver('google')->user();
+
+            $user = User::where('google_id', $googleUser->getId())->first()
+                ?? User::where('email', $googleUser->getEmail())->first();
+
+            $isNew = false;
+            if (! $user) {
+                $user = new User();
+                $user->forceFill([
+                    'name' => $googleUser->getName() ?? $googleUser->getNickname() ?? 'Google User',
+                    'email' => $googleUser->getEmail(),
+                    'role' => 'nasabah',
+                    'status' => \App\Models\User::STATUS_MENUNGGU,
+                    'email_verified_at' => now(),
+                ]);
+                $isNew = true;
+            } elseif (is_null($user->google_id) && is_null($user->email_verified_at)) {
+                // Tolak penautan jika akun konvensional sudah ada tetapi email belum diverifikasi (GO-04 / BR-15)
+                LogAktivitas::catat(
+                    aksi: 'penautan_google_ditolak',
+                    objekTipe: 'User',
+                    objekId: $user->id,
+                    user: $user,
+                    keterangan: ['alasan' => 'email_belum_terverifikasi']
+                );
+
+                return redirect()->route('login')->with(
+                    'error',
+                    'Email ini sudah terdaftar tetapi belum terverifikasi. Silakan verifikasi email Anda terlebih dahulu sebelum menautkan akun Google.'
+                );
+            }
+
+            $user->google_id = $googleUser->getId();
+            $user->save();
+
+            Auth::login($user);
+            $this->startAuthenticatedSession($request);
+
+            LogAktivitas::catat(
+                aksi: $isNew ? 'registrasi_google' : 'login_google',
+                objekTipe: 'User',
+                objekId: $user->id,
+                user: $user
+            );
+
+            return redirect()->route(User::loginRoute($user, cekGantiSandi: false));
+        } catch (Throwable $e) {
+            Log::error('Google login error: ' . $e->getMessage());
+
+            return redirect()->route('login')->with('error', 'Tidak dapat masuk dengan akun Google. Coba lagi.');
+        }
+    }
+}

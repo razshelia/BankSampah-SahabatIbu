@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Services\PendaftaranService;
 use Database\Seeders\Concerns\HanyaNonProduksi;
 use Database\Seeders\Support\DemoRoster;
 use Illuminate\Database\Seeder;
@@ -29,7 +28,7 @@ class NasabahDemoSeeder extends Seeder
         $this->tolakDiProduksi();
 
         $admin = $this->ambilAdmin();
-        $service = app(PendaftaranService::class);
+        $service = app(User::class);
         $dibuat = 0;
 
         try {

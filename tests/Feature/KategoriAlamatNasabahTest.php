@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\StatusNasabah;
 use App\Models\Nasabah;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,7 +41,7 @@ class KategoriAlamatNasabahTest extends TestCase
         $this->assertSame('umum', $n->kategori);
         $this->assertNull($n->blok);
         $this->assertSame('Jl. Mawar 5, Sumbersari', $n->alamat);
-        $this->assertSame(StatusNasabah::Menunggu, $n->user->status);
+        $this->assertSame(\App\Models\User::STATUS_MENUNGGU, $n->user->status);
     }
 
     public function test_umum_tanpa_alamat_ditolak(): void

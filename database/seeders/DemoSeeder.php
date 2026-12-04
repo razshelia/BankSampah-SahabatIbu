@@ -2,13 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Enums\StatusNasabah;
 use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
-use App\Services\PendaftaranService;
 use Database\Seeders\Concerns\HanyaNonProduksi;
 use Database\Seeders\Support\DemoRoster;
 use Illuminate\Database\Seeder;
@@ -48,7 +46,7 @@ class DemoSeeder extends Seeder
     private function nonaktifkanNasabahBerhenti(): void
     {
         $admin = $this->ambilAdmin();
-        $service = app(PendaftaranService::class);
+        $service = app(User::class);
 
         try {
             foreach (DemoRoster::nasabah() as $n) {
@@ -57,7 +55,7 @@ class DemoSeeder extends Seeder
                 }
 
                 $user = User::where('email', $n['email'])->first();
-                if ($user && $user->status === StatusNasabah::Aktif) {
+                if ($user && $user->status === \App\Models\User::STATUS_AKTIF) {
                     Carbon::setTestNow(Carbon::now()->startOfDay()->subDays(3)->setTime(15, 0));
                     $service->toggleStatusAktif($user, $admin);
                 }

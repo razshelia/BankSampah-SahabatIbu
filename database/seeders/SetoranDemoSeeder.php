@@ -7,7 +7,6 @@ use App\Models\JenisSampah;
 use App\Models\Nasabah;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
-use App\Services\TransaksiSetoranService;
 use Database\Seeders\Concerns\HanyaNonProduksi;
 use Database\Seeders\Support\DemoRoster;
 use Illuminate\Database\Seeder;
@@ -52,7 +51,7 @@ class SetoranDemoSeeder extends Seeder
 
         $admin = $this->ambilAdmin();
         $jenis = $this->siapkanJenisDanHarga($admin);
-        $layanan = app(TransaksiSetoranService::class);
+        $layanan = app(TransaksiSetoran::class);
 
         $peristiwa = $this->susunPeristiwa();
         if ($peristiwa === []) {

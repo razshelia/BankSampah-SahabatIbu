@@ -43,7 +43,7 @@
                     <b data-hitung="{{ $jumlahPenarikanMenunggu }}">{{ $jumlahPenarikanMenunggu }}</b>
                 @else
                     <small>Saldo tersedia</small>
-                    <b data-hitung="{{ auth()->user()->nasabah?->saldo_tersedia ?? 0 }}" data-awalan="Rp ">Rp {{ \App\Support\Decimal::format(auth()->user()->nasabah?->saldo_tersedia ?? 0, 0, ',', '.') }}</b>
+                    <b data-hitung="{{ auth()->user()->nasabah?->saldo_tersedia ?? 0 }}" data-awalan="Rp ">Rp {{ \App\Models\Nasabah::decimalFormat(auth()->user()->nasabah?->saldo_tersedia ?? 0, 0, ',', '.') }}</b>
                 @endif
             </div>
             <button type="button" id="lihat" class="header-icon" onclick="toggleLihat()" aria-label="Lihat ruangan penuh" aria-pressed="false" data-tooltip="Lihat ruangan penuh">
@@ -197,7 +197,7 @@
         });
     </script>
     <div id="page-scripts" hidden>@stack('scripts')</div>
-    <script defer src="{{ asset('assets/js/navigasi-aplikasi.js') }}?v=1"></script>
+    <script defer src="{{ asset('assets/js/navigasi-aplikasi.js') }}?v=2"></script>
     <script>
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {

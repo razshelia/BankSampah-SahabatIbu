@@ -130,7 +130,7 @@
             const type = script.type || '';
             return !type || type === 'text/javascript' || type === 'application/javascript' || type === 'module';
         };
-        const scripts = Array.from(nextContent.querySelectorAll('script')).filter(executable);
+        let scripts = Array.from(nextContent.querySelectorAll('script')).filter(executable);
         const pageScripts = page.getElementById('page-scripts');
         if (pageScripts) scripts = scripts.concat(Array.from(pageScripts.querySelectorAll('script')).filter(executable));
         scripts.forEach(function (script) { script.remove(); });

@@ -35,12 +35,12 @@
             <article class="jenis-kartu g" data-nama="{{ mb_strtolower($item->nama) }}">
                 <span class="nama">{{ $item->nama }}</span>
                 @if($harga > 0)
-                    <div class="harga" data-harga-target="{{ \App\Support\Decimal::fixed($harga, 2) }}" data-harga-decimals="0" data-satuan="{{ $item->satuan }}">Rp {{ \App\Support\Decimal::format($harga, 0, ',', '.') }}/{{ $item->satuan }}</div>
+                    <div class="harga" data-harga-target="{{ \App\Models\Nasabah::decimalFixed($harga, 2) }}" data-harga-decimals="0" data-satuan="{{ $item->satuan }}">Rp {{ \App\Models\Nasabah::decimalFormat($harga, 0, ',', '.') }}/{{ $item->satuan }}</div>
                     <div class="meta">
                         Berlaku sejak {{ $item->harga_berlaku->berlaku_mulai->format('d/m/Y') }}
                         @if(($item->selisih_harga ?? null) !== null && bccomp((string) $item->selisih_harga, '0', 2) !== 0)
                             @php $hargaNaik = bccomp((string) $item->selisih_harga, '0', 2) > 0; @endphp
-                            · <span class="tren {{ $hargaNaik ? 'naik' : 'turun' }}">{{ $hargaNaik ? '▲ naik ' : '▼ turun ' }}Rp {{ \App\Support\Decimal::format(ltrim((string) $item->selisih_harga, '-'), 0, ',', '.') }}</span>
+                            · <span class="tren {{ $hargaNaik ? 'naik' : 'turun' }}">{{ $hargaNaik ? '▲ naik ' : '▼ turun ' }}Rp {{ \App\Models\Nasabah::decimalFormat(ltrim((string) $item->selisih_harga, '-'), 0, ',', '.') }}</span>
                         @else
                             · harga tetap
                         @endif

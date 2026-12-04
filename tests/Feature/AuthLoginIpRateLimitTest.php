@@ -43,7 +43,7 @@ class AuthLoginIpRateLimitTest extends TestCase
 
     public function test_ip_limit_does_not_block_a_different_ip(): void
     {
-        config(['bank_sampah.login.maks_per_ip' => 3]);
+        config(['app.bank_sampah.login.maks_per_ip' => 3]);
         $user = $this->buatAdmin();
 
         foreach (range(1, 3) as $attempt) {
@@ -68,8 +68,8 @@ class AuthLoginIpRateLimitTest extends TestCase
     public function test_successful_login_does_not_clear_the_ip_limit(): void
     {
         config([
-            'bank_sampah.login.maks_per_ip' => 3,
-            'bank_sampah.login.maks_per_email' => 100,
+            'app.bank_sampah.login.maks_per_ip' => 3,
+            'app.bank_sampah.login.maks_per_email' => 100,
         ]);
         $user = $this->buatAdmin();
         $ip = '192.0.2.30';
@@ -114,7 +114,7 @@ class AuthLoginIpRateLimitTest extends TestCase
 
     public function test_ip_limit_expires_after_its_time_window(): void
     {
-        config(['bank_sampah.login.maks_per_ip' => 3]);
+        config(['app.bank_sampah.login.maks_per_ip' => 3]);
         $user = $this->buatAdmin();
         $ip = '192.0.2.40';
 
@@ -148,7 +148,7 @@ class AuthLoginIpRateLimitTest extends TestCase
 
     public function test_ip_limit_is_recorded_in_activity_log(): void
     {
-        config(['bank_sampah.login.maks_per_ip' => 1]);
+        config(['app.bank_sampah.login.maks_per_ip' => 1]);
         $ip = '192.0.2.50';
 
         $this->withServerVariables(['REMOTE_ADDR' => $ip])
@@ -174,7 +174,7 @@ class AuthLoginIpRateLimitTest extends TestCase
 
     public function test_login_succeeds_when_below_the_ip_limit(): void
     {
-        config(['bank_sampah.login.maks_per_ip' => 3]);
+        config(['app.bank_sampah.login.maks_per_ip' => 3]);
         $user = $this->buatAdmin();
         $ip = '192.0.2.60';
 

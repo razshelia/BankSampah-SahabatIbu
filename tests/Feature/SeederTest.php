@@ -2,15 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Enums\StatusNasabah;
 use App\Models\HargaSampah;
 use App\Models\JenisSampah;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
-use App\Services\PendaftaranService;
-use App\Support\Decimal;
 use Database\Seeders\AdminSeeder;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\HargaSampahSeeder;
@@ -31,10 +28,10 @@ class SeederTest extends TestCase
         parent::setUp();
 
         config([
-            'bank_sampah.admin.nama' => 'Admin Uji',
-            'bank_sampah.admin.email' => 'admin@example.test',
-            'bank_sampah.admin.password' => 'Admin12345',
-            'bank_sampah.admin.reset_password' => false,
+            'app.bank_sampah.admin.nama' => 'Admin Uji',
+            'app.bank_sampah.admin.email' => 'admin@example.test',
+            'app.bank_sampah.admin.password' => 'Admin12345',
+            'app.bank_sampah.admin.reset_password' => false,
         ]);
     }
 
@@ -52,7 +49,7 @@ class SeederTest extends TestCase
 
         $admin = User::where('email', 'admin@example.test')->firstOrFail();
         $this->assertSame('admin', $admin->role);
-        $this->assertSame(StatusNasabah::Aktif, $admin->status);
+        $this->assertSame(\App\Models\User::STATUS_AKTIF, $admin->status);
         $this->assertTrue($admin->must_change_password);
         $this->assertNotSame('Admin12345', $admin->password);
         $this->assertTrue(Hash::check('Admin12345', $admin->password));
@@ -80,7 +77,7 @@ class SeederTest extends TestCase
         $this->seed(AdminSeeder::class);
         User::where('role', 'admin')->firstOrFail()->forceFill(['password' => 'SudahDiganti99', 'must_change_password' => false])->save();
 
-        config(['bank_sampah.admin.reset_password' => true]);
+        config(['app.bank_sampah.admin.reset_password' => true]);
         $this->seed(AdminSeeder::class);
 
         $admin = User::where('role', 'admin')->firstOrFail();
@@ -106,16 +103,16 @@ class SeederTest extends TestCase
     public function test_admin_seeder_menolak_pengaturan_kosong_atau_kata_sandi_lemah(): void
     {
         foreach ([
-            ['bank_sampah.admin.email', ''],
-            ['bank_sampah.admin.password', ''],
-            ['bank_sampah.admin.password', 'pendek1'],
-            ['bank_sampah.admin.password', 'hanyahuruf'],
-            ['bank_sampah.admin.password', '1234567890'],
-            ['bank_sampah.admin.email', 'bukan-email'],
+            ['app.bank_sampah.admin.email', ''],
+            ['app.bank_sampah.admin.password', ''],
+            ['app.bank_sampah.admin.password', 'pendek1'],
+            ['app.bank_sampah.admin.password', 'hanyahuruf'],
+            ['app.bank_sampah.admin.password', '1234567890'],
+            ['app.bank_sampah.admin.email', 'bukan-email'],
         ] as [$kunci, $nilai]) {
             config([
-                'bank_sampah.admin.email' => 'admin@example.test',
-                'bank_sampah.admin.password' => 'Admin12345',
+                'app.bank_sampah.admin.email' => 'admin@example.test',
+                'app.bank_sampah.admin.password' => 'Admin12345',
                 $kunci => $nilai,
             ]);
 
@@ -201,9 +198,9 @@ class SeederTest extends TestCase
 
         // Saldo mengikuti aturan bisnis: setoran berhasil - penarikan dicairkan; ditahan = menunggu + disetujui.
         foreach (Nasabah::all() as $n) {
-            $masuk = Decimal::sum(TransaksiSetoran::where('nasabah_id', $n->id)->where('status', 'berhasil')->pluck('total_nilai'), 2);
-            $cair = Decimal::sum(PenarikanDana::where('nasabah_id', $n->id)->where('status', 'dicairkan')->pluck('nominal'), 2);
-            $tahan = Decimal::sum(PenarikanDana::where('nasabah_id', $n->id)->whereIn('status', ['menunggu', 'disetujui'])->pluck('nominal'), 2);
+            $masuk = \App\Models\Nasabah::decimalSum(TransaksiSetoran::where('nasabah_id', $n->id)->where('status', 'berhasil')->pluck('total_nilai'), 2);
+            $cair = \App\Models\Nasabah::decimalSum(PenarikanDana::where('nasabah_id', $n->id)->where('status', 'dicairkan')->pluck('nominal'), 2);
+            $tahan = \App\Models\Nasabah::decimalSum(PenarikanDana::where('nasabah_id', $n->id)->whereIn('status', ['menunggu', 'disetujui'])->pluck('nominal'), 2);
 
             $this->assertSame(0, bccomp(bcsub($masuk, $cair, 2), (string) $n->saldo, 2), "saldo {$n->nomor_nasabah}");
             $this->assertSame(0, bccomp($tahan, (string) $n->saldo_ditahan, 2), "saldo ditahan {$n->nomor_nasabah}");
@@ -223,9 +220,9 @@ class SeederTest extends TestCase
         // Kasus khusus untuk menguji anonimisasi (BR-18): satu nonaktif saldo nol, satu nonaktif masih bersaldo.
         $seokjin = Nasabah::whereHas('user', fn ($q) => $q->where('email', 'seokjin.bts@example.test'))->firstOrFail();
         $yoongi = Nasabah::whereHas('user', fn ($q) => $q->where('email', 'yoongi.bts@example.test'))->firstOrFail();
-        $this->assertSame(StatusNasabah::Nonaktif, $seokjin->user->status);
+        $this->assertSame(\App\Models\User::STATUS_NONAKTIF, $seokjin->user->status);
         $this->assertSame(0, bccomp((string) $seokjin->saldo, '0', 2));
-        $this->assertSame(StatusNasabah::Nonaktif, $yoongi->user->status);
+        $this->assertSame(\App\Models\User::STATUS_NONAKTIF, $yoongi->user->status);
         $this->assertGreaterThan(0, bccomp((string) $yoongi->saldo, '0', 2));
 
         // Tidak ada jenis nonaktif yang pernah disetor, dan tidak ada tanggal di masa depan.
@@ -251,7 +248,7 @@ class SeederTest extends TestCase
         $admin = User::where('role', 'admin')->firstOrFail();
 
         // Nasabah asli sudah mengambil NSB-0001 lewat alur pendaftaran biasa.
-        app(PendaftaranService::class)->tambahNasabahLangsung([
+        app(User::class)->tambahNasabahLangsung([
             'name' => 'Ibu Warga Asli', 'email' => 'asli@example.test', 'telepon' => '08123456789',
             'kategori' => 'warga', 'blok' => 'Z', 'nomor_rumah' => '99', 'password' => 'Password123',
         ], $admin);

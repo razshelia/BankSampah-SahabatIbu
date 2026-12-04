@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\StatusNasabah;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
@@ -50,7 +49,7 @@ class NasabahOwnershipPolicyTest extends TestCase
 
     public function test_nonaktif_nasabah_cannot_access_setoran_or_penarikan_routes(): void
     {
-        $user = $this->createNasabah('nonaktif@example.test', 'NSB-9003', StatusNasabah::Nonaktif);
+        $user = $this->createNasabah('nonaktif@example.test', 'NSB-9003', \App\Models\User::STATUS_NONAKTIF);
 
         $this->actingAs($user)
             ->get(route('nasabah.setoran.index'))
@@ -61,7 +60,7 @@ class NasabahOwnershipPolicyTest extends TestCase
             ->assertForbidden();
     }
 
-    private function createNasabah(string $email, string $nomor, StatusNasabah $status = StatusNasabah::Aktif): User
+    private function createNasabah(string $email, string $nomor, string $status = \App\Models\User::STATUS_AKTIF): User
     {
         $user = User::forceCreate([
             'name' => 'Nasabah Test',

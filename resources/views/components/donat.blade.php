@@ -20,7 +20,7 @@
     $total = $data->reduce(fn (string $sum, $i): string => bcadd($sum, $i['nilai'], 2), '0.00');
     $akum = '0.00';
     $irisan = [];
-    $persentase = fn (string $nilai, int $skala = 0): string => \App\Support\Decimal::round(
+    $persentase = fn (string $nilai, int $skala = 0): string => \App\Models\Nasabah::decimalRound(
         bcmul(bcdiv($nilai, $total, 6), '100', 4),
         $skala
     );
@@ -36,7 +36,7 @@
     @if (bccomp($total, '0', 2) > 0)
         <div class="donat" style="background:conic-gradient({{ implode(',', $irisan) }})" role="img"
              aria-label="{{ $judul }}: {{ $data->map(fn ($d) => $d['label'].' '.$persentase($d['nilai']).' persen')->implode(', ') }}">
-            <div class="donat-lubang"><b @if($hitung && $tengah === null) data-hitung="{{ $total }}" data-desimal="{{ $desimal }}" @endif>{{ $tengah ?? \App\Support\Decimal::format($total, $desimal, ',', '.') }}</b><small>{{ $satuan }}</small></div>
+            <div class="donat-lubang"><b @if($hitung && $tengah === null) data-hitung="{{ $total }}" data-desimal="{{ $desimal }}" @endif>{{ $tengah ?? \App\Models\Nasabah::decimalFormat($total, $desimal, ',', '.') }}</b><small>{{ $satuan }}</small></div>
         </div>
         <ul class="donat-legenda">
             @foreach ($data as $n => $d)

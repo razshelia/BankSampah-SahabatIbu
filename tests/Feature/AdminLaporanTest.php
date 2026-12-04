@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\DetailSetoran;
 use App\Models\JenisSampah;
 use App\Models\Nasabah;
+use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -110,6 +111,16 @@ class AdminLaporanTest extends TestCase
             'total_nilai' => '100000.00',
         ]);
         $dibatalkan->forceFill(['status' => 'dibatalkan'])->save();
+        PenarikanDana::forceCreate([
+            'kode' => 'PNR-20261129-8101',
+            'nasabah_id' => $nasabah->id,
+            'nominal' => '2500.00',
+            'metode' => 'tunai',
+            'status' => PenarikanDana::STATUS_DICAIRKAN,
+            'diajukan_pada' => now()->subDay(),
+            'dicairkan_pada' => now(),
+            'catatan_referensi' => 'Bukti #123',
+        ]);
 
         $laporanResponse = $this->actingAs($admin)
             ->get(route('admin.laporan.index'))
@@ -121,8 +132,8 @@ class AdminLaporanTest extends TestCase
             ->assertSee('Rp 8.000')
             ->assertSee('id="cari-rekap-jenis"', false)
             ->assertSee('id="cari-rekap-nasabah"', false)
-            ->assertSee('Unduh CSV setoran')
-            ->assertSee('Unduh CSV penarikan')
+            ->assertSee('Unduh Excel setoran (.xls)')
+            ->assertSee('Unduh Excel penarikan (.xls)')
             ->assertDontSee('STR-20261129-8104');
         $laporanHtml = $laporanResponse->getContent();
         $this->assertSame(2, substr_count($laporanHtml, 'class="i cari-icon-laporan blade-search-icon"'));
@@ -143,28 +154,33 @@ class AdminLaporanTest extends TestCase
             ->assertSee('Rp 8.000')
             ->assertDontSee('STR-20261129-8104');
 
-        $csvSetoran = $this->actingAs($admin)
+        $excelSetoranResponse = $this->actingAs($admin)
             ->get(route('admin.laporan.export.setoran'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'text/csv; charset=utf-8')
-            ->getContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBFsep=;\r\n", $csvSetoran);
-        $barisSetoran = array_map(
-            fn ($baris) => str_getcsv($baris, ';'),
-            preg_split('/\r\n|\n|\r/', substr($csvSetoran, 3), -1, PREG_SPLIT_NO_EMPTY)
+            ->assertHeader('Content-Type', 'application/vnd.ms-excel; charset=utf-8');
+        $this->assertMatchesRegularExpression(
+            '/attachment; filename="laporan-bank-sampah-setoran-\d{8}-\d{6}\.xls"/',
+            $excelSetoranResponse->headers->get('Content-Disposition')
         );
-        $this->assertSame(['sep=', ''], $barisSetoran[0]);
-        $this->assertSame(5, count($barisSetoran[1]));
-        $this->assertSame(5, count($barisSetoran[2]));
-        $this->assertContains('3000,00', array_column(array_slice($barisSetoran, 2), 4));
+        $excelSetoran = $excelSetoranResponse
+            ->getContent();
+        $this->assertNotFalse(simplexml_load_string($excelSetoran));
+        $this->assertStringContainsString('<Data ss:Type="Number">1.50</Data>', $excelSetoran);
+        $this->assertStringContainsString('<Data ss:Type="Number">3000.00</Data>', $excelSetoran);
+        $this->assertStringContainsString('ss:Format="&quot;Rp&quot; #,##0.00"', $excelSetoran);
+        $this->assertStringContainsString('ss:Format="#,##0.00"', $excelSetoran);
 
-        $csvPenarikan = $this->actingAs($admin)
+        $excelPenarikanResponse = $this->actingAs($admin)
             ->get(route('admin.laporan.export.penarikan'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'text/csv; charset=utf-8')
-            ->getContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBFsep=;\r\n", $csvPenarikan);
-        $headerPenarikan = str_getcsv(explode("\n", substr($csvPenarikan, 3))[1], ';');
-        $this->assertSame(7, count($headerPenarikan));
+            ->assertHeader('Content-Type', 'application/vnd.ms-excel; charset=utf-8');
+        $this->assertMatchesRegularExpression(
+            '/attachment; filename="laporan-bank-sampah-penarikan-\d{8}-\d{6}\.xls"/',
+            $excelPenarikanResponse->headers->get('Content-Disposition')
+        );
+        $excelPenarikan = $excelPenarikanResponse->getContent();
+        $this->assertNotFalse(simplexml_load_string($excelPenarikan));
+        $this->assertStringContainsString('<Data ss:Type="Number">2500.00</Data>', $excelPenarikan);
+        $this->assertStringContainsString('Bukti #123', $excelPenarikan);
     }
 }

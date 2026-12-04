@@ -1,10 +1,10 @@
 @php
-    $waNo = preg_replace('/\D+/', '', (string) config('kontak.whatsapp'));
+    $waNo = preg_replace('/\D+/', '', (string) config('app.kontak.whatsapp'));
     if ($waNo !== '' && str_starts_with($waNo, '0')) {
         $waNo = '62' . substr($waNo, 1);
     }
     $waUrl = $waNo !== ''
-        ? 'https://wa.me/' . $waNo . '?text=' . rawurlencode((string) config('kontak.whatsapp_pesan'))
+        ? 'https://wa.me/' . $waNo . '?text=' . rawurlencode((string) config('app.kontak.whatsapp_pesan'))
         : null;
 @endphp
 @if (!auth()->check() || auth()->user()->role !== 'admin')

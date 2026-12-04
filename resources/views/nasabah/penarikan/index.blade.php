@@ -5,7 +5,7 @@
 <h1>Ajukan <em>penarikan</em></h1>
 <p class="lead">Pilih jumlah dan cara menerima dana: tunai atau transfer.</p>
 @if($nasabah->kategori === 'umum' && $batasMaksimalUmum > 0)
-    <p class="lead">Batas maksimal penarikan untuk nasabah umum adalah <b>Rp {{ \App\Support\Decimal::format($batasMaksimalUmum, 2, ',', '.') }}</b> per pengajuan.</p>
+    <p class="lead">Batas maksimal penarikan untuk nasabah umum adalah <b>Rp {{ \App\Models\Nasabah::decimalFormat($batasMaksimalUmum, 2, ',', '.') }}</b> per pengajuan.</p>
 @endif
 
 <div class="tabs" data-tabs>
@@ -15,11 +15,11 @@
             <div class="baris">
                 <div>
                     <small>Saldo tersedia</small>
-                    <b class="angka">Rp {{ \App\Support\Decimal::format($nasabah->saldo_tersedia, 0, ',', '.') }}</b>
+                    <b class="angka">Rp {{ \App\Models\Nasabah::decimalFormat($nasabah->saldo_tersedia, 0, ',', '.') }}</b>
                 </div>
                 <div class="kanan">
                     <small>Sedang ditahan</small>
-                    <b class="angka kecil kuning">Rp {{ \App\Support\Decimal::format($nasabah->saldo_ditahan, 0, ',', '.') }}</b>
+                    <b class="angka kecil kuning">Rp {{ \App\Models\Nasabah::decimalFormat($nasabah->saldo_ditahan, 0, ',', '.') }}</b>
                 </div>
             </div>
             <p class="baca">Jumlah pengajuan: <b data-ikut-rp="nominal" data-kosong="belum diisi">belum diisi</b> · <span id="preview-metode">Tunai</span></p>
@@ -152,25 +152,25 @@
                                 <span class="pill">Tunai</span>
                             @endif
                         </td>
-                        <td><b>Rp {{ \App\Support\Decimal::format($tarik->nominal, 0, ',', '.') }}</b></td>
+                        <td><b>Rp {{ \App\Models\Nasabah::decimalFormat($tarik->nominal, 0, ',', '.') }}</b></td>
                         <td>
-                            <span class="pill {{ in_array($tarik->status, [\App\Enums\StatusPenarikan::Dicairkan, \App\Enums\StatusPenarikan::Disetujui], true) ? 'ok' : ($tarik->status === \App\Enums\StatusPenarikan::Menunggu ? '' : 'no') }}">
-                                {{ ucfirst($tarik->status->value) }}
+                            <span class="pill {{ in_array($tarik->status, [\App\Models\PenarikanDana::STATUS_DICAIRKAN, \App\Models\PenarikanDana::STATUS_DISETUJUI], true) ? 'ok' : ($tarik->status === \App\Models\PenarikanDana::STATUS_MENUNGGU ? '' : 'no') }}">
+                                {{ ucfirst($tarik->status) }}
                             </span>
-                            @if($tarik->status === \App\Enums\StatusPenarikan::Ditolak && $tarik->alasan_penolakan)
+                            @if($tarik->status === \App\Models\PenarikanDana::STATUS_DITOLAK && $tarik->alasan_penolakan)
                                 <small  class="blade-c-var-mu-d-block" >Alasan: {{ $tarik->alasan_penolakan }}</small>
-                            @elseif($tarik->status === \App\Enums\StatusPenarikan::Disetujui)
+                            @elseif($tarik->status === \App\Models\PenarikanDana::STATUS_DISETUJUI)
                                 @if($tarik->metode === 'transfer')
                                     <small  class="blade-c-var-em-d-block" >Disetujui, sedang diproses untuk transfer</small>
                                 @else
                                     <small  class="blade-c-var-em-d-block" >Silakan temui pengurus untuk menerima uang</small>
                                 @endif
-                            @elseif($tarik->status === \App\Enums\StatusPenarikan::Dicairkan && $tarik->catatan_referensi)
+                            @elseif($tarik->status === \App\Models\PenarikanDana::STATUS_DICAIRKAN && $tarik->catatan_referensi)
                                 <small  class="blade-c-var-green-d-block" >Referensi: {{ $tarik->catatan_referensi }}</small>
                             @endif
                         </td>
                         <td>
-                            @if($tarik->status === \App\Enums\StatusPenarikan::Menunggu)
+                            @if($tarik->status === \App\Models\PenarikanDana::STATUS_MENUNGGU)
                                 <form method="POST" action="{{ route('nasabah.penarikan.batalkan', $tarik) }}"  class="blade-m-0" >
                                     @csrf
                                     <button class="btn o sm" type="submit" onclick="return confirm('Batalkan pengajuan penarikan ini?')">

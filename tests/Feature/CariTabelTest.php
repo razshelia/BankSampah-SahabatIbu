@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Controller;
 use App\Models\Nasabah;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
-use App\Support\CariTabel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -61,7 +61,7 @@ class CariTabelTest extends TestCase
 
     public function test_pola_like_menetralkan_karakter_khusus(): void
     {
-        $this->assertSame('%a|%b|_c||d%', CariTabel::pola('a%b_c|d'));
+        $this->assertSame('%a|%b|_c||d%', Controller::pola('a%b_c|d'));
     }
 
     public function test_pagination_memakai_tampilan_ringkas(): void

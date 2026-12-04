@@ -22,26 +22,26 @@ class SecurityHeaders
             || (app()->isProduction() && str_starts_with((string) config('app.url'), 'https://'));
 
         $isi('X-Content-Type-Options', 'nosniff');
-        $isi('Referrer-Policy', (string) config('security.referrer_policy'));
+        $isi('Referrer-Policy', (string) config('app.security.referrer_policy'));
 
         $csp = [];
-        foreach ((array) config('security.csp') as $d => $s) {
+        foreach ((array) config('app.security.csp') as $d => $s) {
             $csp[] = $d.' '.implode(' ', (array) $s);
         }
         if ($https) {
             $csp[] = 'upgrade-insecure-requests';
         }
         $isi(
-            config('security.csp_report_only') ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
+            config('app.security.csp_report_only') ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
             implode('; ', $csp)
         );
 
         if ($https) {
-            $v = 'max-age='.max(0, (int) config('security.hsts.max_age'));
-            if (config('security.hsts.include_subdomains')) {
+            $v = 'max-age='.max(0, (int) config('app.security.hsts.max_age'));
+            if (config('app.security.hsts.include_subdomains')) {
                 $v .= '; includeSubDomains';
             }
-            if (config('security.hsts.preload')) {
+            if (config('app.security.hsts.preload')) {
                 $v .= '; preload';
             }
             $isi('Strict-Transport-Security', $v);

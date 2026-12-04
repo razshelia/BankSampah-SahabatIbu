@@ -57,10 +57,10 @@
                     <td>{{ $nasabah->user->email }}</td>
                     <td>{{ $nasabah->telepon }}</td>
                     <td>{{ $nasabah->kategori === 'umum' ? 'Umum' : 'Warga' }}</td>
-                    <td>Rp {{ \App\Support\Decimal::format($nasabah->saldo, 0, ',', '.') }}</td>
+                    <td>Rp {{ \App\Models\Nasabah::decimalFormat($nasabah->saldo, 0, ',', '.') }}</td>
                     <td>
-                        <span class="pill {{ $nasabah->user->status === \App\Enums\StatusNasabah::Aktif ? 'ok' : 'no' }}">
-                            {{ ucfirst($nasabah->user->status->value) }}
+                        <span class="pill {{ $nasabah->user->status === \App\Models\User::STATUS_AKTIF ? 'ok' : 'no' }}">
+                            {{ ucfirst($nasabah->user->status) }}
                         </span>
                     </td>
                     <td>
@@ -68,22 +68,22 @@
                             @if(!str_starts_with($nasabah->nomor_nasabah, 'ANON-'))
                                 <a href="{{ route('admin.nasabah.edit', $nasabah) }}" class="btn o sm blade-td-none" >Ubah</a>
 
-                                @if(in_array($nasabah->user->status, [\App\Enums\StatusNasabah::Aktif, \App\Enums\StatusNasabah::Nonaktif], true))
+                                @if(in_array($nasabah->user->status, [\App\Models\User::STATUS_AKTIF, \App\Models\User::STATUS_NONAKTIF], true))
                     <form method="POST" action="{{ route('admin.nasabah.toggle-status', $nasabah->user) }}"  class="blade-m-0" >
                         @csrf
                         <button class="btn o sm" type="submit">
-                            {{ $nasabah->user->status === \App\Enums\StatusNasabah::Aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                            {{ $nasabah->user->status === \App\Models\User::STATUS_AKTIF ? 'Nonaktifkan' : 'Aktifkan' }}
                         </button>
-                    </form> @elseif($nasabah->user->status === \App\Enums\StatusNasabah::Menunggu)
+                    </form> @elseif($nasabah->user->status === \App\Models\User::STATUS_MENUNGGU)
                     <a href="{{ route('admin.nasabah.pendaftar') }}" class="btn sm blade-td-none" >Verifikasi</a>
-                                @elseif($nasabah->user->status === \App\Enums\StatusNasabah::Ditolak)
+                                @elseif($nasabah->user->status === \App\Models\User::STATUS_DITOLAK)
                                     <form method="POST" action="{{ route('admin.nasabah.setujui-ulang', $nasabah->user) }}"  class="blade-m-0"  onsubmit="return confirm('Setujui ulang pendaftaran ini? Akun akan menjadi aktif.')">
                                         @csrf
                                         <button class="btn sm" type="submit">Setujui Ulang</button>
                                     </form>
                                 @endif
 
-                                @if($nasabah->user->status === \App\Enums\StatusNasabah::Nonaktif && $nasabah->saldo == 0)
+                                @if($nasabah->user->status === \App\Models\User::STATUS_NONAKTIF && $nasabah->saldo == 0)
                                     <button class="btn o sm" type="button" data-id="{{ $nasabah->id }}" data-nomor="{{ $nasabah->nomor_nasabah }}" data-nama="{{ $nasabah->user->name }}" onclick="bukaModalAnonimDariTombol(this)">
                                         Anonimkan
                                     </button>

@@ -22,8 +22,8 @@
     } elseif (bccomp($persen, '100', 2) > 0) {
         $persen = '100.00';
     }
-    $persenBulat = \App\Support\Decimal::round($persen, 0);
-    $persenSatuDesimal = \App\Support\Decimal::round($persen, 1);
+    $persenBulat = \App\Models\Nasabah::decimalRound($persen, 0);
+    $persenSatuDesimal = \App\Models\Nasabah::decimalRound($persen, 1);
 @endphp
 <div class="progres {{ $warna }}">
     <div class="progres-atas"><span>{{ $label }}</span><b

@@ -88,13 +88,13 @@
                             -
                         @endforelse
                     </td>
-                    <td>{{ \App\Support\Decimal::format($setoran->total_berat, 2, ',', '.') }} kg</td>
-                    <td>Rp {{ \App\Support\Decimal::format($setoran->total_nilai, 2, ',', '.') }}</td>
+                    <td>{{ \App\Models\Nasabah::decimalFormat($setoran->total_berat, 2, ',', '.') }} kg</td>
+                    <td>Rp {{ \App\Models\Nasabah::decimalFormat($setoran->total_nilai, 2, ',', '.') }}</td>
                     <td>
-                        <span class="pill {{ $setoran->status === \App\Enums\StatusSetoran::Berhasil ? 'ok' : 'no' }}">
-                            {{ ucfirst($setoran->status->value) }}
+                        <span class="pill {{ $setoran->status === \App\Models\TransaksiSetoran::STATUS_BERHASIL ? 'ok' : 'no' }}">
+                            {{ ucfirst($setoran->status) }}
                         </span>
-                        @if($setoran->status === \App\Enums\StatusSetoran::Dibatalkan && $setoran->alasan_pembatalan)
+                        @if($setoran->status === \App\Models\TransaksiSetoran::STATUS_DIBATALKAN && $setoran->alasan_pembatalan)
                             <small  class="blade-c-var-mu-d-block" >Alasan: {{ $setoran->alasan_pembatalan }}</small>
                         @endif
                     </td>
@@ -102,7 +102,7 @@
                         <div class="row blade-g-6px" >
                             <a href="{{ route('admin.setoran.show', $setoran) }}" class="btn o sm blade-td-none" >Detail</a>
 
-                            @if($setoran->status === \App\Enums\StatusSetoran::Berhasil)
+                            @if($setoran->status === \App\Models\TransaksiSetoran::STATUS_BERHASIL)
                                 <button class="btn o sm" type="button" onclick="bukaModalBatal({{ $setoran->id }}, '{{ addslashes($setoran->kode) }}', '{{ addslashes($setoran->nasabah->user->name ?? '') }}')">
                                     Batalkan
                                 </button>

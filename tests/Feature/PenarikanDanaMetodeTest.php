@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\StatusPenarikan;
 use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
@@ -123,7 +122,7 @@ class PenarikanDanaMetodeTest extends TestCase
 
     public function test_nasabah_umum_ditolak_jika_penarikan_melebihi_batas_maksimal(): void
     {
-        config(['bank_sampah.penarikan.batas_maksimal_umum' => 100000]);
+        config(['app.bank_sampah.penarikan.batas_maksimal_umum' => 100000]);
         $user = $this->createNasabah(200000, 'umum');
 
         $response = $this->actingAs($user)->post(route('nasabah.penarikan.store'), [
@@ -144,7 +143,7 @@ class PenarikanDanaMetodeTest extends TestCase
 
     public function test_nasabah_warga_tidak_dibatasi_batas_penarikan_umum(): void
     {
-        config(['bank_sampah.penarikan.batas_maksimal_umum' => 100000]);
+        config(['app.bank_sampah.penarikan.batas_maksimal_umum' => 100000]);
         $user = $this->createNasabah(200000, 'warga');
 
         $response = $this->actingAs($user)->post(route('nasabah.penarikan.store'), [
@@ -263,7 +262,7 @@ class PenarikanDanaMetodeTest extends TestCase
         $setujuiRes->assertSessionHas('success');
         $setujuiRes->assertRedirect();
         $penarikan->refresh();
-        $this->assertSame(StatusPenarikan::Disetujui, $penarikan->status);
+        $this->assertSame(\App\Models\PenarikanDana::STATUS_DISETUJUI, $penarikan->status);
 
         // Admin cairkan dengan catatan referensi
         $cairkanResponse = $this->actingAs($adminUser)->post(route('admin.penarikan.cairkan', $penarikan), [
@@ -274,7 +273,7 @@ class PenarikanDanaMetodeTest extends TestCase
         $cairkanResponse->assertSessionHas('success');
 
         $penarikan->refresh();
-        $this->assertSame(StatusPenarikan::Dicairkan, $penarikan->status);
+        $this->assertSame(\App\Models\PenarikanDana::STATUS_DICAIRKAN, $penarikan->status);
         $this->assertSame('TRF-MBANK-20261123-999', $penarikan->catatan_referensi);
 
         // Saldo nasabah terpotong permanen

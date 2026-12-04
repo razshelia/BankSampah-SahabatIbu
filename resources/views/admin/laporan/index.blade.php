@@ -19,7 +19,7 @@
 <div class="kpi">
     <div class="g">
         <small>Total setoran</small>
-        <b>Rp {{ \App\Support\Decimal::format($rekap['total_setoran'] ?? 0, 2, ',', '.') }}</b>
+        <b>Rp {{ \App\Models\Nasabah::decimalFormat($rekap['total_setoran'] ?? 0, 2, ',', '.') }}</b>
     </div>
     <div class="g">
         <small>Transaksi setoran</small>
@@ -27,11 +27,11 @@
     </div>
     <div class="g">
         <small>Total berat sampah</small>
-        <b>{{ \App\Support\Decimal::format($rekap['total_berat'] ?? 0, 2, ',', '.') }} kg</b>
+        <b>{{ \App\Models\Nasabah::decimalFormat($rekap['total_berat'] ?? 0, 2, ',', '.') }} kg</b>
     </div>
     <div class="g">
         <small>Dana dicairkan</small>
-        <b>Rp {{ \App\Support\Decimal::format($rekap['total_penarikan'] ?? 0, 0, ',', '.') }}</b>
+        <b>Rp {{ \App\Models\Nasabah::decimalFormat($rekap['total_penarikan'] ?? 0, 0, ',', '.') }}</b>
     </div>
 </div>
 
@@ -54,7 +54,7 @@
         <h3>Nasabah dengan setoran terbesar</h3>
         <p class="sub">5 teratas pada periode ini</p>
         @forelse($top as $n)
-            <x-progres :label="$n->nama_nasabah" :nilai="$n->total_nilai ?? 0" :maks="$topMaks" :teks="'Rp '.\App\Support\Decimal::format($n->total_nilai ?? 0, 0, ',', '.')" />
+            <x-progres :label="$n->nama_nasabah" :nilai="$n->total_nilai ?? 0" :maks="$topMaks" :teks="'Rp '.\App\Models\Nasabah::decimalFormat($n->total_nilai ?? 0, 0, ',', '.')" />
         @empty
             <p class="kosong-visual">Belum ada data untuk ditampilkan.</p>
         @endforelse
@@ -62,17 +62,17 @@
     <section class="kartu g s4">
         <h3>Setoran dan dana dicairkan</h3>
         <p class="sub">Dana yang sudah keluar dibanding nilai setoran</p>
-        <x-progres label="Nilai setoran" :nilai="$totalSetoranRp" :maks="$maksDana" :teks="'Rp '.\App\Support\Decimal::format($totalSetoranRp, 0, ',', '.')" />
-        <x-progres label="Dana dicairkan" :nilai="$totalCair" :maks="$maksDana" :teks="'Rp '.\App\Support\Decimal::format($totalCair, 0, ',', '.')" warna="kuning" />
+        <x-progres label="Nilai setoran" :nilai="$totalSetoranRp" :maks="$maksDana" :teks="'Rp '.\App\Models\Nasabah::decimalFormat($totalSetoranRp, 0, ',', '.')" />
+        <x-progres label="Dana dicairkan" :nilai="$totalCair" :maks="$maksDana" :teks="'Rp '.\App\Models\Nasabah::decimalFormat($totalCair, 0, ',', '.')" warna="kuning" />
     </section>
 </div>
 
 <div class="row noprint blade-m-20px-0-g-8px" >
     <a href="{{ route('admin.laporan.export.setoran', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn sm blade-td-none" >
-        Unduh CSV setoran
+        Unduh Excel setoran (.xls)
     </a>
     <a href="{{ route('admin.laporan.export.penarikan', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn sm blade-td-none" >
-        Unduh CSV penarikan
+        Unduh Excel penarikan (.xls)
     </a>
     <a href="{{ route('admin.laporan.cetak', ['start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank" class="btn o sm blade-td-none" >
         Cetak laporan
@@ -104,8 +104,8 @@
                 @forelse($rekapJenis as $item)
                     <tr data-laporan-baris>
                         <td><b>{{ $item->jenis_nama }}</b></td>
-                        <td>{{ \App\Support\Decimal::format($item->total_berat, 2, ',', '.') }} {{ $item->jenis_satuan ?? 'kg' }}</td>
-                        <td>Rp {{ \App\Support\Decimal::format($item->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Models\Nasabah::decimalFormat($item->total_berat, 2, ',', '.') }} {{ $item->jenis_satuan ?? 'kg' }}</td>
+                        <td>Rp {{ \App\Models\Nasabah::decimalFormat($item->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr data-laporan-kosong><td colspan="3">Tidak ada data setoran pada periode ini.</td></tr>
@@ -143,8 +143,8 @@
                         <td>{{ $nasabah->nomor_nasabah }}</td>
                         <td><b>{{ $nasabah->nama_nasabah }}</b></td>
                         <td>{{ $nasabah->jumlah_setoran }}</td>
-                        <td>{{ \App\Support\Decimal::format($nasabah->total_berat, 2, ',', '.') }} kg</td>
-                        <td>Rp {{ \App\Support\Decimal::format($nasabah->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Models\Nasabah::decimalFormat($nasabah->total_berat, 2, ',', '.') }} kg</td>
+                        <td>Rp {{ \App\Models\Nasabah::decimalFormat($nasabah->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr data-laporan-kosong><td colspan="5">Tidak ada setoran berhasil per nasabah pada periode ini.</td></tr>
@@ -174,8 +174,8 @@
                         <td><b>{{ $s->kode }}</b></td>
                         <td>{{ $s->tanggal->format('d/m/Y') }}</td>
                         <td>{{ $s->nasabah->user->name ?? '-' }}</td>
-                        <td>{{ \App\Support\Decimal::format($s->total_berat, 2, ',', '.') }} kg</td>
-                        <td>Rp {{ \App\Support\Decimal::format($s->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Models\Nasabah::decimalFormat($s->total_berat, 2, ',', '.') }} kg</td>
+                        <td>Rp {{ \App\Models\Nasabah::decimalFormat($s->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5">Belum ada transaksi setoran pada rentang tanggal ini.</td></tr>
@@ -213,7 +213,7 @@
                                 {{ ucfirst($p->metode ?? 'tunai') }}
                             </span>
                         </td>
-                        <td><b>Rp {{ \App\Support\Decimal::format($p->nominal, 0, ',', '.') }}</b></td>
+                        <td><b>Rp {{ \App\Models\Nasabah::decimalFormat($p->nominal, 0, ',', '.') }}</b></td>
                         <td>{{ $p->catatan_referensi ?? '-' }}</td>
                     </tr>
                 @empty
