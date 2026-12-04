@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\StatusNasabah;
 use App\Models\User;
 
 final class TujuanLogin
@@ -20,7 +21,7 @@ final class TujuanLogin
             return 'profile.complete.form';
         }
 
-        if (in_array($user->status, ['menunggu', 'ditolak'], true)) {
+        if (in_array($user->status, [StatusNasabah::Menunggu, StatusNasabah::Ditolak], true)) {
             return 'account.status';
         }
 

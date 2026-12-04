@@ -4,7 +4,7 @@
 <section class="box g">
     <small class="kick">Status pendaftaran</small>
 
-    @if($user->status === 'menunggu')
+    @if($user->status === \App\Enums\StatusNasabah::Menunggu)
         <h1>Pendaftaran sedang diperiksa</h1>
         <p class="lead">Halo, <b>{{ $user->name }}</b> ({{ $user->email }}).</p>
         <span class="pill">Menunggu</span>
@@ -19,7 +19,7 @@
         <p class="lead blade-mt-14px" >
             Ibu bisa mulai menyetor dan mengajukan penarikan setelah akun disetujui.
         </p>
-    @elseif($user->status === 'ditolak')
+    @elseif($user->status === \App\Enums\StatusNasabah::Ditolak)
         <h1>Pendaftaran belum disetujui</h1>
         <p class="lead">Halo, <b>{{ $user->name }}</b> ({{ $user->email }}).</p>
         <span class="pill no">Ditolak</span>
@@ -63,9 +63,9 @@
             <button class="btn" type="submit">Simpan perbaikan dan ajukan ulang</button>
         </form>
     @else
-        <h1>Akun {{ ucfirst($user->status) }}</h1>
+        <h1>Akun {{ ucfirst($user->status->value) }}</h1>
         <p class="lead">Halo, <b>{{ $user->name }}</b>.</p>
-        <span class="pill {{ $user->status === 'aktif' ? 'ok' : 'no' }}">{{ ucfirst($user->status) }}</span>
+        <span class="pill {{ $user->status === \App\Enums\StatusNasabah::Aktif ? 'ok' : 'no' }}">{{ ucfirst($user->status->value) }}</span>
     @endif
 
     <div class="row blade-mt-20px" >

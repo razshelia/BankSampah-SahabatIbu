@@ -7,6 +7,7 @@ use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
 use App\Services\PenarikanDanaService;
+use App\Support\Decimal;
 use Database\Seeders\Concerns\HanyaNonProduksi;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -29,22 +30,22 @@ class PenarikanDemoSeeder extends Seeder
      * email, hasil akhir, metode, bagian saldo yang ditarik (1 = semua), berapa hari lalu diajukan, rekening (bank, nomor)
      */
     private const RENCANA = [
-        ['jungkook.bts@example.test',     'dicairkan', 'tunai',    0.50, 30, null],
-        ['jungkook.bts@example.test',     'menunggu',  'transfer', 0.30, 1,  ['BCA', '8830214467']],
-        ['jisoo.blackpink@example.test',  'dicairkan', 'transfer', 0.60, 21, ['BRI', '002301045678509']],
-        ['jennie.blackpink@example.test', 'dicairkan', 'tunai',    0.40, 25, null],
-        ['jennie.blackpink@example.test', 'disetujui', 'tunai',    0.30, 2,  null],
-        ['lisa.blackpink@example.test',   'dicairkan', 'transfer', 0.50, 16, ['GoPay', '081230004455']],
-        ['jimin.bts@example.test',        'dicairkan', 'tunai',    0.50, 18, null],
-        ['jimin.bts@example.test',        'ditolak',   'tunai',    0.30, 6,  null],
-        ['hoseok.bts@example.test',       'disetujui', 'transfer', 0.40, 1,  ['BNI', '0457812390']],
-        ['minji.newjeans@example.test',   'menunggu',  'tunai',    0.35, 0,  null],
-        ['hanni.newjeans@example.test',   'dibatalkan', 'tunai',   0.20, 4,  null],
-        ['karina.aespa@example.test',     'dicairkan', 'tunai',    0.50, 12, null],
-        ['winter.aespa@example.test',     'ditolak',   'transfer', 0.50, 3,  ['DANA', '08129998877']],
-        ['rose.blackpink@example.test',   'menunggu',  'transfer', 0.30, 2,  ['Mandiri', '1400012345678']],
-        ['seokjin.bts@example.test',      'dicairkan', 'tunai',    1.00, 14, null],   // dikosongkan -> nanti nonaktif, bisa dianonimkan
-        ['yoongi.bts@example.test',       'dicairkan', 'tunai',    0.60, 15, null],   // masih ada sisa saldo
+        ['jungkook.bts@example.test',     'dicairkan', 'tunai',    '0.50', 30, null],
+        ['jungkook.bts@example.test',     'menunggu',  'transfer', '0.30', 1,  ['BCA', '8830214467']],
+        ['jisoo.blackpink@example.test',  'dicairkan', 'transfer', '0.60', 21, ['BRI', '002301045678509']],
+        ['jennie.blackpink@example.test', 'dicairkan', 'tunai',    '0.40', 25, null],
+        ['jennie.blackpink@example.test', 'disetujui', 'tunai',    '0.30', 2,  null],
+        ['lisa.blackpink@example.test',   'dicairkan', 'transfer', '0.50', 16, ['GoPay', '081230004455']],
+        ['jimin.bts@example.test',        'dicairkan', 'tunai',    '0.50', 18, null],
+        ['jimin.bts@example.test',        'ditolak',   'tunai',    '0.30', 6,  null],
+        ['hoseok.bts@example.test',       'disetujui', 'transfer', '0.40', 1,  ['BNI', '0457812390']],
+        ['minji.newjeans@example.test',   'menunggu',  'tunai',    '0.35', 0,  null],
+        ['hanni.newjeans@example.test',   'dibatalkan', 'tunai',   '0.20', 4,  null],
+        ['karina.aespa@example.test',     'dicairkan', 'tunai',    '0.50', 12, null],
+        ['winter.aespa@example.test',     'ditolak',   'transfer', '0.50', 3,  ['DANA', '08129998877']],
+        ['rose.blackpink@example.test',   'menunggu',  'transfer', '0.30', 2,  ['Mandiri', '1400012345678']],
+        ['seokjin.bts@example.test',      'dicairkan', 'tunai',    '1.00', 14, null],
+        ['yoongi.bts@example.test',       'dicairkan', 'tunai',    '0.60', 15, null],
     ];
 
     public function run(): void
@@ -122,21 +123,24 @@ class PenarikanDemoSeeder extends Seeder
      * yang masih berjalan atau sudah cair), lalu ambil sebagian. Pembulatan ke kelipatan Rp 5.000
      * (sama dengan tombol di form), kecuali "semua saldo" yang dipakai persis.
      */
-    private function hitungNominal(Nasabah $nasabah, Carbon $pada, float $bagian): ?float
+    private function hitungNominal(Nasabah $nasabah, Carbon $pada, string $bagian): ?string
     {
-        $masuk = (float) TransaksiSetoran::where('nasabah_id', $nasabah->id)
-            ->where('status', 'berhasil')->where('tanggal', '<=', $pada)->sum('total_nilai');
-        $keluar = (float) PenarikanDana::where('nasabah_id', $nasabah->id)
-            ->whereIn('status', ['menunggu', 'disetujui', 'dicairkan'])->sum('nominal');
-        $tersedia = $masuk - $keluar;
+        $masuk = TransaksiSetoran::where('nasabah_id', $nasabah->id)
+            ->where('status', 'berhasil')->where('tanggal', '<=', $pada)->pluck('total_nilai')
+            ->reduce(fn (string $total, mixed $nilai): string => bcadd($total, (string) $nilai, 2), '0.00');
+        $keluar = PenarikanDana::where('nasabah_id', $nasabah->id)
+            ->whereIn('status', ['menunggu', 'disetujui', 'dicairkan'])->pluck('nominal')
+            ->reduce(fn (string $total, mixed $nominal): string => bcadd($total, (string) $nominal, 2), '0.00');
+        $tersedia = bcsub($masuk, $keluar, 2);
 
-        if ($bagian >= 1.0) {
-            return $tersedia >= 5000 ? round($tersedia, 2) : null;
+        if (bccomp($bagian, '1.00', 2) >= 0) {
+            return bccomp($tersedia, '5000.00', 2) >= 0 ? Decimal::round($tersedia, 2) : null;
         }
 
-        $nominal = floor(($tersedia * $bagian) / 5000) * 5000;
+        $kelipatan = bcdiv(bcmul($tersedia, $bagian, 2), '5000', 0);
+        $nominal = bcmul($kelipatan, '5000', 2);
 
-        return $nominal >= 5000 ? (float) $nominal : null;
+        return bccomp($nominal, '5000.00', 2) >= 0 ? $nominal : null;
     }
 
     private function selesaikan(

@@ -93,11 +93,12 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radi
     $nasabah = $curUser?->nasabah;
     $namaNasabah = $nasabah ? $curUser->name : ($curUser?->role === 'admin' ? 'Ibu Ani (Demo)' : ($curUser?->name ?? 'Ani'));
     $nomorNasabah = $nasabah?->nomor_nasabah ?? 'NSB-0842';
-    $saldoAwal = ($nasabah && (float)$nasabah->saldo_tersedia >= 10000) 
-        ? (float)$nasabah->saldo_tersedia 
-        : 50000;
+    $saldoTersediaAwal = (string) ($nasabah?->saldo_tersedia ?? '0.00');
+    $saldoAwal = $nasabah && bccomp($saldoTersediaAwal, '10000', 2) >= 0
+        ? $saldoTersediaAwal
+        : '50000';
 @endphp
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script src="{{ asset('assets/js/dekor.js') }}"></script>
 <script>
 const USER_NAME = @js($namaNasabah);
@@ -105,7 +106,7 @@ const USER_NO = @js($nomorNasabah);
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const fmt=k=>k.toFixed(2).replace('.',',');
 const J={Plastik:{h:3000,c:0x6fb4e6,d:'Botol PET bersih, tanpa tutup dan label.'},Kertas:{h:2000,c:0xd9b27a,d:'Kertas dan kardus kering, diikat per tumpuk.'},Logam:{h:5000,c:0xaab3bb,d:'Kaleng dan besi, sisa isi dibersihkan.'}};
-const S={stok:{Plastik:2.5,Kertas:2,Logam:1},dompet:0,sync:0,bs:{{ $saldoAwal }},bt:0,saldo:{{ $saldoAwal }},tahan:0,riw:[],cart:[],tarik:[],n:1,tn:1,sel:'Plastik',kg:1,nom:{{ $saldoAwal >= 10000 ? 10000 : 0 }},busy:false,f:'all',m:{}};
+const S={stok:{Plastik:2.5,Kertas:2,Logam:1},dompet:0,sync:0,bs:{{ $saldoAwal }},bt:0,saldo:{{ $saldoAwal }},tahan:0,riw:[],cart:[],tarik:[],n:1,tn:1,sel:'Plastik',kg:1,nom:{{ bccomp($saldoAwal, '10000', 2) >= 0 ? 10000 : 0 }},busy:false,f:'all',m:{}};
 const avail=()=>S.saldo-S.tahan;
 const $=id=>document.getElementById(id);
 

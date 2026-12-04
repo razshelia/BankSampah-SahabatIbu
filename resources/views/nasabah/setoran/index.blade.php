@@ -49,13 +49,13 @@
                 <tr>
                     <td><b>{{ $setoran->kode }}</b></td>
                     <td>{{ $setoran->tanggal->format('d/m/Y') }}</td>
-                    <td>{{ number_format($setoran->total_berat, 2, ',', '.') }} kg</td>
-                    <td>Rp {{ number_format($setoran->total_nilai, 2, ',', '.') }}</td>
+                    <td>{{ \App\Support\Decimal::format($setoran->total_berat, 2, ',', '.') }} kg</td>
+                    <td>Rp {{ \App\Support\Decimal::format($setoran->total_nilai, 2, ',', '.') }}</td>
                     <td>
-                        <span class="pill {{ $setoran->status === 'berhasil' ? 'ok' : 'no' }}">
-                            {{ ucfirst($setoran->status) }}
+                        <span class="pill {{ $setoran->status === \App\Enums\StatusSetoran::Berhasil ? 'ok' : 'no' }}">
+                            {{ ucfirst($setoran->status->value) }}
                         </span>
-                        @if($setoran->status === 'dibatalkan' && $setoran->alasan_pembatalan)
+                        @if($setoran->status === \App\Enums\StatusSetoran::Dibatalkan && $setoran->alasan_pembatalan)
                             <small  class="blade-c-var-mu-d-block" >Alasan: {{ $setoran->alasan_pembatalan }}</small>
                         @endif
                     </td>

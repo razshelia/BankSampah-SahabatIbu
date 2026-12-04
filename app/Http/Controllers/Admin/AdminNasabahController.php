@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StatusNasabah;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AnonymizeNasabahRequest;
+use App\Http\Requests\Admin\StoreNasabahRequest;
+use App\Http\Requests\Admin\UpdateNasabahRequest;
+use App\Http\Requests\Admin\VerifyNasabahRequest;
 use App\Models\Nasabah;
 use App\Models\User;
 use App\Services\LogAktivitasService;
 use App\Services\PendaftaranService;
-use App\Support\AlamatNasabah;
 use App\Support\CariTabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,8 +48,9 @@ class AdminNasabahController extends Controller
         }
 
         $nasabahList = $query->latest()->paginate(15)->withQueryString();
+        $jmlMenunggu = User::where('role', 'nasabah')->where('status', StatusNasabah::Menunggu->value)->count();
 
-        return view('admin.nasabah.index', compact('nasabahList', 'search', 'status'));
+        return view('admin.nasabah.index', compact('nasabahList', 'search', 'status', 'jmlMenunggu'));
     }
 
     /**
@@ -72,15 +77,11 @@ class AdminNasabahController extends Controller
     /**
      * Proses verifikasi pendaftar nasabah (F-38).
      */
-    public function verifikasi(Request $request, User $user): RedirectResponse
+    public function verifikasi(VerifyNasabahRequest $request, User $user): RedirectResponse
     {
-        $request->validate([
-            'aksi' => ['required', 'in:setujui,tolak'],
-            'alasan' => ['nullable', 'string', 'max:255', 'required_if:aksi,tolak'],
-        ]);
-
-        $setujui = $request->input('aksi') === 'setujui';
-        $alasan = $request->input('alasan');
+        $validated = $request->validated();
+        $setujui = $validated['aksi'] === 'setujui';
+        $alasan = $validated['alasan'] ?? null;
 
         try {
             $this->pendaftaranService->verifikasiPendaftar($user, $setujui, $alasan, Auth::user());
@@ -113,19 +114,9 @@ class AdminNasabahController extends Controller
     /**
      * Simpan nasabah baru yang ditambahkan langsung oleh Admin (F-07).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreNasabahRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
-            ...AlamatNasabah::rules(),
-            'password' => ['required', 'string', 'min:8', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
-        ], [
-            ...AlamatNasabah::pesan(),
-            'telepon.regex' => 'Nomor telepon hanya boleh memuat angka dan tanda +.',
-            'password.regex' => 'Kata sandi harus minimal 8 karakter dan memuat huruf serta angka.',
-        ]);
+        $validated = $request->validated();
 
         try {
             $user = $this->pendaftaranService->tambahNasabahLangsung($validated, Auth::user());
@@ -146,13 +137,9 @@ class AdminNasabahController extends Controller
     /**
      * Perbarui data nasabah (F-09).
      */
-    public function update(Request $request, Nasabah $nasabah): RedirectResponse
+    public function update(UpdateNasabahRequest $request, Nasabah $nasabah): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
-            ...AlamatNasabah::rules(),
-        ], AlamatNasabah::pesan());
+        $validated = $request->validated();
 
         $alamatLama = $nasabah->only(['kategori', 'blok', 'nomor_rumah', 'alamat']);
         $alamatBaru = AlamatNasabah::normalisasi($validated);
@@ -184,7 +171,7 @@ class AdminNasabahController extends Controller
     {
         try {
             $this->pendaftaranService->toggleStatusAktif($user, Auth::user());
-            $statusText = $user->fresh()->status === 'aktif' ? 'diaktifkan' : 'dinonaktifkan';
+            $statusText = $user->fresh()->status === StatusNasabah::Aktif ? 'diaktifkan' : 'dinonaktifkan';
             return back()->with('success', "Akun {$user->name} sudah {$statusText}.");
         } catch (Throwable $e) {
             return back()->with('error', $e->getMessage());
@@ -194,14 +181,8 @@ class AdminNasabahController extends Controller
     /**
      * Anonimisasi akun nasabah nonaktif (BR-18, F-43).
      */
-    public function anonimkan(Request $request, Nasabah $nasabah): RedirectResponse
+    public function anonimkan(AnonymizeNasabahRequest $request, Nasabah $nasabah): RedirectResponse
     {
-        $request->validate([
-            'konfirmasi' => ['required', 'in:ANONIMKAN'],
-        ], [
-            'konfirmasi.in' => 'Ketik kata ANONIMKAN untuk mengonfirmasi tindakan ini.',
-        ]);
-
         try {
             $this->pendaftaranService->anonimisasi($nasabah, Auth::user());
             return redirect()->route('admin.nasabah.index')->with('success', "Data nasabah nomor {$nasabah->nomor_nasabah} sudah dianonimkan. Tindakan ini tidak dapat dibatalkan.");

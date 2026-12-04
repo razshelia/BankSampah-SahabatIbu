@@ -15,11 +15,13 @@ class ExampleTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertStatus(200);
+        $this->assertExternalScriptsHaveIntegrity($response->getContent());
     }
 
     public function test_welcome_page_shows_the_bank_location_and_maps_link(): void
     {
         $response = $this->get('/');
+        $this->assertExternalScriptsHaveIntegrity($response->getContent());
         $response
             ->assertOk()
             ->assertSee('id="lokasi"', false)
@@ -57,6 +59,21 @@ class ExampleTest extends TestCase
             'papan-edukasi.webp',
         ] as $foto) {
             $this->assertFileExists(public_path('assets/img/tentang-kami/'.$foto));
+        }
+    }
+
+    private function assertExternalScriptsHaveIntegrity(string $html): void
+    {
+        preg_match_all('/<script\b[^>]*>/i', $html, $matches);
+        $externalScripts = array_filter(
+            $matches[0],
+            fn (string $tag): bool => preg_match('/\bsrc=["\']https:\/\/(?:cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//i', $tag) === 1
+        );
+
+        $this->assertNotEmpty($externalScripts);
+        foreach ($externalScripts as $tag) {
+            $this->assertMatchesRegularExpression('/\bintegrity=["\']sha384-[^"\']+["\']/i', $tag);
+            $this->assertMatchesRegularExpression('/\bcrossorigin=["\']anonymous["\']/i', $tag);
         }
     }
 }

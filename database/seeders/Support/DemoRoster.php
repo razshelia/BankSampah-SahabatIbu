@@ -125,13 +125,13 @@ final class DemoRoster
 
     /** Kisaran berat per setoran (kg) tiap jenis, kelipatan 0,25 kg seperti tombol di timbangan. */
     public const KISARAN_BERAT = [
-        'Kertas'           => [1.0, 6.0],
-        'Botol Plastik'    => [0.5, 4.0],
-        'Logam'            => [0.5, 8.0],
-        'Kardus Album'     => [1.0, 7.0],
-        'Kertas Poster'    => [0.25, 2.0],
-        'Botol Kaca'       => [1.0, 5.0],
-        'Kaleng Aluminium' => [0.25, 3.0],
+        'Kertas'           => ['1.00', '6.00'],
+        'Botol Plastik'    => ['0.50', '4.00'],
+        'Logam'            => ['0.50', '8.00'],
+        'Kardus Album'     => ['1.00', '7.00'],
+        'Kertas Poster'    => ['0.25', '2.00'],
+        'Botol Kaca'       => ['1.00', '5.00'],
+        'Kaleng Aluminium' => ['0.25', '3.00'],
     ];
 
     public const ALASAN_BATAL_SETORAN = [

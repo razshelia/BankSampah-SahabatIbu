@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\StatusNasabah;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\CompleteProfileRequest;
 use App\Services\PendaftaranService;
-use App\Support\AlamatNasabah;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -25,7 +25,7 @@ class ProfileCompletionController extends Controller
 
         // Jika profil sudah lengkap, arahkan sesuai status
         if ($user->nasabah && ! empty($user->nasabah->telepon) && ! empty($user->nasabah->alamat)) {
-            if ($user->status === 'menunggu' || $user->status === 'ditolak') {
+            if ($user->status === StatusNasabah::Menunggu || $user->status === StatusNasabah::Ditolak) {
                 return redirect()->route('account.status');
             }
             return redirect()->route('nasabah.dashboard');
@@ -37,17 +37,9 @@ class ProfileCompletionController extends Controller
     /**
      * Simpan data kontak nasabah.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(CompleteProfileRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
-            ...AlamatNasabah::rules(),
-            'persetujuan_privasi' => ['accepted'],
-        ], [
-            ...AlamatNasabah::pesan(),
-            'telepon.regex' => 'Format nomor telepon hanya boleh berisi angka dan tanda +.',
-            'persetujuan_privasi.accepted' => 'Anda wajib menyetujui Kebijakan Privasi dan pemrosesan data pribadi untuk melanjutkan.',
-        ]);
+        $validated = $request->validated();
 
         $this->pendaftaranService->lengkapiProfilGoogle(Auth::user(), $validated);
 

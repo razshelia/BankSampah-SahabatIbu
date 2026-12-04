@@ -15,7 +15,7 @@
     <label for="{{ $id }}">{{ $label }}</label>
     <div data-rupiah data-nama="{{ $id }}" data-step="{{ $rpStep }}" @if($rpDecimals) data-decimals="2" @endif @if(!empty($max)) data-max="{{ (int) $max }}" @endif @if(!empty($draf)) data-draf="{{ $draf }}" @endif  class="blade-d-grid-g-12px" >
         <div class="rp-lcd">
-            <input id="{{ $id }}" class="rp-input" name="{{ $name }}" type="text" inputmode="{{ $rpDecimals ? 'decimal' : 'numeric' }}" pattern="{{ $rpDecimals ? '[0-9]+([.,][0-9]{1,2})?' : '[0-9]*' }}" data-min-value="1" autocomplete="off" maxlength="12" required
+            <input id="{{ $id }}" class="rp-input" name="{{ $name }}" type="text" inputmode="{{ $rpDecimals ? 'decimal' : 'numeric' }}" pattern="{{ $rpDecimals ? '[0-9]+(\.[0-9]{1,2})?' : '[0-9]*' }}" data-min-value="1" autocomplete="off" maxlength="12" required
                    placeholder="{{ $placeholder ?? '0' }}" value="{{ $rpValue }}">
         </div>
         <div class="rp-papan">
@@ -63,7 +63,7 @@
                     if (separator >= 0) {
                         var integer = raw.slice(0, separator).replace(/[.,]/g, '') || '0';
                         var fraction = raw.slice(separator + 1).replace(/[.,]/g, '').slice(0, 2);
-                        inp.value = integer + raw.charAt(separator) + fraction;
+                        inp.value = integer + '.' + fraction;
                     } else {
                         inp.value = raw;
                     }

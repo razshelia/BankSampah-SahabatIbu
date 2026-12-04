@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\StatusNasabah;
 use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
@@ -56,7 +57,7 @@ class DemoSeeder extends Seeder
                 }
 
                 $user = User::where('email', $n['email'])->first();
-                if ($user && $user->status === 'aktif') {
+                if ($user && $user->status === StatusNasabah::Aktif) {
                     Carbon::setTestNow(Carbon::now()->startOfDay()->subDays(3)->setTime(15, 0));
                     $service->toggleStatusAktif($user, $admin);
                 }

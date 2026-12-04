@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusNasabah;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -26,6 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'verified_at'          => 'datetime',
             'password'             => 'hashed',
             'must_change_password' => 'boolean',
+            'status'               => StatusNasabah::class,
         ];
     }
 
@@ -36,7 +38,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isAktif(): bool
     {
-        return $this->status === 'aktif';
+        return $this->status === StatusNasabah::Aktif;
     }
 
     public function nasabah(): HasOne

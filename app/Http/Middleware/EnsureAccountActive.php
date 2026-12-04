@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\StatusNasabah;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,11 +26,11 @@ class EnsureAccountActive
         }
 
         // Cek status akun nasabah (BR-13)
-        if ($user->status === 'menunggu' || $user->status === 'ditolak') {
+        if ($user->status === StatusNasabah::Menunggu || $user->status === StatusNasabah::Ditolak) {
             if (! $request->routeIs('account.status') && ! $request->routeIs('logout')) {
                 return redirect()->route('account.status');
             }
-        } elseif ($user->status === 'nonaktif') {
+        } elseif ($user->status === StatusNasabah::Nonaktif) {
             abort(403, 'Akun Anda telah dinonaktifkan oleh pengurus. Silakan hubungi admin bank sampah.');
         }
 

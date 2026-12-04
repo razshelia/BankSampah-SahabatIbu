@@ -38,7 +38,9 @@ class NasabahApprovalVisibilityTest extends TestCase
             ->get(route('admin.nasabah.index'))
             ->assertOk()
             ->assertSee($pending->name)
-            ->assertSee($approved->name);
+            ->assertSee($approved->name)
+            ->assertSee('title="Pendaftar menunggu verifikasi"', false)
+            ->assertSee('>1</span>', false);
 
         $this->actingAs($admin)
             ->post(route('admin.nasabah.verifikasi', $pending), ['aksi' => 'setujui'])

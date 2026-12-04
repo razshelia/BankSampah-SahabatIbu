@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CairkanPenarikanRequest;
+use App\Http\Requests\Admin\TolakPenarikanRequest;
 use App\Models\PenarikanDana;
 use App\Services\PenarikanDanaService;
 use App\Support\CariTabel;
@@ -66,18 +68,12 @@ class AdminPenarikanController extends Controller
     /**
      * Admin menolak pengajuan penarikan dana dengan alasan wajib (F-29).
      */
-    public function tolak(Request $request, PenarikanDana $penarikan): RedirectResponse
+    public function tolak(TolakPenarikanRequest $request, PenarikanDana $penarikan): RedirectResponse
     {
-        $request->validate([
-            'alasan_penolakan' => ['required', 'string', 'max:255'],
-        ], [
-            'alasan_penolakan.required' => 'Alasan penolakan penarikan dana wajib diisi.',
-        ]);
-
         try {
             $this->penarikanService->tolakPenarikan(
                 $penarikan,
-                $request->input('alasan_penolakan'),
+                $request->validated('alasan_penolakan'),
                 Auth::user()
             );
 
@@ -90,17 +86,13 @@ class AdminPenarikanController extends Controller
     /**
      * Admin konfirmasi pencairan dana tunai / transfer (F-30).
      */
-    public function cairkan(Request $request, PenarikanDana $penarikan): RedirectResponse
+    public function cairkan(CairkanPenarikanRequest $request, PenarikanDana $penarikan): RedirectResponse
     {
-        $request->validate([
-            'catatan_referensi' => ['nullable', 'string', 'max:255'],
-        ]);
-
         try {
             $this->penarikanService->cairkanPenarikan(
                 $penarikan,
                 Auth::user(),
-                $request->input('catatan_referensi')
+                $request->validated('catatan_referensi')
             );
 
             $pesan = $penarikan->metode === 'transfer'

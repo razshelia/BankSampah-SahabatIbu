@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StatusNasabah;
 use App\Models\HargaSampah;
 use App\Models\JenisSampah;
 use App\Models\Nasabah;
@@ -9,6 +10,7 @@ use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
 use App\Services\PendaftaranService;
+use App\Support\Decimal;
 use Database\Seeders\AdminSeeder;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\HargaSampahSeeder;
@@ -50,7 +52,7 @@ class SeederTest extends TestCase
 
         $admin = User::where('email', 'admin@example.test')->firstOrFail();
         $this->assertSame('admin', $admin->role);
-        $this->assertSame('aktif', $admin->status);
+        $this->assertSame(StatusNasabah::Aktif, $admin->status);
         $this->assertTrue($admin->must_change_password);
         $this->assertNotSame('Admin12345', $admin->password);
         $this->assertTrue(Hash::check('Admin12345', $admin->password));
@@ -199,13 +201,13 @@ class SeederTest extends TestCase
 
         // Saldo mengikuti aturan bisnis: setoran berhasil - penarikan dicairkan; ditahan = menunggu + disetujui.
         foreach (Nasabah::all() as $n) {
-            $masuk = (float) TransaksiSetoran::where('nasabah_id', $n->id)->where('status', 'berhasil')->sum('total_nilai');
-            $cair = (float) PenarikanDana::where('nasabah_id', $n->id)->where('status', 'dicairkan')->sum('nominal');
-            $tahan = (float) PenarikanDana::where('nasabah_id', $n->id)->whereIn('status', ['menunggu', 'disetujui'])->sum('nominal');
+            $masuk = Decimal::sum(TransaksiSetoran::where('nasabah_id', $n->id)->where('status', 'berhasil')->pluck('total_nilai'), 2);
+            $cair = Decimal::sum(PenarikanDana::where('nasabah_id', $n->id)->where('status', 'dicairkan')->pluck('nominal'), 2);
+            $tahan = Decimal::sum(PenarikanDana::where('nasabah_id', $n->id)->whereIn('status', ['menunggu', 'disetujui'])->pluck('nominal'), 2);
 
-            $this->assertEqualsWithDelta($masuk - $cair, (float) $n->saldo, 0.005, "saldo {$n->nomor_nasabah}");
-            $this->assertEqualsWithDelta($tahan, (float) $n->saldo_ditahan, 0.005, "saldo ditahan {$n->nomor_nasabah}");
-            $this->assertLessThanOrEqual((float) $n->saldo + 0.005, (float) $n->saldo_ditahan);
+            $this->assertSame(0, bccomp(bcsub($masuk, $cair, 2), (string) $n->saldo, 2), "saldo {$n->nomor_nasabah}");
+            $this->assertSame(0, bccomp($tahan, (string) $n->saldo_ditahan, 2), "saldo ditahan {$n->nomor_nasabah}");
+            $this->assertGreaterThanOrEqual(0, bccomp(bcsub((string) $n->saldo, (string) $n->saldo_ditahan, 2), '0', 2));
         }
 
         // Harga pada tiap detail = harga yang berlaku PADA tanggal setoran (riwayat harga naik/turun).
@@ -214,17 +216,17 @@ class SeederTest extends TestCase
                 $harga = HargaSampah::where('jenis_sampah_id', $d->jenis_sampah_id)
                     ->whereDate('berlaku_mulai', '<=', $t->tanggal->toDateString())
                     ->orderByDesc('berlaku_mulai')->firstOrFail();
-                $this->assertEquals((float) $harga->harga_per_kg, (float) $d->harga_per_kg, "harga {$t->kode}");
+                $this->assertSame(0, bccomp((string) $harga->harga_per_kg, (string) $d->harga_per_kg, 2), "harga {$t->kode}");
             }
         }
 
         // Kasus khusus untuk menguji anonimisasi (BR-18): satu nonaktif saldo nol, satu nonaktif masih bersaldo.
         $seokjin = Nasabah::whereHas('user', fn ($q) => $q->where('email', 'seokjin.bts@example.test'))->firstOrFail();
         $yoongi = Nasabah::whereHas('user', fn ($q) => $q->where('email', 'yoongi.bts@example.test'))->firstOrFail();
-        $this->assertSame('nonaktif', $seokjin->user->status);
-        $this->assertEquals(0, (float) $seokjin->saldo);
-        $this->assertSame('nonaktif', $yoongi->user->status);
-        $this->assertGreaterThan(0, (float) $yoongi->saldo);
+        $this->assertSame(StatusNasabah::Nonaktif, $seokjin->user->status);
+        $this->assertSame(0, bccomp((string) $seokjin->saldo, '0', 2));
+        $this->assertSame(StatusNasabah::Nonaktif, $yoongi->user->status);
+        $this->assertGreaterThan(0, bccomp((string) $yoongi->saldo, '0', 2));
 
         // Tidak ada jenis nonaktif yang pernah disetor, dan tidak ada tanggal di masa depan.
         $this->assertSame(0, DB::table('detail_setoran')->join('jenis_sampah', 'jenis_sampah.id', '=', 'jenis_sampah_id')->where('aktif', false)->count());

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StatusPenarikan;
 use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
@@ -15,7 +16,7 @@ class PenarikanDanaMetodeTest extends TestCase
 
     private function createNasabah(float $saldo = 100000, string $kategori = 'warga'): User
     {
-        $u = new User();
+        $u = new User;
         $u->forceFill([
             'name' => 'Nasabah Test',
             'email' => 'nasabah@example.test',
@@ -25,7 +26,7 @@ class PenarikanDanaMetodeTest extends TestCase
             'email_verified_at' => now(),
         ])->save();
 
-        $n = new Nasabah();
+        $n = new Nasabah;
         $n->forceFill([
             'user_id' => $u->id,
             'nomor_nasabah' => 'NSB-TEST-001',
@@ -43,7 +44,7 @@ class PenarikanDanaMetodeTest extends TestCase
 
     private function createAdmin(): User
     {
-        $u = new User();
+        $u = new User;
         $u->forceFill([
             'name' => 'Admin Bank Sampah',
             'email' => 'admin@example.test',
@@ -99,6 +100,25 @@ class PenarikanDanaMetodeTest extends TestCase
         $this->assertDatabaseCount('penarikan_dana', 0);
         $this->assertEquals('100000.00', $nasabah->fresh()->saldo);
         $this->assertEquals('25000.00', $nasabah->fresh()->saldo_ditahan);
+    }
+
+    public function test_nominal_penarikan_rejects_exponents_and_values_above_column_limit(): void
+    {
+        $user = $this->createNasabah(100000);
+
+        foreach (['1e3', '1000000000000'] as $nominal) {
+            $this->actingAs($user)
+                ->from(route('nasabah.penarikan.index'))
+                ->post(route('nasabah.penarikan.store'), [
+                    'nominal' => $nominal,
+                    'metode' => 'tunai',
+                ])
+                ->assertRedirect(route('nasabah.penarikan.index'))
+                ->assertSessionHasErrors('nominal');
+        }
+
+        $this->assertDatabaseCount('penarikan_dana', 0);
+        $this->assertSame('0.00', $user->nasabah->fresh()->saldo_ditahan);
     }
 
     public function test_nasabah_umum_ditolak_jika_penarikan_melebihi_batas_maksimal(): void
@@ -232,8 +252,8 @@ class PenarikanDanaMetodeTest extends TestCase
         $responseAdmin->assertSee('Bank Mandiri');
         $responseAdmin->assertSee('987654321');
         $responseAdmin->assertSee('Nasabah Transfer');
-        $responseAdmin->assertSee('Salin Rekening');
-        $responseAdmin->assertSee('Salin Nominal');
+        $responseAdmin->assertSee('class="btn o sm salin-rekening"', false);
+        $responseAdmin->assertSee('class="btn o sm salin-nominal"', false);
 
         // Admin setujui penarikan
         $setujuiRes = $this->actingAs($adminUser)->post(route('admin.penarikan.setujui', $penarikan));
@@ -243,7 +263,7 @@ class PenarikanDanaMetodeTest extends TestCase
         $setujuiRes->assertSessionHas('success');
         $setujuiRes->assertRedirect();
         $penarikan->refresh();
-        $this->assertSame('disetujui', $penarikan->status);
+        $this->assertSame(StatusPenarikan::Disetujui, $penarikan->status);
 
         // Admin cairkan dengan catatan referensi
         $cairkanResponse = $this->actingAs($adminUser)->post(route('admin.penarikan.cairkan', $penarikan), [
@@ -254,7 +274,7 @@ class PenarikanDanaMetodeTest extends TestCase
         $cairkanResponse->assertSessionHas('success');
 
         $penarikan->refresh();
-        $this->assertSame('dicairkan', $penarikan->status);
+        $this->assertSame(StatusPenarikan::Dicairkan, $penarikan->status);
         $this->assertSame('TRF-MBANK-20261123-999', $penarikan->catatan_referensi);
 
         // Saldo nasabah terpotong permanen

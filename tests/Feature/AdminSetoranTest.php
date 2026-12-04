@@ -133,6 +133,26 @@ class AdminSetoranTest extends TestCase
         $this->assertDatabaseCount('transaksi_setoran', 0);
     }
 
+    public function test_admin_cannot_submit_exponential_or_overflowing_weight_values(): void
+    {
+        [$admin, $nasabah, $jenisList] = $this->siapkanDataSetoran();
+
+        foreach (['1e3', '100000000.00'] as $weight) {
+            $this->actingAs($admin)
+                ->from(route('admin.setoran.create'))
+                ->post(route('admin.setoran.store'), [
+                    'nasabah_id' => $nasabah->id,
+                    'items' => [
+                        ['jenis_sampah_id' => $jenisList[0]->id, 'berat_kg' => $weight],
+                    ],
+                ])
+                ->assertRedirect(route('admin.setoran.create'))
+                ->assertSessionHasErrors('items.0.berat_kg');
+        }
+
+        $this->assertDatabaseCount('transaksi_setoran', 0);
+    }
+
     public function test_admin_cancellation_persists_status_and_shows_it_in_setoran_history(): void
     {
         [$admin, $nasabah, $jenisList] = $this->siapkanDataSetoran();

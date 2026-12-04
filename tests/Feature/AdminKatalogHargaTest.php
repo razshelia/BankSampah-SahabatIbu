@@ -93,24 +93,22 @@ class AdminKatalogHargaTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_save_price_with_comma_decimal_separator(): void
+    public function test_admin_cannot_save_price_with_comma_decimal_separator(): void
     {
         $admin = $this->admin();
         $jenis = JenisSampah::create(['nama' => 'Kertas']);
 
         $this->actingAs($admin)
+            ->from(route('admin.katalog.index'))
             ->post(route('admin.katalog.harga.store'), [
                 'jenis_sampah_id' => $jenis->id,
                 'harga_per_kg' => '2333,33',
                 'berlaku_mulai' => '2026-11-26',
             ])
-            ->assertRedirect()
-            ->assertSessionHas('success');
+            ->assertRedirect(route('admin.katalog.index'))
+            ->assertSessionHasErrors('harga_per_kg');
 
-        $this->assertDatabaseHas('harga_sampah', [
-            'jenis_sampah_id' => $jenis->id,
-            'harga_per_kg' => '2333.33',
-        ]);
+        $this->assertDatabaseCount('harga_sampah', 0);
     }
 
     public function test_admin_can_save_price_with_dot_decimal_separator_and_see_two_decimals(): void

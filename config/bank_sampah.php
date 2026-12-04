@@ -25,6 +25,6 @@ return [
     ],
 
     'penarikan' => [
-        'batas_maksimal_umum' => (float) env('BATAS_PENARIKAN_UMUM', 100000),
+        'batas_maksimal_umum' => (string) env('BATAS_PENARIKAN_UMUM', '100000'),
     ],
 ];

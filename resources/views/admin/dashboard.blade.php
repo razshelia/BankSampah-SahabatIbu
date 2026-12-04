@@ -13,8 +13,8 @@
     <div class="g">
         <span class="ik"><svg aria-hidden="true"><use href="#i-scale"/></svg></span>
         <small>Total setoran</small>
-        <b data-hitung="{{ $totalSetoranSukses }}" data-desimal="2" data-awalan="Rp ">Rp {{ number_format($totalSetoranSukses, 2, ',', '.') }}</b>
-        <span class="sub" data-hitung="{{ $totalBeratSukses }}" data-desimal="2" data-akhiran=" kg terkumpul">{{ number_format($totalBeratSukses, 2, ',', '.') }} kg terkumpul</span>
+        <b data-hitung="{{ $totalSetoranSukses }}" data-desimal="2" data-awalan="Rp ">Rp {{ \App\Support\Decimal::format($totalSetoranSukses, 2, ',', '.') }}</b>
+        <span class="sub" data-hitung="{{ $totalBeratSukses }}" data-desimal="2" data-akhiran=" kg terkumpul">{{ \App\Support\Decimal::format($totalBeratSukses, 2, ',', '.') }} kg terkumpul</span>
     </div>
     <div class="g kuning">
         <span class="ik"><svg aria-hidden="true"><use href="#i-cash"/></svg></span>
@@ -34,7 +34,10 @@
 </div>
 
 @php
-    $totalDana = (float) $totalSaldoTersimpan;
+    $totalDana = (string) $totalSaldoTersimpan;
+    $saldoBebas = bcsub($totalDana, (string) $totalSaldoDitahan, 2);
+    if (bccomp($saldoBebas, '0', 2) < 0) $saldoBebas = '0.00';
+    $maksSaldo = bccomp($totalDana, '1.00', 2) > 0 ? $totalDana : '1.00';
     $jumlahTarik = array_sum($statusPenarikan);
     $labelStatus = ['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'dicairkan' => 'Dicairkan', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'];
     $warnaStatus = ['menunggu' => 'kuning', 'disetujui' => 'biru', 'dicairkan' => 'hijau', 'ditolak' => 'merah', 'dibatalkan' => 'merah'];
@@ -48,11 +51,11 @@
     </section>
     <section class="kartu g s6">
         <h3>Dana nasabah</h3>
-        <p class="sub">Saldo tersimpan: <span data-hitung="{{ $totalDana }}" data-awalan="Rp ">Rp {{ number_format($totalDana, 0, ',', '.') }}</span></p>
-        <x-progres label="Saldo ditahan untuk penarikan" :nilai="$totalSaldoDitahan" :maks="max(1, $totalDana)"
-                   :teks="'Rp '.number_format((float) $totalSaldoDitahan, 0, ',', '.')" :hitung="$totalSaldoDitahan" hitung-awalan="Rp " warna="kuning" />
-        <x-progres label="Saldo bebas" :nilai="max(0, $totalDana - (float) $totalSaldoDitahan)" :maks="max(1, $totalDana)"
-                   :teks="'Rp '.number_format(max(0, $totalDana - (float) $totalSaldoDitahan), 0, ',', '.')" :hitung="max(0, $totalDana - (float) $totalSaldoDitahan)" hitung-awalan="Rp " />
+        <p class="sub">Saldo tersimpan: <span data-hitung="{{ $totalDana }}" data-awalan="Rp ">Rp {{ \App\Support\Decimal::format($totalDana, 0, ',', '.') }}</span></p>
+        <x-progres label="Saldo ditahan untuk penarikan" :nilai="$totalSaldoDitahan" :maks="$maksSaldo"
+                   :teks="'Rp '.\App\Support\Decimal::format($totalSaldoDitahan, 0, ',', '.')" :hitung="$totalSaldoDitahan" hitung-awalan="Rp " warna="kuning" />
+        <x-progres label="Saldo bebas" :nilai="$saldoBebas" :maks="$maksSaldo"
+                   :teks="'Rp '.\App\Support\Decimal::format($saldoBebas, 0, ',', '.')" :hitung="$saldoBebas" hitung-awalan="Rp " />
         <p class="sub blade-mt-12px" >Dana untuk pengajuan yang masih diproses ditahan sementara; saldo tersedia berasal dari setoran berhasil dikurangi penarikan yang sudah dicairkan.</p>
     </section>
     <section class="kartu g s6">
@@ -93,11 +96,11 @@
                         <td><b>{{ $setoran->nomor_setoran }}</b></td>
                         <td>{{ $setoran->tanggal->format('d/m/Y') }}</td>
                         <td>{{ $setoran->nasabah->user->name ?? '-' }}</td>
-                        <td>{{ number_format($setoran->total_berat, 2, ',', '.') }} kg</td>
-                        <td>Rp {{ number_format($setoran->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Support\Decimal::format($setoran->total_berat, 2, ',', '.') }} kg</td>
+                        <td>Rp {{ \App\Support\Decimal::format($setoran->total_nilai, 2, ',', '.') }}</td>
                         <td>
-                            <span class="pill {{ $setoran->status === 'berhasil' ? 'ok' : 'no' }}">
-                                {{ ucfirst($setoran->status) }}
+                            <span class="pill {{ $setoran->status === \App\Enums\StatusSetoran::Berhasil ? 'ok' : 'no' }}">
+                                {{ ucfirst($setoran->status->value) }}
                             </span>
                         </td>
                         <td>
@@ -138,10 +141,10 @@
                         <td><b>{{ $penarikan->nomor_penarikan }}</b></td>
                         <td>{{ $penarikan->diajukan_pada->format('d/m/Y H:i') }}</td>
                         <td>{{ $penarikan->nasabah->user->name ?? '-' }}</td>
-                        <td>Rp {{ number_format($penarikan->nominal, 0, ',', '.') }}</td>
+                        <td>Rp {{ \App\Support\Decimal::format($penarikan->nominal, 0, ',', '.') }}</td>
                         <td>
-                            <span class="pill {{ in_array($penarikan->status, ['dicairkan', 'disetujui']) ? 'ok' : ($penarikan->status === 'menunggu' ? '' : 'no') }}">
-                                {{ ucfirst($penarikan->status) }}
+                            <span class="pill {{ in_array($penarikan->status, [\App\Enums\StatusPenarikan::Dicairkan, \App\Enums\StatusPenarikan::Disetujui], true) ? 'ok' : ($penarikan->status === \App\Enums\StatusPenarikan::Menunggu ? '' : 'no') }}">
+                                {{ ucfirst($penarikan->status->value) }}
                             </span>
                         </td>
                         <td>
@@ -177,8 +180,8 @@
                 @forelse($rekapSampah as $rekap)
                     <tr data-dashboard-baris>
                         <td><b>{{ $rekap->nama }}</b></td>
-                        <td>{{ number_format($rekap->total_berat, 2, ',', '.') }} {{ $rekap->satuan ?? 'kg' }}</td>
-                        <td>Rp {{ number_format($rekap->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Support\Decimal::format($rekap->total_berat, 2, ',', '.') }} {{ $rekap->satuan ?? 'kg' }}</td>
+                        <td>Rp {{ \App\Support\Decimal::format($rekap->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr data-dashboard-kosong><td colspan="3">Belum ada data sampah terkumpul.</td></tr>

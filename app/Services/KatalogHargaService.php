@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\HargaSampah;
 use App\Models\JenisSampah;
 use App\Models\User;
+use App\Support\Decimal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -73,9 +74,9 @@ class KatalogHargaService
      * Simpan harga jenis sampah (F-13, F-14).
      * Harga untuk jenis dan tanggal yang sama diperbarui agar sesuai batas unik tabel.
      */
-    public function tambahHarga(int $jenisSampahId, float $hargaPerKg, string $berlakuMulai, User $admin): HargaSampah
+    public function tambahHarga(int $jenisSampahId, string $hargaPerKg, string $berlakuMulai, User $admin): HargaSampah
     {
-        if ($hargaPerKg <= 0) {
+        if (! Decimal::fits($hargaPerKg, '9999999999.99', 2) || bccomp($hargaPerKg, '0', 2) <= 0) {
             throw new RuntimeException('Harga per satuan harus lebih dari 0.');
         }
 
@@ -92,7 +93,7 @@ class KatalogHargaService
 
             $hargaBaru = ! $harga->exists;
             $hargaSebelumnya = $harga->harga_per_kg;
-            $harga->harga_per_kg = number_format($hargaPerKg, 2, '.', '');
+            $harga->harga_per_kg = Decimal::fixed($hargaPerKg, 2);
 
             if ($hargaBaru) {
                 $harga->dibuat_oleh = $admin->id;

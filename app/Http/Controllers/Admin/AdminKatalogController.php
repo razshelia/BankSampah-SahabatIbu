@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreHargaSampahRequest;
+use App\Http\Requests\Admin\StoreJenisSampahRequest;
+use App\Http\Requests\Admin\UpdateJenisSampahRequest;
 use App\Models\HargaSampah;
 use App\Models\JenisSampah;
 use App\Services\KatalogHargaService;
+use App\Support\Decimal;
+use App\Support\RingkasGrafik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Support\RingkasGrafik;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
 
@@ -38,12 +41,29 @@ class AdminKatalogController extends Controller
         }
 
         $dengan = $jenisList->filter(fn ($j) => $j->aktif && $j->harga_berlaku);
+        $tertinggi = $dengan->reduce(function ($tertinggi, $jenis) {
+            if (! $tertinggi || bccomp(
+                (string) $jenis->harga_berlaku->harga_per_kg,
+                (string) $tertinggi->harga_berlaku->harga_per_kg,
+                2
+            ) > 0) {
+                return $jenis;
+            }
+
+            return $tertinggi;
+        });
+        $totalHarga = $dengan->reduce(
+            fn (string $total, $jenis): string => bcadd($total, (string) $jenis->harga_berlaku->harga_per_kg, 2),
+            '0.00'
+        );
         $ringkasan = [
             'aktif' => $jenisList->where('aktif', true)->count(),
             'nonaktif' => $jenisList->where('aktif', false)->count(),
             'tanpa_harga' => $jenisList->filter(fn ($j) => $j->aktif && ! $j->harga_berlaku)->count(),
-            'tertinggi' => $dengan->sortByDesc(fn ($j) => (float) $j->harga_berlaku->harga_per_kg)->first(),
-            'rata_rata' => $dengan->isNotEmpty() ? $dengan->avg(fn ($j) => (float) $j->harga_berlaku->harga_per_kg) : null,
+            'tertinggi' => $tertinggi,
+            'rata_rata' => $dengan->isNotEmpty()
+                ? Decimal::round(bcdiv($totalHarga, (string) $dengan->count(), 4), 2)
+                : null,
         ];
 
         $riwayatHargaTerbaru = HargaSampah::with(['jenisSampah', 'pembuat'])
@@ -57,27 +77,9 @@ class AdminKatalogController extends Controller
     /**
      * Tambah jenis sampah baru (F-12).
      */
-    public function storeJenis(Request $request): RedirectResponse
+    public function storeJenis(StoreJenisSampahRequest $request): RedirectResponse
     {
-        $request->merge([
-            'nama' => is_string($request->input('nama')) ? trim($request->input('nama')) : $request->input('nama'),
-            'satuan' => is_string($request->input('satuan')) ? trim($request->input('satuan')) : $request->input('satuan'),
-        ]);
-        $hargaAwal = $request->input('harga_awal');
-        if (is_string($hargaAwal)) {
-            $request->merge(['harga_awal' => str_replace(',', '.', trim($hargaAwal))]);
-        }
-
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:50', Rule::unique('jenis_sampah', 'nama')],
-            'satuan' => ['required', 'string', 'max:10', 'regex:/^[\pL\pN.\/ ]+$/u'],
-            'harga_awal' => ['nullable', 'numeric', 'gt:0', 'regex:/^\d+(?:\.\d{1,2})?$/'],
-        ], [
-            'nama.unique' => 'Jenis sampah dengan nama itu sudah ada.',
-            'satuan.regex' => 'Satuan hanya boleh berisi huruf, angka, titik, atau garis miring.',
-            'harga_awal.gt' => 'Harga awal harus lebih besar dari 0.',
-            'harga_awal.regex' => 'Harga awal boleh memiliki maksimal dua angka di belakang koma.',
-        ]);
+        $validated = $request->validated();
 
         try {
             $jenis = $this->katalogService->simpanJenisSampah(
@@ -85,7 +87,7 @@ class AdminKatalogController extends Controller
             );
 
             if (isset($validated['harga_awal']) && $validated['harga_awal'] !== '') {
-                $this->katalogService->tambahHarga($jenis->id, (float) $validated['harga_awal'], now()->toDateString(), Auth::user());
+                $this->katalogService->tambahHarga($jenis->id, (string) $validated['harga_awal'], now()->toDateString(), Auth::user());
             }
 
             return back()->with('success', "Jenis sampah {$validated['nama']} sudah ditambahkan.");
@@ -97,16 +99,9 @@ class AdminKatalogController extends Controller
     /**
      * Ubah jenis sampah (F-12).
      */
-    public function updateJenis(Request $request, JenisSampah $jenis): RedirectResponse
+    public function updateJenis(UpdateJenisSampahRequest $request, JenisSampah $jenis): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:50', Rule::unique('jenis_sampah', 'nama')->ignore($jenis->id)],
-            'satuan' => ['required', 'string', 'max:10', 'regex:/^[\pL\pN.\/ ]+$/u'],
-            'aktif' => ['nullable', 'boolean'],
-        ], [
-            'nama.unique' => 'Jenis sampah dengan nama itu sudah ada.',
-            'satuan.regex' => 'Satuan hanya boleh berisi huruf, angka, titik, atau garis miring.',
-        ]);
+        $validated = $request->validated();
 
         try {
             $validated['aktif'] = $request->has('aktif');
@@ -121,26 +116,14 @@ class AdminKatalogController extends Controller
     /**
      * Tambah harga baru harian untuk jenis sampah (F-13).
      */
-    public function storeHarga(Request $request): RedirectResponse
+    public function storeHarga(StoreHargaSampahRequest $request): RedirectResponse
     {
-        $hargaPerKg = $request->input('harga_per_kg');
-        if (is_string($hargaPerKg)) {
-            $request->merge(['harga_per_kg' => str_replace(',', '.', trim($hargaPerKg))]);
-        }
-
-        $validated = $request->validate([
-            'jenis_sampah_id' => ['required', 'exists:jenis_sampah,id'],
-            'harga_per_kg' => ['required', 'numeric', 'min:0', 'gt:0', 'regex:/^\\d+(?:\\.\\d{1,2})?$/'],
-            'berlaku_mulai' => ['required', 'date'],
-        ], [
-            'harga_per_kg.gt' => 'Harga per satuan harus lebih besar dari 0.',
-            'harga_per_kg.regex' => 'Harga per satuan boleh memiliki maksimal dua angka di belakang koma.',
-        ]);
+        $validated = $request->validated();
 
         try {
             $harga = $this->katalogService->tambahHarga(
                 (int) $validated['jenis_sampah_id'],
-                (float) $validated['harga_per_kg'],
+                (string) $validated['harga_per_kg'],
                 $validated['berlaku_mulai'],
                 Auth::user()
             );

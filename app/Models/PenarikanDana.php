@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusPenarikan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +30,7 @@ class PenarikanDana extends Model
             'diajukan_pada'  => 'datetime',
             'diproses_pada'  => 'datetime',
             'dicairkan_pada' => 'datetime',
+            'status'         => StatusPenarikan::class,
         ];
     }
 

@@ -131,7 +131,7 @@ class SetoranDemoSeeder extends Seeder
     /**
      * Susun semua setoran (tanggal, nasabah, isi) lalu urutkan dari yang paling lama.
      *
-     * @return list<array{waktu:Carbon,nasabah_id:int,items:array<string,float>,batal:?string}>
+     * @return list<array{waktu:Carbon,nasabah_id:int,items:array<string,string>,batal:?string}>
      */
     private function susunPeristiwa(): array
     {
@@ -199,7 +199,7 @@ class SetoranDemoSeeder extends Seeder
         return $acara;
     }
 
-    /** @return array<string, float> nama jenis => berat kg (kelipatan 0,25) */
+    /** @return array<string, string> nama jenis => berat kg (kelipatan 0,25) */
     private function isiSetoran(array $nama): array
     {
         $r = mt_rand(1, 100);
@@ -211,8 +211,8 @@ class SetoranDemoSeeder extends Seeder
         $items = [];
         foreach (array_slice($pilihan, 0, $banyak) as $jenis) {
             [$min, $max] = DemoRoster::KISARAN_BERAT[$jenis];
-            $berat = round((mt_rand((int) ($min * 4), (int) ($max * 4))) / 4, 2);
-            $items[$jenis] = max(0.25, $berat);
+            $kuartal = mt_rand((int) bcmul($min, '4', 0), (int) bcmul($max, '4', 0));
+            $items[$jenis] = intdiv($kuartal, 4).'.'.str_pad((string) (($kuartal % 4) * 25), 2, '0', STR_PAD_LEFT);
         }
 
         return $items;

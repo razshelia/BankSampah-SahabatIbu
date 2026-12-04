@@ -82,35 +82,35 @@
                         @endif
                     </td>
                     <td>
-                        <b>Rp {{ number_format($penarikan->nominal, 0, ',', '.') }}</b>
+                        <b>Rp {{ \App\Support\Decimal::format($penarikan->nominal, 0, ',', '.') }}</b>
                         <button type="button" class="btn o sm salin-nominal" onclick="salinTeks('{{ (int)$penarikan->nominal }}', this)">
                             📋 Salin jumlah
                         </button>
                     </td>
                     <td>
-                        <span class="pill {{ in_array($penarikan->status, ['dicairkan', 'disetujui']) ? 'ok' : ($penarikan->status === 'menunggu' ? '' : 'no') }}">
-                            {{ ucfirst($penarikan->status) }}
+                        <span class="pill {{ in_array($penarikan->status, [\App\Enums\StatusPenarikan::Dicairkan, \App\Enums\StatusPenarikan::Disetujui], true) ? 'ok' : ($penarikan->status === \App\Enums\StatusPenarikan::Menunggu ? '' : 'no') }}">
+                            {{ ucfirst($penarikan->status->value) }}
                         </span>
                         @if($penarikan->alasan_penolakan)
                             <small  class="blade-c-var-mu-d-block" >Alasan: {{ $penarikan->alasan_penolakan }}</small>
-                        @elseif($penarikan->status === 'dicairkan' && $penarikan->catatan_referensi)
+                        @elseif($penarikan->status === \App\Enums\StatusPenarikan::Dicairkan && $penarikan->catatan_referensi)
                             <small  class="blade-c-var-green-d-block" >Referensi: {{ $penarikan->catatan_referensi }}</small>
                         @endif
                     </td>
                     <td>{{ $penarikan->pemroses->name ?? '-' }}</td>
                     <td>
                         <div class="row blade-g-6px" >
-                            @if($penarikan->status === 'menunggu')
+                            @if($penarikan->status === \App\Enums\StatusPenarikan::Menunggu)
                                 <form method="POST" action="{{ route('admin.penarikan.setujui', $penarikan) }}"  class="blade-m-0" >
                                     @csrf
                                     <button class="btn sm" type="submit">Setujui</button>
                                 </form>
 
-                                <button id="tolak-penarikan-{{ $penarikan->id }}" class="btn o sm" type="button" data-id="{{ $penarikan->id }}" data-kode="{{ $penarikan->kode }}" data-nama="{{ $penarikan->nasabah->user->name ?? '' }}" data-nominal="Rp {{ number_format($penarikan->nominal, 0, ',', '.') }}" onclick="bukaModalTolakDariTombol(this)">
+                                <button id="tolak-penarikan-{{ $penarikan->id }}" class="btn o sm" type="button" data-id="{{ $penarikan->id }}" data-kode="{{ $penarikan->kode }}" data-nama="{{ $penarikan->nasabah->user->name ?? '' }}" data-nominal="Rp {{ \App\Support\Decimal::format($penarikan->nominal, 0, ',', '.') }}" onclick="bukaModalTolakDariTombol(this)">
                                     Tolak
                                 </button>
-                            @elseif($penarikan->status === 'disetujui')
-                                <button id="cairkan-penarikan-{{ $penarikan->id }}" class="btn sm" type="button" data-id="{{ $penarikan->id }}" data-kode="{{ $penarikan->kode }}" data-nama="{{ $penarikan->nasabah->user->name ?? '' }}" data-nominal="Rp {{ number_format($penarikan->nominal, 0, ',', '.') }}" data-nominal-raw="{{ (int)$penarikan->nominal }}" data-metode="{{ $penarikan->metode }}" data-bank="{{ $penarikan->nama_bank ?? '' }}" data-rekening="{{ $penarikan->nomor_rekening ?? '' }}" data-pemilik="{{ $penarikan->nama_pemilik ?? '' }}" onclick="bukaModalCairkanDariTombol(this)">
+                            @elseif($penarikan->status === \App\Enums\StatusPenarikan::Disetujui)
+                                <button id="cairkan-penarikan-{{ $penarikan->id }}" class="btn sm" type="button" data-id="{{ $penarikan->id }}" data-kode="{{ $penarikan->kode }}" data-nama="{{ $penarikan->nasabah->user->name ?? '' }}" data-nominal="Rp {{ \App\Support\Decimal::format($penarikan->nominal, 0, ',', '.') }}" data-nominal-raw="{{ (int)$penarikan->nominal }}" data-metode="{{ $penarikan->metode }}" data-bank="{{ $penarikan->nama_bank ?? '' }}" data-rekening="{{ $penarikan->nomor_rekening ?? '' }}" data-pemilik="{{ $penarikan->nama_pemilik ?? '' }}" onclick="bukaModalCairkanDariTombol(this)">
                                     {{ $penarikan->metode === 'transfer' ? 'Konfirmasi transfer' : 'Konfirmasi pembayaran tunai' }}
                                 </button>
                             @else

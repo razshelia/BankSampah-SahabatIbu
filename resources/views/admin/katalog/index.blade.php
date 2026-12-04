@@ -6,7 +6,7 @@
 <p class="lead">Kelola jenis sampah yang diterima dan harga per satuannya. Setiap harga punya tanggal mulai berlaku, jadi setoran lama tidak ikut berubah.</p>
 
 @php
-    $rp = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    $rp = fn ($n) => 'Rp '.\App\Support\Decimal::format($n, 0, ',', '.');
     $bukaTambah = $errors->hasAny(['nama', 'satuan', 'harga_awal']);
     $bukaHarga = $errors->hasAny(['jenis_sampah_id', 'harga_per_kg', 'berlaku_mulai']);
 @endphp
@@ -58,7 +58,7 @@
                         <span class="pill {{ $j->aktif ? 'ok' : 'no' }}">{{ $j->aktif ? 'Aktif' : 'Nonaktif' }}</span>
                     </div>
                     @if($h)
-                        <div class="harga" data-harga-target="{{ number_format((float) $h->harga_per_kg, 2, '.', '') }}" data-harga-decimals="2" data-satuan="{{ $j->satuan }}">Rp {{ number_format((float) $h->harga_per_kg, 2, ',', '.') }}/{{ $j->satuan }}</div>
+                        <div class="harga" data-harga-target="{{ \App\Support\Decimal::fixed($h->harga_per_kg, 2) }}" data-harga-decimals="2" data-satuan="{{ $j->satuan }}">Rp {{ \App\Support\Decimal::format($h->harga_per_kg, 2, ',', '.') }}/{{ $j->satuan }}</div>
                         <div class="meta">Berlaku sejak {{ $h->berlaku_mulai->format('d/m/Y') }}
                             @if(($j->selisih_harga ?? null) !== null && $j->selisih_harga != 0)
                                 · <span class="tren {{ $j->selisih_harga > 0 ? 'naik' : 'turun' }}">{{ $j->selisih_harga > 0 ? '▲ naik ' : '▼ turun ' }}{{ $rp(abs($j->selisih_harga)) }}</span>
@@ -114,7 +114,7 @@
                 Jenis sampah
                 <select id="jenis_sampah_id" name="jenis_sampah_id" required>
                     @foreach($jenisList as $j)
-                        <option value="{{ $j->id }}" data-nama="{{ $j->nama }}" data-satuan="{{ $j->satuan }}" data-sekarang="{{ number_format((float) ($j->harga_berlaku->harga_per_kg ?? 0), 2, '.', '') }}">{{ $j->nama }} ({{ $j->satuan }})</option>
+                        <option value="{{ $j->id }}" data-nama="{{ $j->nama }}" data-satuan="{{ $j->satuan }}" data-sekarang="{{ \App\Support\Decimal::fixed($j->harga_berlaku->harga_per_kg ?? 0, 2) }}">{{ $j->nama }} ({{ $j->satuan }})</option>
                     @endforeach
                 </select>
                 @error('jenis_sampah_id')<span class="err" data-validation-error-for="jenis_sampah_id">{{ $message }}</span>@enderror
@@ -177,7 +177,7 @@
 
                 <label for="jenis-harga">
                     Harga awal per satuan (boleh dikosongkan)
-                    <input id="jenis-harga" name="harga_awal" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" data-validation-pattern-message="Masukkan angka dengan maksimal dua angka di belakang koma." value="{{ old('harga_awal') }}" placeholder="Contoh: 2500" autocomplete="off">
+                    <input id="jenis-harga" name="harga_awal" type="text" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" maxlength="12" data-validation-pattern-message="Masukkan angka dengan maksimal dua angka di belakang koma." value="{{ old('harga_awal') }}" placeholder="Contoh: 2500" autocomplete="off">
                     @error('harga_awal')<span class="err" data-validation-error-for="harga_awal">{{ $message }}</span>@enderror
                 </label>
 
@@ -214,7 +214,7 @@
                 @forelse($riwayatHargaTerbaru as $rh)
                     <tr data-riwayat-harga>
                         <td><b>{{ $rh->jenisSampah->nama ?? '-' }}</b></td>
-                        <td>Rp {{ number_format($rh->harga_per_kg, 2, ',', '.') }} / {{ $rh->jenisSampah->satuan ?? 'kg' }}</td>
+                        <td>Rp {{ \App\Support\Decimal::format($rh->harga_per_kg, 2, ',', '.') }} / {{ $rh->jenisSampah->satuan ?? 'kg' }}</td>
                         <td>{{ $rh->berlaku_mulai->format('d/m/Y') }}</td>
                         <td>{{ $rh->pembuat->name ?? 'Pengurus' }}</td>
                     </tr>

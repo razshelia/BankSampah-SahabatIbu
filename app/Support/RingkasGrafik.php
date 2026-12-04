@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\StatusSetoran;
 use App\Models\JenisSampah;
 use App\Models\Nasabah;
 use App\Models\TransaksiSetoran;
@@ -18,7 +19,7 @@ class RingkasGrafik
     /**
      * Setoran berhasil per bulan untuk $jumlah bulan terakhir (termasuk bulan ini).
      *
-     * @return list<array{label: string, berat: float, nilai: float, jumlah: int}>
+     * @return list<array{label: string, berat: string, nilai: string, jumlah: int}>
      */
     public static function perBulan(?Nasabah $nasabah = null, int $jumlah = 6): array
     {
@@ -26,7 +27,7 @@ class RingkasGrafik
         $awal = now()->startOfMonth()->subMonths($jumlah - 1);
 
         $baris = TransaksiSetoran::query()
-            ->where('status', 'berhasil')
+            ->where('status', StatusSetoran::Berhasil->value)
             ->where('tanggal', '>=', $awal)
             ->when($nasabah, fn ($q) => $q->where('nasabah_id', $nasabah->id))
             ->get(['tanggal', 'total_berat', 'total_nilai']);
@@ -36,15 +37,15 @@ class RingkasGrafik
             $m = $awal->copy()->addMonths($i);
             $hasil[$m->format('Y-m')] = [
                 'label' => self::BULAN[(int) $m->format('n')],
-                'berat' => 0.0, 'nilai' => 0.0, 'jumlah' => 0,
+                'berat' => '0.00', 'nilai' => '0.00', 'jumlah' => 0,
             ];
         }
 
         foreach ($baris as $b) {
             $kunci = Carbon::parse($b->tanggal)->format('Y-m');
             if (isset($hasil[$kunci])) {
-                $hasil[$kunci]['berat'] += (float) $b->total_berat;
-                $hasil[$kunci]['nilai'] += (float) $b->total_nilai;
+                $hasil[$kunci]['berat'] = bcadd($hasil[$kunci]['berat'], (string) $b->total_berat, 2);
+                $hasil[$kunci]['nilai'] = bcadd($hasil[$kunci]['nilai'], (string) $b->total_nilai, 2);
                 $hasil[$kunci]['jumlah']++;
             }
         }
@@ -56,7 +57,7 @@ class RingkasGrafik
      * Pergerakan harga sebuah jenis sampah: sampai 6 harga terakhir yang sudah berlaku
      * (lama ke baru) dan selisih terhadap harga sebelumnya. Relasi `harga` harus sudah dimuat.
      *
-     * @return array{titik: list<float>, selisih: float|null}
+     * @return array{titik: list<string>, selisih: string|null}
      */
     public static function trenHarga(JenisSampah $jenis): array
     {
@@ -65,9 +66,9 @@ class RingkasGrafik
             ->sortBy('berlaku_mulai')->values()->take(-6);
 
         $selisih = $berlaku->count() >= 2
-            ? (float) $berlaku->last()->harga_per_kg - (float) $berlaku->get($berlaku->count() - 2)->harga_per_kg
+            ? bcsub((string) $berlaku->last()->harga_per_kg, (string) $berlaku->get($berlaku->count() - 2)->harga_per_kg, 2)
             : null;
 
-        return ['titik' => $berlaku->map(fn ($h) => (float) $h->harga_per_kg)->all(), 'selisih' => $selisih];
+        return ['titik' => $berlaku->map(fn ($h) => (string) $h->harga_per_kg)->all(), 'selisih' => $selisih];
     }
 }

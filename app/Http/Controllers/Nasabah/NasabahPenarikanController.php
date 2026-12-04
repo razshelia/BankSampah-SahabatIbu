@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Nasabah;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Nasabah\StorePenarikanRequest;
 use App\Models\PenarikanDana;
 use App\Services\PenarikanDanaService;
 use App\Support\CariTabel;
+use App\Support\Decimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Throwable;
 
@@ -34,7 +35,7 @@ class NasabahPenarikanController extends Controller
             ->orderBy('diajukan_pada', 'desc')
             ->paginate(15)
             ->withQueryString();
-        $batasMaksimalUmum = (float) config('bank_sampah.penarikan.batas_maksimal_umum', 100000);
+        $batasMaksimalUmum = (string) config('bank_sampah.penarikan.batas_maksimal_umum', '100000');
 
         return view('nasabah.penarikan.index', compact('nasabah', 'penarikanList', 'batasMaksimalUmum', 'search'));
     }
@@ -42,48 +43,27 @@ class NasabahPenarikanController extends Controller
     /**
      * Proses pengajuan penarikan dana baru (F-25, F-26).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StorePenarikanRequest $request): RedirectResponse
     {
         $nasabah = Auth::user()->nasabah;
 
-        $throttleKey = 'tarik_dana|' . Auth::id();
-        if (RateLimiter::tooManyAttempts($throttleKey, 30)) {
-            return back()->with('error', 'Terlalu banyak pengajuan penarikan. Coba lagi sebentar.');
-        }
-
-        RateLimiter::hit($throttleKey, 60);
-
-        $request->validate([
-            'nominal' => ['required', 'numeric', 'gt:0', 'regex:/^\d+(?:\.0{1,2})?$/'],
-            'metode' => ['required', 'in:tunai,transfer'],
-            'nama_bank' => ['required_if:metode,transfer', 'nullable', 'string', 'max:100'],
-            'nomor_rekening' => ['required_if:metode,transfer', 'nullable', 'string', 'max:50', 'regex:/^\d+$/'],
-            'nama_pemilik' => ['required_if:metode,transfer', 'nullable', 'string', 'max:100'],
-        ], [
-            'nominal.gt' => 'Jumlah penarikan harus lebih dari 0.',
-            'nominal.regex' => 'Jumlah penarikan harus berupa angka bulat.',
-            'metode.in' => 'Pilih cara menerima dana: tunai atau transfer.',
-            'nama_bank.required_if' => 'Isi nama bank atau e-wallet tujuan transfer.',
-            'nomor_rekening.required_if' => 'Isi nomor rekening atau nomor e-wallet tujuan transfer.',
-            'nomor_rekening.regex' => 'Nomor rekening atau nomor HP e-wallet hanya boleh berisi angka.',
-            'nama_pemilik.required_if' => 'Isi nama pemilik rekening atau akun e-wallet.',
-        ]);
+        $validated = $request->validated();
 
         try {
             $penarikan = $this->penarikanService->ajukanPenarikan(
                 $nasabah,
-                (float) $request->input('nominal'),
-                $request->input('metode', 'tunai'),
-                $request->input('nama_bank'),
-                $request->input('nomor_rekening'),
-                $request->input('nama_pemilik')
+                (string) $validated['nominal'],
+                $validated['metode'],
+                $validated['nama_bank'] ?? null,
+                $validated['nomor_rekening'] ?? null,
+                $validated['nama_pemilik'] ?? null
             );
 
             $pesanMetode = $penarikan->metode === 'transfer'
                 ? "melalui transfer ke {$penarikan->nama_bank} ({$penarikan->nomor_rekening_masked})"
-                : "secara tunai";
+                : 'secara tunai';
 
-            return back()->with('success', "Pengajuan Rp " . number_format((float) $penarikan->nominal, 0, ',', '.') . " {$pesanMetode} sudah dikirim dengan kode {$penarikan->kode}. Saldo ditahan sementara sampai pengajuan diproses.");
+            return back()->with('success', 'Pengajuan Rp '.Decimal::format($penarikan->nominal, 0, ',', '.')." {$pesanMetode} sudah dikirim dengan kode {$penarikan->kode}. Saldo ditahan sementara sampai pengajuan diproses.");
         } catch (Throwable $e) {
             return back()->with('error', $e->getMessage())->withInput();
         }
@@ -95,9 +75,11 @@ class NasabahPenarikanController extends Controller
     public function batalkan(PenarikanDana $penarikan): RedirectResponse
     {
         $nasabah = Auth::user()->nasabah;
+        $this->authorize('cancel', $penarikan);
 
         try {
             $this->penarikanService->batalkanOlehNasabah($penarikan, $nasabah);
+
             return back()->with('success', "Pengajuan {$penarikan->kode} dibatalkan. Dana yang ditahan sudah kembali ke saldo tersedia.");
         } catch (Throwable $e) {
             return back()->with('error', $e->getMessage());

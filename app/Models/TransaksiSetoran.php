@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusSetoran;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,7 @@ class TransaksiSetoran extends Model
             'dibatalkan_pada' => 'datetime',
             'total_berat'     => 'decimal:2',
             'total_nilai'     => 'decimal:2',
+            'status'          => StatusSetoran::class,
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
 use App\Services\LogAktivitasService;
 use App\Support\TujuanLogin;
 use Illuminate\Http\RedirectResponse;
@@ -30,14 +31,11 @@ class AuthController extends Controller
     /**
      * Proses autentikasi login (F-01, F-06).
      */
-    public function login(Request $request): RedirectResponse|Response
+    public function login(LoginRequest $request): RedirectResponse|Response
     {
-        $request->validate([
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
-        $kunciEmail = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+        $kunciEmail = Str::transliterate(Str::lower($validated['email']).'|'.$request->ip());
         $kunciIp = 'login-ip|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($kunciEmail, config('bank_sampah.login.maks_per_email'))) {
@@ -48,7 +46,7 @@ class AuthController extends Controller
             return $this->tolakTerlaluBanyak($request, RateLimiter::availableIn($kunciIp), 'ip');
         }
 
-        if (Auth::attempt($request->only('email', 'password'))) {
+        if (Auth::attempt($validated)) {
             RateLimiter::clear($kunciEmail);
             // Pertahankan batas IP.
             $request->session()->regenerate();
@@ -70,7 +68,7 @@ class AuthController extends Controller
 
         LogAktivitasService::catat(
             aksi: 'login_gagal',
-            keterangan: ['email' => $request->input('email')]
+            keterangan: ['email' => $validated['email']]
         );
 
         return back()->withErrors([

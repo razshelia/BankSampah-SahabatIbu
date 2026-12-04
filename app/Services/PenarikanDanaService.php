@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\StatusNasabah;
+use App\Enums\StatusPenarikan;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
 use App\Models\User;
+use App\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -15,11 +18,11 @@ class PenarikanDanaService
      */
     public static function generateKode(): string
     {
-        $datePrefix = 'TRK-' . now()->format('Ymd') . '-';
-        $countToday = PenarikanDana::where('kode', 'like', $datePrefix . '%')->count() + 1;
+        $datePrefix = 'TRK-'.now()->format('Ymd').'-';
+        $countToday = PenarikanDana::where('kode', 'like', $datePrefix.'%')->count() + 1;
 
         do {
-            $kode = $datePrefix . sprintf('%04d', $countToday);
+            $kode = $datePrefix.sprintf('%04d', $countToday);
             $exists = PenarikanDana::where('kode', $kode)->exists();
             if ($exists) {
                 $countToday++;
@@ -34,13 +37,13 @@ class PenarikanDanaService
      */
     public function ajukanPenarikan(
         Nasabah $nasabah,
-        float $nominal,
+        string $nominal,
         string $metode = 'tunai',
         ?string $namaBank = null,
         ?string $nomorRekening = null,
         ?string $namaPemilik = null
     ): PenarikanDana {
-        if ($nominal <= 0) {
+        if (! Decimal::fits($nominal, '999999999999.99', 2, true) || bccomp($nominal, '0', 2) <= 0) {
             throw new RuntimeException('Jumlah penarikan harus lebih dari 0.');
         }
 
@@ -55,38 +58,38 @@ class PenarikanDanaService
             $namaPemilik = null;
         }
 
-        $nominalFormatted = number_format($nominal, 2, '.', '');
+        $nominalFormatted = Decimal::fixed($nominal, 2);
 
         return DB::transaction(function () use ($nasabah, $nominalFormatted, $metode, $namaBank, $nomorRekening, $namaPemilik) {
-            $lockedNasabah = Nasabah::where('id', $nasabah->id)->lockForUpdate()->firstOrFail();
+            $lockedNasabah = Nasabah::with('user')->where('id', $nasabah->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedNasabah->user->status !== 'aktif') {
+            if ($lockedNasabah->user->status !== StatusNasabah::Aktif) {
                 throw new RuntimeException('Akun nasabah harus aktif sebelum dapat mengajukan penarikan.');
             }
 
-            $batasMaksimalUmum = (float) config('bank_sampah.penarikan.batas_maksimal_umum', 100000);
+            $batasMaksimalUmum = (string) config('bank_sampah.penarikan.batas_maksimal_umum', '100000');
             if (
                 $lockedNasabah->kategori === 'umum'
                 && $batasMaksimalUmum > 0
-                && bccomp($nominalFormatted, number_format($batasMaksimalUmum, 2, '.', ''), 2) > 0
+                && bccomp($nominalFormatted, Decimal::fixed($batasMaksimalUmum, 2), 2) > 0
             ) {
                 throw new RuntimeException(
                     'Ditolak: batas maksimal penarikan untuk nasabah umum adalah Rp '
-                    . number_format($batasMaksimalUmum, 2, ',', '.') . '.'
+                    .Decimal::format($batasMaksimalUmum, 2, ',', '.').'.'
                 );
             }
 
             $saldoTersedia = bcsub((string) $lockedNasabah->saldo, (string) $lockedNasabah->saldo_ditahan, 2);
 
             if (bccomp($nominalFormatted, $saldoTersedia, 2) > 0) {
-                throw new RuntimeException('Ditolak: saldo tidak mencukupi. Saldo tersedia saat ini Rp ' . number_format((float) $saldoTersedia, 2, ',', '.') . '.');
+                throw new RuntimeException('Ditolak: saldo tidak mencukupi. Saldo tersedia saat ini Rp '.Decimal::format($saldoTersedia, 2, ',', '.').'.');
             }
 
             // Tahan saldo
             $lockedNasabah->saldo_ditahan = bcadd((string) $lockedNasabah->saldo_ditahan, $nominalFormatted, 2);
             $lockedNasabah->save();
 
-            $penarikan = new PenarikanDana();
+            $penarikan = new PenarikanDana;
             $penarikan->forceFill([
                 'kode' => self::generateKode(),
                 'nasabah_id' => $lockedNasabah->id,
@@ -95,7 +98,7 @@ class PenarikanDanaService
                 'nama_bank' => $namaBank,
                 'nomor_rekening' => $nomorRekening,
                 'nama_pemilik' => $namaPemilik,
-                'status' => 'menunggu',
+                'status' => StatusPenarikan::Menunggu,
                 'diajukan_pada' => now(),
             ]);
             $penarikan->save();
@@ -104,7 +107,7 @@ class PenarikanDanaService
             $maskedRekening = null;
             if ($nomorRekening) {
                 $len = strlen($nomorRekening);
-                $maskedRekening = $len <= 4 ? '****' : str_repeat('*', $len - 4) . substr($nomorRekening, -4);
+                $maskedRekening = $len <= 4 ? '****' : str_repeat('*', $len - 4).substr($nomorRekening, -4);
             }
 
             $keteranganLog = [
@@ -141,7 +144,7 @@ class PenarikanDanaService
             throw new RuntimeException('Ibu hanya dapat membatalkan pengajuan milik sendiri.');
         }
 
-        if ($penarikan->status !== 'menunggu') {
+        if ($penarikan->status !== StatusPenarikan::Menunggu) {
             throw new RuntimeException('Pengajuan hanya dapat dibatalkan saat statusnya Menunggu.');
         }
 
@@ -153,7 +156,7 @@ class PenarikanDanaService
             $lockedNasabah->save();
 
             $penarikan->forceFill([
-                'status' => 'dibatalkan',
+                'status' => StatusPenarikan::Dibatalkan,
             ])->save();
 
             LogAktivitasService::catat(
@@ -174,13 +177,13 @@ class PenarikanDanaService
      */
     public function setujuiPenarikan(PenarikanDana $penarikan, User $admin): void
     {
-        if ($penarikan->status !== 'menunggu') {
+        if ($penarikan->status !== StatusPenarikan::Menunggu) {
             throw new RuntimeException('Pengajuan hanya dapat disetujui saat statusnya Menunggu.');
         }
 
         DB::transaction(function () use ($penarikan, $admin) {
             $penarikan->forceFill([
-                'status' => 'disetujui',
+                'status' => StatusPenarikan::Disetujui,
                 'diproses_oleh' => $admin->id,
                 'diproses_pada' => now(),
             ])->save();
@@ -203,7 +206,7 @@ class PenarikanDanaService
      */
     public function tolakPenarikan(PenarikanDana $penarikan, string $alasan, User $admin): void
     {
-        if ($penarikan->status !== 'menunggu') {
+        if ($penarikan->status !== StatusPenarikan::Menunggu) {
             throw new RuntimeException('Pengajuan hanya dapat ditolak saat statusnya Menunggu.');
         }
 
@@ -219,7 +222,7 @@ class PenarikanDanaService
             $lockedNasabah->save();
 
             $penarikan->forceFill([
-                'status' => 'ditolak',
+                'status' => StatusPenarikan::Ditolak,
                 'alasan_penolakan' => $alasan,
                 'diproses_oleh' => $admin->id,
                 'diproses_pada' => now(),
@@ -244,7 +247,7 @@ class PenarikanDanaService
      */
     public function cairkanPenarikan(PenarikanDana $penarikan, User $admin, ?string $catatanReferensi = null): void
     {
-        if ($penarikan->status !== 'disetujui') {
+        if ($penarikan->status !== StatusPenarikan::Disetujui) {
             throw new RuntimeException('Penarikan hanya dapat dicairkan setelah disetujui.');
         }
 
@@ -257,7 +260,7 @@ class PenarikanDanaService
             $lockedNasabah->save();
 
             $updateData = [
-                'status' => 'dicairkan',
+                'status' => StatusPenarikan::Dicairkan,
                 'dicairkan_pada' => now(),
             ];
             if ($catatanReferensi !== null && trim($catatanReferensi) !== '') {

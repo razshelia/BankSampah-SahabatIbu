@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StatusNasabah;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CancelSetoranRequest;
+use App\Http\Requests\Admin\StoreSetoranRequest;
 use App\Models\JenisSampah;
 use App\Models\Nasabah;
 use App\Models\TransaksiSetoran;
 use App\Services\TransaksiSetoranService;
 use App\Support\CariTabel;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -64,7 +66,7 @@ class AdminSetoranController extends Controller
         }
 
         $transaksiList = $query->orderBy('tanggal', 'desc')->paginate(15)->withQueryString();
-        $nasabahList = Nasabah::with('user')->whereHas('user', fn ($q) => $q->where('status', 'aktif'))->get();
+        $nasabahList = Nasabah::with('user')->whereHas('user', fn ($q) => $q->where('status', StatusNasabah::Aktif->value))->get();
         $jenisSampahList = JenisSampah::orderBy('nama')->get();
 
         return view('admin.setoran.index', compact(
@@ -85,7 +87,7 @@ class AdminSetoranController extends Controller
     public function create(): View
     {
         $nasabahList = Nasabah::with('user')
-            ->whereHas('user', fn ($q) => $q->where('status', 'aktif'))
+            ->whereHas('user', fn ($q) => $q->where('status', StatusNasabah::Aktif->value))
             ->get();
 
         $jenisList = JenisSampah::where('aktif', true)->get();
@@ -99,18 +101,9 @@ class AdminSetoranController extends Controller
     /**
      * Simpan transaksi setoran sampah baru (F-17, F-18, F-19).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreSetoranRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nasabah_id' => ['required', 'exists:nasabah,id'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.jenis_sampah_id' => ['required', 'exists:jenis_sampah,id'],
-            'items.*.berat_kg' => ['nullable', 'numeric', 'gt:0', 'regex:/^\d+(?:\.\d{1,2})?$/'],
-        ], [
-            'items.min' => 'Transaksi setoran harus memuat minimal 1 jenis sampah.',
-            'items.*.berat_kg.gt' => 'Berat sampah harus lebih besar dari 0.',
-            'items.*.berat_kg.regex' => 'Berat sampah boleh memiliki maksimal dua angka di belakang koma.',
-        ]);
+        $validated = $request->validated();
 
         $items = array_values(array_filter(
             $validated['items'],
@@ -125,7 +118,7 @@ class AdminSetoranController extends Controller
 
         try {
             $transaksi = $this->setoranService->simpanSetoran(
-                (int) $request->input('nasabah_id'),
+                (int) $validated['nasabah_id'],
                 $items,
                 Auth::user()
             );
@@ -150,18 +143,12 @@ class AdminSetoranController extends Controller
     /**
      * Batalkan transaksi setoran (F-20, BR-10, BR-17).
      */
-    public function batalkan(Request $request, TransaksiSetoran $setoran): RedirectResponse
+    public function batalkan(CancelSetoranRequest $request, TransaksiSetoran $setoran): RedirectResponse
     {
-        $request->validate([
-            'alasan_pembatalan' => ['required', 'string', 'max:255'],
-        ], [
-            'alasan_pembatalan.required' => 'Alasan pembatalan transaksi setoran wajib diisi.',
-        ]);
-
         try {
             $this->setoranService->batalkanSetoran(
                 $setoran,
-                $request->input('alasan_pembatalan'),
+                $request->validated('alasan_pembatalan'),
                 Auth::user()
             );
 

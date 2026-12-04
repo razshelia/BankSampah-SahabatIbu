@@ -41,19 +41,19 @@
                     <td>{{ $pendaftar->nasabah->alamat ?? '-' }}</td>
                     <td>{{ $pendaftar->created_at->format('d/m/Y H:i') }}</td>
                     <td>
-                        @if($pendaftar->status === 'menunggu')
+                        @if($pendaftar->status === \App\Enums\StatusNasabah::Menunggu)
                             <span class="pill kuning">Belum diverifikasi</span>
-                        @elseif($pendaftar->status === 'aktif')
+                        @elseif($pendaftar->status === \App\Enums\StatusNasabah::Aktif)
                             <span class="pill ok">Disetujui</span>
-                        @elseif($pendaftar->status === 'nonaktif')
+                        @elseif($pendaftar->status === \App\Enums\StatusNasabah::Nonaktif)
                             <span class="pill no">Disetujui · Nonaktif</span>
                         @else
-                            <span class="pill no">{{ ucfirst($pendaftar->status) }}</span>
+                            <span class="pill no">{{ ucfirst($pendaftar->status->value) }}</span>
                         @endif
                     </td>
                     <td>
                         <div class="row blade-g-6px" >
-                            @if($pendaftar->status === 'menunggu')
+                            @if($pendaftar->status === \App\Enums\StatusNasabah::Menunggu)
                                 <form method="POST" action="{{ route('admin.nasabah.verifikasi', $pendaftar) }}"  class="blade-m-0" >
                                     @csrf
                                     <input type="hidden" name="aksi" value="setujui">
@@ -62,9 +62,9 @@
                                 <button class="btn o sm" type="button" data-id="{{ $pendaftar->id }}" data-nama="{{ $pendaftar->name }}" data-action="{{ route('admin.nasabah.verifikasi', $pendaftar) }}" onclick="bukaModalTolakDariTombol(this)">
                                     Tolak
                                 </button>
-                            @elseif(in_array($pendaftar->status, ['aktif', 'nonaktif']))
+                            @elseif(in_array($pendaftar->status, [\App\Enums\StatusNasabah::Aktif, \App\Enums\StatusNasabah::Nonaktif], true))
                                 <a href="{{ route('admin.nasabah.index', ['q' => $pendaftar->email]) }}" class="btn o sm blade-td-none" >Lihat nasabah</a>
-                            @elseif($pendaftar->status === 'ditolak')
+                            @elseif($pendaftar->status === \App\Enums\StatusNasabah::Ditolak)
                                 <form method="POST" action="{{ route('admin.nasabah.setujui-ulang', $pendaftar) }}"  class="blade-m-0"  onsubmit="return confirm('Setujui ulang pendaftaran ini? Akun akan menjadi aktif.')">
                                     @csrf
                                     <button class="btn sm" type="submit">Setujui Ulang</button>

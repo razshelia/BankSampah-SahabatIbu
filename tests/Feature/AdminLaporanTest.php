@@ -125,7 +125,7 @@ class AdminLaporanTest extends TestCase
             ->assertSee('Unduh CSV penarikan')
             ->assertDontSee('STR-20261129-8104');
         $laporanHtml = $laporanResponse->getContent();
-        $this->assertSame(2, substr_count($laporanHtml, 'class="i cari-icon-laporan"'));
+        $this->assertSame(2, substr_count($laporanHtml, 'class="i cari-icon-laporan blade-search-icon"'));
         $this->assertSame(2, substr_count($laporanHtml, 'data-cari="manual"'));
         preg_match_all('/<form class="cari-tabel cari-lokal" role="search" data-laporan-cari>(.*?)<\/form>/s', $laporanHtml, $searchForms);
         $this->assertCount(2, $searchForms[1]);

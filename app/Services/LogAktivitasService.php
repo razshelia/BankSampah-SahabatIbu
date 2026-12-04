@@ -33,7 +33,7 @@ class LogAktivitasService
             unset($keterangan['password'], $keterangan['password_confirmation'], $keterangan['_token']);
         }
 
-        return LogAktivitas::create([
+        return LogAktivitas::forceCreate([
             'user_id' => $currentUser?->id,
             'aksi' => $aksi,
             'objek_tipe' => $objekTipe,

@@ -20,6 +20,7 @@ class GoogleProfileCompletionNavigationTest extends TestCase
             'role' => 'nasabah',
             'status' => 'menunggu',
             'email_verified_at' => now(),
+            'remember_token' => null,
         ]);
 
         $this->actingAs($user)
@@ -30,7 +31,7 @@ class GoogleProfileCompletionNavigationTest extends TestCase
             ->assertDontSee('<a class="brand g" href="'.url('/').'"', false);
 
         $this->post(route('logout'))
-            ->assertRedirect(route('login'))
-            ->assertGuest();
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 }

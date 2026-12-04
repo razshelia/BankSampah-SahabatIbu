@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Nasabah;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Nasabah\UpdateNasabahProfileRequest;
 use App\Services\LogAktivitasService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -25,13 +25,9 @@ class NasabahProfileController extends Controller
     /**
      * Perbarui data kontak nasabah (F-11). Alamat dan kategori hanya dapat diubah Admin (BR-19).
      */
-    public function update(Request $request): RedirectResponse
+    public function update(UpdateNasabahProfileRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
-        ], [
-            'telepon.regex' => 'Nomor telepon hanya boleh memuat angka dan tanda +.',
-        ]);
+        $validated = $request->validated();
 
         $nasabah = Auth::user()->nasabah;
         $nasabah->update($validated);

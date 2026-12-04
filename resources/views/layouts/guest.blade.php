@@ -66,7 +66,7 @@
     </main>
 
     @if (($dataView ?? 'luar') !== 'error')
-        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
         <script defer src="{{ asset('assets/js/inti.js') }}"></script>
         <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
         <script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>

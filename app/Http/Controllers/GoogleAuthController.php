@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusNasabah;
 use App\Models\User;
 use App\Services\LogAktivitasService;
 use App\Support\TujuanLogin;
@@ -54,7 +55,7 @@ class GoogleAuthController extends Controller
                     'name' => $googleUser->getName() ?? $googleUser->getNickname() ?? 'Google User',
                     'email' => $googleUser->getEmail(),
                     'role' => 'nasabah',
-                    'status' => 'menunggu',
+                    'status' => StatusNasabah::Menunggu,
                     'email_verified_at' => now(),
                 ]);
                 $isNew = true;

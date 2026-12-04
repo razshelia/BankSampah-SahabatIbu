@@ -45,11 +45,7 @@ class NasabahSetoranController extends Controller
      */
     public function show(TransaksiSetoran $setoran): View
     {
-        $nasabah = Auth::user()->nasabah;
-
-        if ($setoran->nasabah_id !== $nasabah->id) {
-            abort(403, 'Akses ditolak. Anda hanya dapat melihat transaksi milik Anda sendiri.');
-        }
+        $this->authorize('view', $setoran);
 
         $setoran->load(['detailSetoran.jenisSampah']);
 

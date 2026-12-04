@@ -46,19 +46,19 @@
     <div class="summary-box">
         <div class="summary-card">
             <h4>Total setoran</h4>
-            <p>Rp {{ number_format($rekap['total_setoran'], 2, ',', '.') }}</p>
+            <p>Rp {{ \App\Support\Decimal::format($rekap['total_setoran'], 2, ',', '.') }}</p>
         </div>
         <div class="summary-card">
             <h4>Total sampah terkumpul</h4>
-            <p>{{ number_format($rekap['total_berat'], 2, ',', '.') }} kg</p>
+            <p>{{ \App\Support\Decimal::format($rekap['total_berat'], 2, ',', '.') }} kg</p>
         </div>
         <div class="summary-card">
             <h4>Total penarikan dicairkan</h4>
-            <p>Rp {{ number_format($rekap['total_penarikan'], 0, ',', '.') }}</p>
+            <p>Rp {{ \App\Support\Decimal::format($rekap['total_penarikan'], 0, ',', '.') }}</p>
         </div>
         <div class="summary-card">
             <h4>Saldo bersih</h4>
-            <p>Rp {{ number_format($rekap['saldo_bersih'], 0, ',', '.') }}</p>
+            <p>Rp {{ \App\Support\Decimal::format($rekap['saldo_bersih'], 0, ',', '.') }}</p>
         </div>
     </div>
 
@@ -75,8 +75,8 @@
             @foreach($rekapJenis as $j)
                 <tr>
                     <td>{{ $j->jenis_nama }}</td>
-                    <td class="text-right">{{ number_format($j->total_berat, 2, ',', '.') }} {{ $j->jenis_satuan }}</td>
-                    <td class="text-right">Rp {{ number_format($j->total_nilai, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ \App\Support\Decimal::format($j->total_berat, 2, ',', '.') }} {{ $j->jenis_satuan }}</td>
+                    <td class="text-right">Rp {{ \App\Support\Decimal::format($j->total_nilai, 2, ',', '.') }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -99,8 +99,8 @@
                     <td>{{ $nasabah->nomor_nasabah }}</td>
                     <td>{{ $nasabah->nama_nasabah }}</td>
                     <td>{{ $nasabah->jumlah_setoran }}</td>
-                    <td class="text-right">{{ number_format($nasabah->total_berat, 2, ',', '.') }} kg</td>
-                    <td class="text-right">Rp {{ number_format($nasabah->total_nilai, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ \App\Support\Decimal::format($nasabah->total_berat, 2, ',', '.') }} kg</td>
+                    <td class="text-right">Rp {{ \App\Support\Decimal::format($nasabah->total_nilai, 2, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr><td colspan="5"  class="blade-ta-center-c-999" >Tidak ada setoran berhasil per nasabah pada periode ini.</td></tr>
@@ -127,8 +127,8 @@
                     <td>{{ $s->nasabah->user->name }}</td>
                     <td>{{ $s->kode }}</td>
                     <td>{{ $s->tanggal->format('d/m/Y H:i') }}</td>
-                    <td class="text-right">{{ number_format($s->total_berat, 2, ',', '.') }} kg</td>
-                    <td class="text-right">Rp {{ number_format($s->total_nilai, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ \App\Support\Decimal::format($s->total_berat, 2, ',', '.') }} kg</td>
+                    <td class="text-right">Rp {{ \App\Support\Decimal::format($s->total_nilai, 2, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr><td colspan="6"  class="blade-ta-center-c-999" >Tidak ada data setoran.</td></tr>
@@ -157,7 +157,7 @@
                     <td>{{ $p->kode }}</td>
                     <td>{{ $p->dicairkan_pada?->format('d/m/Y H:i') }}</td>
                     <td>{{ ucfirst($p->metode ?? 'tunai') }}</td>
-                    <td class="text-right">Rp {{ number_format($p->nominal, 0, ',', '.') }}</td>
+                    <td class="text-right">Rp {{ \App\Support\Decimal::format($p->nominal, 0, ',', '.') }}</td>
                     <td>{{ $p->catatan_referensi ?? '-' }}</td>
                 </tr>
             @empty

@@ -6,8 +6,8 @@
 <p class="lead">Harga beli untuk setiap satuan sampah yang diterima. Tanda panah menunjukkan harga naik atau turun dibanding harga sebelumnya.</p>
 
 @php
-    $berharga = $katalog->filter(fn ($j) => (float) ($j->harga_berlaku?->harga_per_kg ?? 0) > 0);
-    $termahal = $berharga->sortByDesc(fn ($j) => (float) $j->harga_berlaku->harga_per_kg)->first();
+    $berharga = $katalog->filter(fn ($j) => $j->harga_berlaku && bccomp((string) $j->harga_berlaku->harga_per_kg, '0', 2) > 0);
+    $termahal = $berharga->reduce(fn ($top, $j) => ! $top || bccomp((string) $j->harga_berlaku->harga_per_kg, (string) $top->harga_berlaku->harga_per_kg, 2) > 0 ? $j : $top);
 @endphp
 
 <x-alat tool="rak" plat="Daftar Harga">
@@ -31,15 +31,16 @@
     </form>
     <div class="jenis-grid katalog-animasi" id="jenis-grid">
         @foreach($katalog->sortBy('nama') as $item)
-            @php $harga = (float) ($item->harga_berlaku?->harga_per_kg ?? 0); @endphp
+            @php $harga = (string) ($item->harga_berlaku?->harga_per_kg ?? '0.00'); @endphp
             <article class="jenis-kartu g" data-nama="{{ mb_strtolower($item->nama) }}">
                 <span class="nama">{{ $item->nama }}</span>
                 @if($harga > 0)
-                    <div class="harga" data-harga-target="{{ number_format($harga, 2, '.', '') }}" data-harga-decimals="0" data-satuan="{{ $item->satuan }}">Rp {{ number_format($harga, 0, ',', '.') }}/{{ $item->satuan }}</div>
+                    <div class="harga" data-harga-target="{{ \App\Support\Decimal::fixed($harga, 2) }}" data-harga-decimals="0" data-satuan="{{ $item->satuan }}">Rp {{ \App\Support\Decimal::format($harga, 0, ',', '.') }}/{{ $item->satuan }}</div>
                     <div class="meta">
                         Berlaku sejak {{ $item->harga_berlaku->berlaku_mulai->format('d/m/Y') }}
-                        @if(($item->selisih_harga ?? null) !== null && $item->selisih_harga != 0)
-                            · <span class="tren {{ $item->selisih_harga > 0 ? 'naik' : 'turun' }}">{{ $item->selisih_harga > 0 ? '▲ naik ' : '▼ turun ' }}Rp {{ number_format(abs($item->selisih_harga), 0, ',', '.') }}</span>
+                        @if(($item->selisih_harga ?? null) !== null && bccomp((string) $item->selisih_harga, '0', 2) !== 0)
+                            @php $hargaNaik = bccomp((string) $item->selisih_harga, '0', 2) > 0; @endphp
+                            · <span class="tren {{ $hargaNaik ? 'naik' : 'turun' }}">{{ $hargaNaik ? '▲ naik ' : '▼ turun ' }}Rp {{ \App\Support\Decimal::format(ltrim((string) $item->selisih_harga, '-'), 0, ',', '.') }}</span>
                         @else
                             · harga tetap
                         @endif

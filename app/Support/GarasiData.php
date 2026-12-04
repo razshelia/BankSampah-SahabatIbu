@@ -2,11 +2,15 @@
 
 namespace App\Support;
 
+use App\Enums\StatusNasabah;
+use App\Enums\StatusPenarikan;
+use App\Enums\StatusSetoran;
 use App\Models\JenisSampah;
 use App\Models\LogAktivitas;
 use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Data nyata untuk ruangan 3D (window.GARASI di layout).
@@ -128,8 +132,8 @@ class GarasiData
 
             $out[] = [
                 'n' => $j->nama,
-                'h' => (float) $kini->harga_per_kg,
-                'p' => $lalu ? (float) $lalu->harga_per_kg : null,
+                'h' => (int) Decimal::round($kini->harga_per_kg, 0),
+                'p' => $lalu ? (int) Decimal::round($lalu->harga_per_kg, 0) : null,
                 't' => $kini->berlaku_mulai->format('d/m/Y'),
             ];
         }
@@ -142,13 +146,13 @@ class GarasiData
         return [
             'k'    => $t->kode,
             't'    => $t->tanggal?->format('d/m/Y'),
-            'v'    => (float) $t->total_nilai,
-            'kg'   => (float) $t->total_berat,
+            'v'    => (int) Decimal::round($t->total_nilai, 0),
+            'kg'   => Decimal::fixed((string) $t->total_berat, 2),
             'who'  => $t->nasabah?->user?->name,
             'rows' => $t->detailSetoran->map(fn ($x) => [
                 'j'  => $x->jenisSampah?->nama,
-                'kg' => (float) $x->berat_kg,
-                'v'  => (float) $x->subtotal,
+                'kg' => Decimal::fixed((string) $x->berat_kg, 2),
+                'v'  => (int) Decimal::round($x->subtotal, 0),
             ])->values()->all(),
         ];
     }
@@ -160,21 +164,21 @@ class GarasiData
             return ['nasabah' => ['nomor' => '', 'saldo' => 0, 'tahan' => 0, 'tersedia' => 0, 'jumlah' => 0, 'berat' => 0, 'setoran' => [], 'tarik' => []]];
         }
 
-        $berhasil = $n->transaksiSetoran()->where('status', 'berhasil');
+        $berhasil = $n->transaksiSetoran()->where('status', StatusSetoran::Berhasil->value);
 
         return ['nasabah' => [
             'nomor'    => $n->nomor_nasabah,
-            'saldo'    => (float) $n->saldo,
-            'tahan'    => (float) $n->saldo_ditahan,
-            'tersedia' => (float) $n->saldo_tersedia,
+            'saldo'    => (int) Decimal::round($n->saldo, 0),
+            'tahan'    => (int) Decimal::round($n->saldo_ditahan, 0),
+            'tersedia' => (int) Decimal::round($n->saldo_tersedia, 0),
             'jumlah'   => (clone $berhasil)->count(),
-            'berat'    => (float) (clone $berhasil)->sum('total_berat'),
+            'berat'    => self::sumDecimal(clone $berhasil, 'total_berat'),
             'setoran'  => (clone $berhasil)->with('detailSetoran.jenisSampah', 'nasabah.user')
                 ->latest('tanggal')->limit(4)->get()->map(fn ($t) => self::setoran($t))->all(),
             'tarik'    => $n->penarikanDana()->latest('diajukan_pada')->limit(3)->get()->map(fn ($p) => [
                 'id' => $p->kode,
-                'v'  => (float) $p->nominal,
-                'st' => $p->status,
+                'v'  => (int) Decimal::round($p->nominal, 0),
+                'st' => $p->status->value,
                 'metode' => $p->metode,
             ])->all(),
         ]];
@@ -182,8 +186,8 @@ class GarasiData
 
     private static function dataAdmin(): array
     {
-        $hari = fn () => TransaksiSetoran::where('status', 'berhasil')->whereDate('tanggal', today());
-        $bulan = fn () => TransaksiSetoran::where('status', 'berhasil')
+        $hari = fn () => TransaksiSetoran::where('status', StatusSetoran::Berhasil->value)->whereDate('tanggal', today());
+        $bulan = fn () => TransaksiSetoran::where('status', StatusSetoran::Berhasil->value)
             ->whereBetween('tanggal', [now()->startOfMonth(), now()->endOfMonth()]);
 
         $grafik = [];
@@ -191,32 +195,34 @@ class GarasiData
             $m = now()->startOfMonth()->subMonths($i);
             $grafik[] = [
                 'b' => $m->format('M'),
-                'v' => (float) TransaksiSetoran::where('status', 'berhasil')
-                    ->whereBetween('tanggal', [$m->copy()->startOfMonth(), $m->copy()->endOfMonth()])
-                    ->sum('total_nilai'),
+                'v' => (int) Decimal::round(self::sumDecimal(
+                    TransaksiSetoran::where('status', StatusSetoran::Berhasil->value)
+                        ->whereBetween('tanggal', [$m->copy()->startOfMonth(), $m->copy()->endOfMonth()]),
+                    'total_nilai'
+                ), 0),
             ];
         }
 
-        $terbaru = TransaksiSetoran::where('status', 'berhasil')
+        $terbaru = TransaksiSetoran::where('status', StatusSetoran::Berhasil->value)
             ->with('detailSetoran.jenisSampah', 'nasabah.user')->latest('tanggal')->first();
 
-        $antrian = PenarikanDana::with('nasabah.user')->whereIn('status', ['menunggu', 'disetujui'])
+        $antrian = PenarikanDana::with('nasabah.user')->whereIn('status', [StatusPenarikan::Menunggu->value, StatusPenarikan::Disetujui->value])
             ->orderBy('diajukan_pada')->limit(3)->get()->map(fn ($p) => [
-                'k' => $p->kode, 'who' => $p->nasabah?->user?->name, 'v' => (float) $p->nominal, 'st' => $p->status, 'metode' => $p->metode,
+                'k' => $p->kode, 'who' => $p->nasabah?->user?->name, 'v' => (int) Decimal::round($p->nominal, 0), 'st' => $p->status->value, 'metode' => $p->metode,
             ])->all();
 
         return ['admin' => [
-            'pendaftar'      => User::where('role', 'nasabah')->where('status', 'menunggu')->count(),
-            'aktif'          => User::where('role', 'nasabah')->where('status', 'aktif')->count(),
-            'nonaktif'       => User::where('role', 'nasabah')->where('status', 'nonaktif')->count(),
-            'tarik_menunggu' => PenarikanDana::where('status', 'menunggu')->count(),
-            'tarik_siap'     => PenarikanDana::where('status', 'disetujui')->count(),
+            'pendaftar'      => User::where('role', 'nasabah')->where('status', StatusNasabah::Menunggu->value)->count(),
+            'aktif'          => User::where('role', 'nasabah')->where('status', StatusNasabah::Aktif->value)->count(),
+            'nonaktif'       => User::where('role', 'nasabah')->where('status', StatusNasabah::Nonaktif->value)->count(),
+            'tarik_menunggu' => PenarikanDana::where('status', StatusPenarikan::Menunggu->value)->count(),
+            'tarik_siap'     => PenarikanDana::where('status', StatusPenarikan::Disetujui->value)->count(),
             'hari_n'         => $hari()->count(),
-            'hari_kg'        => (float) $hari()->sum('total_berat'),
-            'hari_rp'        => (float) $hari()->sum('total_nilai'),
+            'hari_kg'        => self::sumDecimal($hari(), 'total_berat'),
+            'hari_rp'        => (int) Decimal::round(self::sumDecimal($hari(), 'total_nilai'), 0),
             'bulan_n'        => $bulan()->count(),
-            'bulan_kg'       => (float) $bulan()->sum('total_berat'),
-            'bulan_rp'       => (float) $bulan()->sum('total_nilai'),
+            'bulan_kg'       => self::sumDecimal($bulan(), 'total_berat'),
+            'bulan_rp'       => (int) Decimal::round(self::sumDecimal($bulan(), 'total_nilai'), 0),
             'grafik'         => $grafik,
             'terbaru'        => $terbaru ? self::setoran($terbaru) : null,
             'antrian'        => $antrian,
@@ -224,7 +230,12 @@ class GarasiData
                 'w' => $l->created_at?->format('d/m H:i'), 'a' => $l->aksi, 'u' => $l->user?->name,
             ])->all(),
             'sig_tarik'      => PenarikanDana::orderByDesc('updated_at')->limit(5)->get()
-                ->map(fn ($p) => $p->kode.':'.$p->status)->implode('|'),
+                ->map(fn ($p) => $p->kode.':'.$p->status->value)->implode('|'),
         ]];
+    }
+
+    private static function sumDecimal(Builder $query, string $column): string
+    {
+        return Decimal::sum($query->pluck($column), 2);
     }
 }

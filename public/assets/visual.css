@@ -139,7 +139,6 @@
 #side.open{z-index:11}
 #lihat,#pusat{z-index:8}
 @media(min-width:901px){
-  #lihat{left:calc(var(--sw,0px) + 16px)}
   #pusat{left:calc(var(--sw,0px) + 16px)}
 }
 

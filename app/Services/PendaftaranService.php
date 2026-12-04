@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\StatusNasabah;
+use App\Enums\StatusPenarikan;
 use App\Models\Nasabah;
 use App\Models\User;
 use App\Support\AlamatNasabah;
@@ -45,12 +47,12 @@ class PendaftaranService
                 'email' => $data['email'],
                 'password' => $data['password'], // casted as 'hashed'
                 'role' => 'nasabah',
-                'status' => 'menunggu',
+                'status' => StatusNasabah::Menunggu,
                 'email_verified_at' => now(), // otomatis verified di sistem lokal/prototipe atau lewat mail
             ]);
             $user->save();
 
-            $nasabah = Nasabah::create([
+            $nasabah = Nasabah::forceCreate([
                 'user_id' => $user->id,
                 'nomor_nasabah' => self::generateNomorNasabah(),
                 'telepon' => $data['telepon'],
@@ -86,7 +88,7 @@ class PendaftaranService
             $nasabah = $user->nasabah;
 
             if (! $nasabah) {
-                $nasabah = Nasabah::create([
+                $nasabah = Nasabah::forceCreate([
                     'user_id' => $user->id,
                     'nomor_nasabah' => self::generateNomorNasabah(),
                     'telepon' => $data['telepon'],
@@ -130,14 +132,14 @@ class PendaftaranService
                 'email' => $data['email'],
                 'password' => $data['password'] ?? 'Password123!',
                 'role' => 'nasabah',
-                'status' => 'aktif',
+                'status' => StatusNasabah::Aktif,
                 'verified_by' => $admin->id,
                 'verified_at' => now(),
                 'email_verified_at' => now(),
             ]);
             $user->save();
 
-            $nasabah = Nasabah::create([
+            $nasabah = Nasabah::forceCreate([
                 'user_id' => $user->id,
                 'nomor_nasabah' => self::generateNomorNasabah(),
                 'telepon' => $data['telepon'],
@@ -166,14 +168,14 @@ class PendaftaranService
      */
     public function verifikasiPendaftar(User $user, bool $setujui, ?string $alasan, User $admin): void
     {
-        if ($user->status !== 'menunggu') {
+        if ($user->status !== StatusNasabah::Menunggu) {
             throw new RuntimeException('Pendaftaran ini tidak lagi berstatus Menunggu.');
         }
 
         DB::transaction(function () use ($user, $setujui, $alasan, $admin) {
             if ($setujui) {
                 $user->forceFill([
-                    'status' => 'aktif',
+                    'status' => StatusNasabah::Aktif,
                     'alasan_penolakan' => null,
                     'verified_by' => $admin->id,
                     'verified_at' => now(),
@@ -192,7 +194,7 @@ class PendaftaranService
                 }
 
                 $user->forceFill([
-                    'status' => 'ditolak',
+                    'status' => StatusNasabah::Ditolak,
                     'alasan_penolakan' => $alasan,
                     'verified_by' => $admin->id,
                     'verified_at' => now(),
@@ -219,7 +221,7 @@ class PendaftaranService
         DB::transaction(function () use ($user, $data, $alamat) {
             $pendaftar = User::query()->lockForUpdate()->findOrFail($user->id);
 
-            if ($pendaftar->role !== 'nasabah' || $pendaftar->status !== 'ditolak') {
+            if ($pendaftar->role !== 'nasabah' || $pendaftar->status !== StatusNasabah::Ditolak) {
                 throw new RuntimeException('Hanya pendaftaran yang ditolak yang dapat diajukan ulang.');
             }
 
@@ -228,7 +230,7 @@ class PendaftaranService
             if ($nasabah) {
                 $nasabah->update(['telepon' => $data['telepon'], ...$alamat]);
             } else {
-                $nasabah = Nasabah::create([
+                $nasabah = Nasabah::forceCreate([
                     'user_id' => $pendaftar->id,
                     'nomor_nasabah' => self::generateNomorNasabah(),
                     'telepon' => $data['telepon'],
@@ -240,7 +242,7 @@ class PendaftaranService
 
             $pendaftar->forceFill([
                 'name' => $data['name'],
-                'status' => 'menunggu',
+                'status' => StatusNasabah::Menunggu,
                 'alasan_penolakan' => null,
                 'verified_by' => null,
                 'verified_at' => null,
@@ -264,12 +266,12 @@ class PendaftaranService
         DB::transaction(function () use ($user, $admin) {
             $pendaftar = User::query()->lockForUpdate()->findOrFail($user->id);
 
-            if ($pendaftar->role !== 'nasabah' || $pendaftar->status !== 'ditolak') {
+            if ($pendaftar->role !== 'nasabah' || $pendaftar->status !== StatusNasabah::Ditolak) {
                 throw new RuntimeException('Hanya pendaftaran yang ditolak yang dapat disetujui ulang.');
             }
 
             $pendaftar->forceFill([
-                'status' => 'aktif',
+                'status' => StatusNasabah::Aktif,
                 'alasan_penolakan' => null,
                 'verified_by' => $admin->id,
                 'verified_at' => now(),
@@ -280,8 +282,8 @@ class PendaftaranService
                 objekTipe: 'User',
                 objekId: $pendaftar->id,
                 keterangan: [
-                    'status_sebelumnya' => 'ditolak',
-                    'status_baru' => 'aktif',
+                    'status_sebelumnya' => StatusNasabah::Ditolak->value,
+                    'status_baru' => StatusNasabah::Aktif->value,
                     'diverifikasi_oleh' => $admin->email,
                 ],
                 user: $admin
@@ -294,16 +296,18 @@ class PendaftaranService
      */
     public function toggleStatusAktif(User $user, User $admin): void
     {
-        if (! in_array($user->status, ['aktif', 'nonaktif'])) {
+        if (! in_array($user->status, [StatusNasabah::Aktif, StatusNasabah::Nonaktif], true)) {
             throw new RuntimeException('Status hanya dapat diubah untuk akun Aktif atau Nonaktif.');
         }
 
         DB::transaction(function () use ($user, $admin) {
-            $newStatus = $user->status === 'aktif' ? 'nonaktif' : 'aktif';
+            $newStatus = $user->status === StatusNasabah::Aktif
+                ? StatusNasabah::Nonaktif
+                : StatusNasabah::Aktif;
             $user->forceFill(['status' => $newStatus])->save();
 
             LogAktivitasService::catat(
-                aksi: $newStatus === 'aktif' ? 'aktifkan_nasabah' : 'nonaktifkan_nasabah',
+                aksi: $newStatus === StatusNasabah::Aktif ? 'aktifkan_nasabah' : 'nonaktifkan_nasabah',
                 objekTipe: 'User',
                 objekId: $user->id,
                 keterangan: ['diubah_oleh' => $admin->email],
@@ -319,7 +323,7 @@ class PendaftaranService
     {
         $user = $nasabah->user;
 
-        if ($user->status !== 'nonaktif') {
+        if ($user->status !== StatusNasabah::Nonaktif) {
             throw new RuntimeException('Akun harus berstatus Nonaktif sebelum datanya dapat dianonimkan.');
         }
 
@@ -328,7 +332,7 @@ class PendaftaranService
         }
 
         $adaPenarikanAktif = $nasabah->penarikanDana()
-            ->whereIn('status', ['menunggu', 'disetujui'])
+            ->whereIn('status', [StatusPenarikan::Menunggu->value, StatusPenarikan::Disetujui->value])
             ->exists();
 
         if ($adaPenarikanAktif) {

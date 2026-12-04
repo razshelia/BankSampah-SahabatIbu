@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StatusNasabah;
+use App\Enums\StatusPenarikan;
+use App\Enums\StatusSetoran;
 use App\Http\Controllers\Controller;
 use App\Models\DetailSetoran;
 use App\Models\Nasabah;
 use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
 use App\Models\User;
+use App\Support\Decimal;
 use App\Support\RingkasGrafik;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -19,15 +23,16 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
-        $totalNasabahAktif = Nasabah::whereHas('user', fn ($q) => $q->where('status', 'aktif'))->count();
-        $totalPendaftarMenunggu = User::where('role', 'nasabah')->where('status', 'menunggu')->count();
-        $totalPenarikanMenunggu = PenarikanDana::where('status', 'menunggu')->count();
+        $totalNasabahAktif = Nasabah::whereHas('user', fn ($q) => $q->where('status', StatusNasabah::Aktif->value))->count();
+        $totalPendaftarMenunggu = User::where('role', 'nasabah')->where('status', StatusNasabah::Menunggu->value)->count();
+        $totalPenarikanMenunggu = PenarikanDana::where('status', StatusPenarikan::Menunggu->value)->count();
 
-        $totalSaldoTersimpan = Nasabah::sum('saldo');
-        $totalSaldoDitahan = Nasabah::sum('saldo_ditahan');
+        $totalSaldoTersimpan = Decimal::sum(Nasabah::pluck('saldo'), 2);
+        $totalSaldoDitahan = Decimal::sum(Nasabah::pluck('saldo_ditahan'), 2);
 
-        $totalSetoranSukses = TransaksiSetoran::where('status', 'berhasil')->sum('total_nilai');
-        $totalBeratSukses = TransaksiSetoran::where('status', 'berhasil')->sum('total_berat');
+        $setoranSukses = TransaksiSetoran::where('status', StatusSetoran::Berhasil->value);
+        $totalSetoranSukses = Decimal::sum((clone $setoranSukses)->pluck('total_nilai'), 2);
+        $totalBeratSukses = Decimal::sum($setoranSukses->pluck('total_berat'), 2);
 
         // Rekap sampah terkumpul per jenis
         $rekapSampah = DetailSetoran::select(
@@ -38,9 +43,13 @@ class AdminDashboardController extends Controller
         )
             ->join('transaksi_setoran', 'detail_setoran.transaksi_setoran_id', '=', 'transaksi_setoran.id')
             ->join('jenis_sampah', 'detail_setoran.jenis_sampah_id', '=', 'jenis_sampah.id')
-            ->where('transaksi_setoran.status', 'berhasil')
+            ->where('transaksi_setoran.status', StatusSetoran::Berhasil->value)
             ->groupBy('jenis_sampah.id', 'jenis_sampah.nama', 'jenis_sampah.satuan')
-            ->get();
+            ->get()
+            ->each(function ($row): void {
+                $row->total_berat = Decimal::fixed((string) $row->total_berat, 2);
+                $row->total_nilai = Decimal::fixed((string) $row->total_nilai, 2);
+            });
 
         // 5 Setoran terbaru
         $setoranTerbaru = TransaksiSetoran::with(['nasabah.user', 'admin'])

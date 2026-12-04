@@ -19,7 +19,7 @@
 <div class="kpi">
     <div class="g">
         <small>Total setoran</small>
-        <b>Rp {{ number_format($rekap['total_setoran'] ?? 0, 2, ',', '.') }}</b>
+        <b>Rp {{ \App\Support\Decimal::format($rekap['total_setoran'] ?? 0, 2, ',', '.') }}</b>
     </div>
     <div class="g">
         <small>Transaksi setoran</small>
@@ -27,19 +27,24 @@
     </div>
     <div class="g">
         <small>Total berat sampah</small>
-        <b>{{ number_format($rekap['total_berat'] ?? 0, 2, ',', '.') }} kg</b>
+        <b>{{ \App\Support\Decimal::format($rekap['total_berat'] ?? 0, 2, ',', '.') }} kg</b>
     </div>
     <div class="g">
         <small>Dana dicairkan</small>
-        <b>Rp {{ number_format($rekap['total_penarikan'] ?? 0, 0, ',', '.') }}</b>
+        <b>Rp {{ \App\Support\Decimal::format($rekap['total_penarikan'] ?? 0, 0, ',', '.') }}</b>
     </div>
 </div>
 
 @php
-    $totalSetoranRp = (float) ($rekap['total_setoran'] ?? 0);
-    $totalCair = (float) ($rekap['total_penarikan'] ?? 0);
-    $top = collect($rekapNasabah)->sortByDesc(fn ($n) => (float) ($n->total_nilai ?? 0))->take(5)->values();
-    $topMaks = max(1.0, (float) ($top->first()->total_nilai ?? 0));
+    $totalSetoranRp = (string) ($rekap['total_setoran'] ?? '0');
+    $totalCair = (string) ($rekap['total_penarikan'] ?? '0');
+    $top = collect($rekapNasabah)->sort(
+        fn ($a, $b) => bccomp((string) ($b->total_nilai ?? 0), (string) ($a->total_nilai ?? 0), 2)
+    )->take(5)->values();
+    $topMaks = (string) ($top->first()->total_nilai ?? '1.00');
+    if (bccomp($topMaks, '1.00', 2) < 0) $topMaks = '1.00';
+    $maksDana = bccomp($totalSetoranRp, $totalCair, 2) >= 0 ? $totalSetoranRp : $totalCair;
+    if (bccomp($maksDana, '1.00', 2) < 0) $maksDana = '1.00';
 @endphp
 <div class="dash">
     <section class="kartu g s4">
@@ -49,7 +54,7 @@
         <h3>Nasabah dengan setoran terbesar</h3>
         <p class="sub">5 teratas pada periode ini</p>
         @forelse($top as $n)
-            <x-progres :label="$n->nama_nasabah" :nilai="$n->total_nilai ?? 0" :maks="$topMaks" :teks="'Rp '.number_format((float) ($n->total_nilai ?? 0), 0, ',', '.')" />
+            <x-progres :label="$n->nama_nasabah" :nilai="$n->total_nilai ?? 0" :maks="$topMaks" :teks="'Rp '.\App\Support\Decimal::format($n->total_nilai ?? 0, 0, ',', '.')" />
         @empty
             <p class="kosong-visual">Belum ada data untuk ditampilkan.</p>
         @endforelse
@@ -57,8 +62,8 @@
     <section class="kartu g s4">
         <h3>Setoran dan dana dicairkan</h3>
         <p class="sub">Dana yang sudah keluar dibanding nilai setoran</p>
-        <x-progres label="Nilai setoran" :nilai="$totalSetoranRp" :maks="max(1, $totalSetoranRp, $totalCair)" :teks="'Rp '.number_format($totalSetoranRp, 0, ',', '.')" />
-        <x-progres label="Dana dicairkan" :nilai="$totalCair" :maks="max(1, $totalSetoranRp, $totalCair)" :teks="'Rp '.number_format($totalCair, 0, ',', '.')" warna="kuning" />
+        <x-progres label="Nilai setoran" :nilai="$totalSetoranRp" :maks="$maksDana" :teks="'Rp '.\App\Support\Decimal::format($totalSetoranRp, 0, ',', '.')" />
+        <x-progres label="Dana dicairkan" :nilai="$totalCair" :maks="$maksDana" :teks="'Rp '.\App\Support\Decimal::format($totalCair, 0, ',', '.')" warna="kuning" />
     </section>
 </div>
 
@@ -99,8 +104,8 @@
                 @forelse($rekapJenis as $item)
                     <tr data-laporan-baris>
                         <td><b>{{ $item->jenis_nama }}</b></td>
-                        <td>{{ number_format($item->total_berat, 2, ',', '.') }} {{ $item->jenis_satuan ?? 'kg' }}</td>
-                        <td>Rp {{ number_format($item->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Support\Decimal::format($item->total_berat, 2, ',', '.') }} {{ $item->jenis_satuan ?? 'kg' }}</td>
+                        <td>Rp {{ \App\Support\Decimal::format($item->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr data-laporan-kosong><td colspan="3">Tidak ada data setoran pada periode ini.</td></tr>
@@ -138,8 +143,8 @@
                         <td>{{ $nasabah->nomor_nasabah }}</td>
                         <td><b>{{ $nasabah->nama_nasabah }}</b></td>
                         <td>{{ $nasabah->jumlah_setoran }}</td>
-                        <td>{{ number_format($nasabah->total_berat, 2, ',', '.') }} kg</td>
-                        <td>Rp {{ number_format($nasabah->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Support\Decimal::format($nasabah->total_berat, 2, ',', '.') }} kg</td>
+                        <td>Rp {{ \App\Support\Decimal::format($nasabah->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr data-laporan-kosong><td colspan="5">Tidak ada setoran berhasil per nasabah pada periode ini.</td></tr>
@@ -169,8 +174,8 @@
                         <td><b>{{ $s->kode }}</b></td>
                         <td>{{ $s->tanggal->format('d/m/Y') }}</td>
                         <td>{{ $s->nasabah->user->name ?? '-' }}</td>
-                        <td>{{ number_format($s->total_berat, 2, ',', '.') }} kg</td>
-                        <td>Rp {{ number_format($s->total_nilai, 2, ',', '.') }}</td>
+                        <td>{{ \App\Support\Decimal::format($s->total_berat, 2, ',', '.') }} kg</td>
+                        <td>Rp {{ \App\Support\Decimal::format($s->total_nilai, 2, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5">Belum ada transaksi setoran pada rentang tanggal ini.</td></tr>
@@ -208,7 +213,7 @@
                                 {{ ucfirst($p->metode ?? 'tunai') }}
                             </span>
                         </td>
-                        <td><b>Rp {{ number_format($p->nominal, 0, ',', '.') }}</b></td>
+                        <td><b>Rp {{ \App\Support\Decimal::format($p->nominal, 0, ',', '.') }}</b></td>
                         <td>{{ $p->catatan_referensi ?? '-' }}</td>
                     </tr>
                 @empty

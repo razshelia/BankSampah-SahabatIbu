@@ -88,7 +88,7 @@ class KatalogSampahTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.katalog.index'))->assertOk()
             ->assertSee('Katalog sampah')->assertSee('Botol Plastik')->assertSee('data-tabs', false)
-            ->assertSee('pattern="[0-9]+([.,][0-9]{1,2})?"', false)
+            ->assertSee('pattern="[0-9]+(\.[0-9]{1,2})?"', false)
             ->assertSee('id="cari-riwayat-harga"', false)
             ->assertSee('>Cari</button>', false)
             ->assertSee('data-cari="manual"', false);

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StatusPenarikan;
+use App\Enums\StatusSetoran;
 use App\Http\Controllers\Controller;
 use App\Models\PenarikanDana;
 use App\Models\TransaksiSetoran;
@@ -34,7 +36,7 @@ class AdminLaporanController extends Controller
         $cariPenarikan = CariTabel::kata($request, 'q_penarikan');
 
         $setoranQuery = TransaksiSetoran::with('nasabah.user')
-            ->where('status', 'berhasil')
+            ->where('status', StatusSetoran::Berhasil->value)
             ->whereBetween('tanggal', [Carbon::parse($startDate)->startOfDay(), Carbon::parse($endDate)->endOfDay()]);
         CariTabel::terapkan(
             $setoranQuery,
@@ -47,7 +49,7 @@ class AdminLaporanController extends Controller
             ->withQueryString();
 
         $penarikanQuery = PenarikanDana::with('nasabah.user')
-            ->where('status', 'dicairkan')
+            ->where('status', StatusPenarikan::Dicairkan->value)
             ->whereBetween('dicairkan_pada', [Carbon::parse($startDate)->startOfDay(), Carbon::parse($endDate)->endOfDay()]);
         CariTabel::terapkan(
             $penarikanQuery,
@@ -109,13 +111,13 @@ class AdminLaporanController extends Controller
         $rekapNasabah = $this->laporanService->getRekapSetoranPerNasabah($startDate, $endDate);
 
         $setoranList = TransaksiSetoran::with('nasabah.user')
-            ->where('status', 'berhasil')
+            ->where('status', StatusSetoran::Berhasil->value)
             ->whereBetween('tanggal', [Carbon::parse($startDate)->startOfDay(), Carbon::parse($endDate)->endOfDay()])
             ->orderBy('tanggal', 'desc')
             ->get();
 
         $penarikanList = PenarikanDana::with('nasabah.user')
-            ->where('status', 'dicairkan')
+            ->where('status', StatusPenarikan::Dicairkan->value)
             ->whereBetween('dicairkan_pada', [Carbon::parse($startDate)->startOfDay(), Carbon::parse($endDate)->endOfDay()])
             ->orderBy('dicairkan_pada', 'desc')
             ->get();

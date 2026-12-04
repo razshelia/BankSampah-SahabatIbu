@@ -29,7 +29,7 @@
                 <option value="">-- Pilih nasabah --</option>
                 @foreach($nasabahList as $nasabah)
                     <option value="{{ $nasabah->id }}" data-nama="{{ $nasabah->user->name }}" {{ old('nasabah_id') == $nasabah->id ? 'selected' : '' }}>
-                        {{ $nasabah->nomor_nasabah }} · {{ $nasabah->user->name }} (Saldo: Rp {{ number_format($nasabah->saldo, 0, ',', '.') }})
+                        {{ $nasabah->nomor_nasabah }} · {{ $nasabah->user->name }} (Saldo: Rp {{ \App\Support\Decimal::format($nasabah->saldo, 0, ',', '.') }})
                     </option>
                 @endforeach
             </select>
@@ -46,7 +46,7 @@
                 <div class="baki-baris">
                     <div class="baki-nama">
                         <label for="berat-{{ $index }}">{{ $jenis->nama }}</label>
-                        <small>@ Rp {{ number_format($jenis->harga_saat_ini, 2, ',', '.') }} / {{ $jenis->satuan }}</small>
+                        <small>@ Rp {{ \App\Support\Decimal::format($jenis->harga_saat_ini, 2, ',', '.') }} / {{ $jenis->satuan }}</small>
                     </div>
                     <div class="langkah">
                         <button type="button" class="key p sm" data-langkah="-0.25" aria-label="Kurangi 0,25 {{ $jenis->satuan }} {{ $jenis->nama }}">−</button>

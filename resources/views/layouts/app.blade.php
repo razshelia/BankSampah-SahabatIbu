@@ -12,7 +12,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/alat.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('assets/visual.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('assets/visual.css') }}?v=7">
     <script>
         window.onAppPageReady = function (callback) {
             if (document.readyState === 'loading') {
@@ -43,7 +43,7 @@
                     <b data-hitung="{{ $jumlahPenarikanMenunggu }}">{{ $jumlahPenarikanMenunggu }}</b>
                 @else
                     <small>Saldo tersedia</small>
-                    <b data-hitung="{{ auth()->user()->nasabah?->saldo_tersedia ?? 0 }}" data-awalan="Rp ">Rp {{ number_format(auth()->user()->nasabah?->saldo_tersedia ?? 0, 0, ',', '.') }}</b>
+                    <b data-hitung="{{ auth()->user()->nasabah?->saldo_tersedia ?? 0 }}" data-awalan="Rp ">Rp {{ \App\Support\Decimal::format(auth()->user()->nasabah?->saldo_tersedia ?? 0, 0, ',', '.') }}</b>
                 @endif
             </div>
             <button type="button" id="lihat" class="header-icon" onclick="toggleLihat()" aria-label="Lihat ruangan penuh" aria-pressed="false" data-tooltip="Lihat ruangan penuh">
@@ -147,7 +147,7 @@
 
     <script id="garasi-data" type="application/json">{!! json_encode($garasiData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <script>window.GARASI = JSON.parse(document.getElementById('garasi-data').textContent);</script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
     <script defer src="{{ asset('assets/js/inti.js') }}"></script>
     <script defer src="{{ asset('assets/js/dekor.js') }}"></script>
     <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
@@ -157,10 +157,10 @@
     <script defer src="{{ asset('assets/js/latar.js') }}?v=5"></script>
     <script defer src="{{ asset('assets/js/sinkron.js') }}?v=2"></script>
     <button type="button" id="pusat" aria-label="Kembalikan sudut pandang ruangan">Pusatkan ruangan</button>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" integrity="sha384-eD5ubmuCcvTdCADWuSchJYE7wcj2nzNr0itbrh6w/KJyBiltSZ8w3VFRBSWu5YQ8" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js" integrity="sha384-lFfU+kVPBF9H3h8c1O+KQNuTRX7dilL8RZiy/kxQiYulHvYCHv4z+eba37GD2qTC" crossorigin="anonymous"></script>
     <script defer src="{{ asset('assets/js/gerak.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/kilau-kartu.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/menu.js') }}"></script>
