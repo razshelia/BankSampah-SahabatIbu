@@ -29,7 +29,7 @@
                 <option value="">-- Pilih nasabah --</option>
                 @foreach($nasabahList as $nasabah)
                     <option value="{{ $nasabah->id }}" data-nama="{{ $nasabah->user->name }}" {{ old('nasabah_id') == $nasabah->id ? 'selected' : '' }}>
-                        {{ $nasabah->nomor_nasabah }} · {{ $nasabah->user->name }} (Saldo: Rp {{ \App\Models\Nasabah::decimalFormat($nasabah->saldo, 0, ',', '.') }})
+                        {{ $nasabah->nomor_nasabah }} · {{ $nasabah->user->name }}
                     </option>
                 @endforeach
             </select>

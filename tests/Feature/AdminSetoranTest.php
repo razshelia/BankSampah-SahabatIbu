@@ -42,6 +42,17 @@ class AdminSetoranTest extends TestCase
         ]);
     }
 
+    public function test_nasabah_options_on_setoran_form_do_not_show_saldo(): void
+    {
+        [$admin] = $this->siapkanDataSetoran();
+
+        $this->actingAs($admin)
+            ->get(route('admin.setoran.create'))
+            ->assertOk()
+            ->assertSee('NSB-7001 · Nasabah Setoran')
+            ->assertDontSee('(Saldo: Rp');
+    }
+
     public function test_setoran_subtotal_and_total_keep_two_decimal_places(): void
     {
         [$admin, $nasabah, $jenisList] = $this->siapkanDataSetoran();
