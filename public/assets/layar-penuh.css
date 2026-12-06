@@ -16,8 +16,8 @@ html.g3d .box.isi-lebar,.pgm .box.isi-lebar{width:100%;max-width:none;margin:0}
 #isi{
   padding:clamp(18px,2.4vw,36px);
   border-radius:clamp(20px,2.2vw,30px);
-  background:linear-gradient(165deg,#0d1612c7,#08100cd9);
-  -webkit-backdrop-filter:blur(9px) saturate(1.35);backdrop-filter:blur(9px) saturate(1.35);
+  background:linear-gradient(165deg,#1d3828b8,#11251b9e);
+  -webkit-backdrop-filter:blur(4px) saturate(1.15);backdrop-filter:blur(4px) saturate(1.15);
   border:1px solid #ffffff26;
 }
 #isi>h1{font-size:clamp(28px,3.4vw,44px)}

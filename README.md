@@ -62,4 +62,4 @@ Jalankan seluruh tes dengan:
 php artisan test
 ```
 
-Untuk acuan tampilan dan komponen, lihat [panduan desain](./DESIGN.md).
+Adegan 3D dibuat dengan Three.js. Aset 3D Mini Arcade dan Nature Kit oleh Kenney.nl digunakan di bawah lisensi CC0.

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=19">
+    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 </head>
 <body data-view="{{ $dataView ?? 'luar' }}">
@@ -69,13 +69,13 @@
         <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
         <script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
         <script defer src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
-        <script defer src="{{ asset('assets/js/kios3d.js') }}?v=1"></script>
+        <script defer src="{{ asset('assets/js/kios3d.js') }}?v=4"></script>
         <script defer src="{{ asset('assets/js/inti.js') }}?v=2"></script>
         <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
         <script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>
         <script defer src="{{ asset('assets/js/pintu.js') }}"></script>
         <script defer src="{{ asset('assets/js/aksi.js') }}?v=2"></script>
-        <script defer src="{{ asset('assets/js/latar.js') }}?v=3"></script>
+        <script defer src="{{ asset('assets/js/latar.js') }}?v=4"></script>
         <script defer src="{{ asset('assets/js/kilau-kartu.js') }}?v=2"></script>
         <script>
             document.addEventListener('DOMContentLoaded', () => {

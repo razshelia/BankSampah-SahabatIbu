@@ -8,10 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=19">
+    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=23">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/alat.css') }}?v=4">
-    <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/visual.css') }}?v=7">
     <script>
         window.onAppPageReady = function (callback) {
@@ -150,13 +150,13 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
     <script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
     <script defer src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
-    <script defer src="{{ asset('assets/js/kios3d.js') }}?v=1"></script>
+    <script defer src="{{ asset('assets/js/kios3d.js') }}?v=4"></script>
     <script defer src="{{ asset('assets/js/inti.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
     <script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/pintu.js') }}"></script>
     <script defer src="{{ asset('assets/js/aksi.js') }}?v=2"></script>
-    <script defer src="{{ asset('assets/js/latar.js') }}?v=5"></script>
+    <script defer src="{{ asset('assets/js/latar.js') }}?v=6"></script>
     <script defer src="{{ asset('assets/js/sinkron.js') }}?v=2"></script>
     <button type="button" id="pusat" aria-label="Kembalikan sudut pandang ruangan">Pusatkan ruangan</button>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>

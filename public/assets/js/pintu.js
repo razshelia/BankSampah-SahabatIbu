@@ -16,4 +16,4 @@ tag(dr,'luar');
 // dipanggil sebelum setiap render: memudarkan gapura dan memutar bagian mesin yang berputar
 let kiosT0=performance.now(),kiosTl=0;
 function kiosFrame(){const t=(performance.now()-kiosT0)/1e3,dt=Math.min(.1,t-kiosTl);kiosTl=t;
- KIOS.pudar(dr,(cam.position.z-19)/7);KIOS.detak(t,dt,null,null)}
+ KIOS.pudar(dr,(cam.position.z-19)/7);KIOS.perbaruiAtap(cam);KIOS.detak(t,dt,null,null)}

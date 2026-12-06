@@ -14,6 +14,7 @@ function region(side){const W=innerWidth,H=innerHeight;
 function view(k){const a=innerWidth/innerHeight,ft=.384,W=innerWidth,H=innerHeight;
  if(k==='luar')return{p:[0,5,a<.9?46:32],t:[0,3,14.3]};
  if(k==='home')return{p:[0,3.4,a<.9?16:13.2],t:[0,2,-1]};
+ if(k==='scan')return{p:[8.5,3.1,13.8],t:[8.5,2.3,10.3]};
  const sp=SP[k],q=MQ.matches&&sp.m?sp.m:sp,rg=region(sp.side),aw=rg.x1-rg.x0,ah=rg.y1-rg.y0;
  const d=Math.max(q.h/(ah/H*2*ft),q.w/(aw/W*2*ft*a));
  const nx=(rg.x0+rg.x1)/W-1,ny=1-(rg.y0+rg.y1)/H;

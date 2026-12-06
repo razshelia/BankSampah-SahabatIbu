@@ -101,7 +101,7 @@ body:after {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse at 50% 45%, #0000 55%, #000a 100%)
+    background: radial-gradient(ellipse at 50% 45%, #0000 68%, #0005 100%)
 }
 
 #top {
@@ -134,6 +134,12 @@ body:after {
     backdrop-filter: blur(18px) saturate(1.5);
     -webkit-backdrop-filter: blur(18px) saturate(1.5);
     box-shadow: 0 10px 30px #0006, inset 0 1px 0 #ffffff1a
+}
+
+.pgm>.box.g {
+    background: linear-gradient(145deg, #1d3b29c9, #10271db8);
+    backdrop-filter: blur(8px) saturate(1.2);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2)
 }
 
 .brand {
@@ -1367,10 +1373,14 @@ a.brand {
     min-height: 48px;
     padding: 10px 14px;
     border-radius: 14px;
-    border: 1px solid var(--line);
-    background: #ffffff10;
-    color: var(--ink);
+    border: 1px solid #8da597;
+    background: #fff;
+    color: #1b241f;
     font: inherit
+}
+
+.f input:not([type=checkbox])::placeholder {
+    color: #68766d
 }
 
 .validation-control {
@@ -1467,6 +1477,7 @@ a.brand {
     display: inline-grid !important;
     place-items: center;
     padding: 0 !important;
+    color: #315d45 !important;
     right: 2px !important
 }
 
@@ -2182,6 +2193,10 @@ html.mo .mo-w .grid>* {
 .box.g.pointer-glow,
 .kpi > .g.pointer-glow {
     background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #ffffff20, transparent 72%)
+}
+
+body[data-view] .pgm > .box.g.pointer-glow {
+    background-color: #173523
 }
 
 .grid > .g.pointer-glow,

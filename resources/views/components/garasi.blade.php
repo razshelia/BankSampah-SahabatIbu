@@ -74,7 +74,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radi
 #remote button:focus-visible{outline:3px solid #2f7d5b;outline-offset:2px}
 @media(max-width:900px){#remote{flex-wrap:wrap;padding:6px 8px;gap:6px;border-radius:18px}.lcd{flex:1;width:auto}#keys{order:9;flex:0 0 100%}#keys button{height:34px;font-size:10px;border-radius:9px}.slide em{display:none}}
 </style></head><body>
-<header id="top"><div class="brand g"><img class="logo" src="{{ asset('assets/logo-mark.svg') }}" alt="" width="34" height="34"><div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div></div><div class="right"><div class="bal g" id="balbox"><small>Saldo</small><b id="balv"></b></div><div class="bal g" id="dombox"><small>Dompet tunai</small><b id="domv"></b></div>@auth
+<header id="top"><div class="brand g"><img class="logo" src="{{ asset('assets/logo-mark.svg') }}" alt="" width="34" height="34"><div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div></div><div class="right"><div class="bal g" id="balbox"><small>Saldo demo</small><b id="balv"></b></div><div class="bal g" id="dombox"><small>Dompet simulasi</small><b id="domv"></b></div>@auth
 <a class="sw g blade-td-none" href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('nasabah.dashboard') }}" >&larr; Kembali</a>
 @else
 <a class="sw g blade-td-none" href="{{ url('/') }}" >&larr; Beranda</a><a class="sw g blade-td-none" href="{{ route('login') }}" >Masuk atau daftar</a>
@@ -88,27 +88,18 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radi
 <button class="fold" onclick="this.parentNode.classList.toggle('min')" aria-label="Ciutkan atau perluas tombol alat">▾</button></div>
 <div id="pad" class="g" role="group" aria-label="Kendali jalan dan zoom"><div id="joy" role="application" aria-label="Joystick: geser ke segala arah untuk berjalan"><i class="a u">&#9650;</i><i class="a d">&#9660;</i><i class="a l">&#9664;</i><i class="a r">&#9654;</i><div id="knob"></div></div><div class="zm"><button data-h="zi" aria-label="Zoom masuk"><b>+</b></button><button data-h="zo" aria-label="Zoom keluar"><b>&minus;</b></button></div></div>
 <div id="hint">Kios masih tertutup. Buka pintunya atau pilih panel di samping.</div><div id="note" role="status" aria-live="polite"></div>
-@php
-    $curUser = auth()->user();
-    $nasabah = $curUser?->nasabah;
-    $namaNasabah = $nasabah ? $curUser->name : ($curUser?->role === 'admin' ? 'Ibu Ani (Demo)' : ($curUser?->name ?? 'Ani'));
-    $nomorNasabah = $nasabah?->nomor_nasabah ?? 'NSB-0842';
-    $saldoTersediaAwal = (string) ($nasabah?->saldo_tersedia ?? '0.00');
-    $saldoAwal = $nasabah && bccomp($saldoTersediaAwal, '10000', 2) >= 0
-        ? $saldoTersediaAwal
-        : '50000';
-@endphp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
 <script src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
-<script src="{{ asset('assets/js/kios3d.js') }}?v=1"></script>
+<script src="{{ asset('assets/js/kios3d.js') }}?v=6"></script>
 <script>
-const USER_NAME = @js($namaNasabah);
-const USER_NO = @js($nomorNasabah);
+const USER_NAME = 'Pratinjau';
+const USER_NO = 'DEMO';
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const fmt=k=>k.toFixed(2).replace('.',',');
 const J={Plastik:{h:3000,c:0x6fb4e6,d:'Botol PET bersih, tanpa tutup dan label.'},Kertas:{h:2000,c:0xd9b27a,d:'Kertas dan kardus kering, diikat per tumpuk.'},Logam:{h:5000,c:0xaab3bb,d:'Kaleng dan besi, sisa isi dibersihkan.'}};
-const S={stok:{Plastik:2.5,Kertas:2,Logam:1},dompet:0,sync:0,bs:{{ $saldoAwal }},bt:0,saldo:{{ $saldoAwal }},tahan:0,riw:[],cart:[],tarik:[],n:1,tn:1,sel:'Plastik',kg:1,nom:{{ bccomp($saldoAwal, '10000', 2) >= 0 ? 10000 : 0 }},busy:false,f:'all',m:{}};
+const DEMO_SALDO=50000;
+const S={stok:{Plastik:2.5,Kertas:2,Logam:1},dompet:0,sync:0,bs:DEMO_SALDO,bt:0,saldo:DEMO_SALDO,tahan:0,riw:[],cart:[],tarik:[],n:1,tn:1,sel:'Plastik',kg:1,nom:10000,busy:false,f:'all',m:{}};
 const avail=()=>S.saldo-S.tahan;
 const $=id=>document.getElementById(id);
 
@@ -116,8 +107,8 @@ const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devic
 document.body.prepend(R.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(0xa9ddd2);sc.fog=new THREE.Fog(0xa9ddd2,30,70);
 const cam=new THREE.PerspectiveCamera(42,1,.1,60);
-sc.add(new THREE.HemisphereLight(0xfff3dc,0x4a4a40,.8));
-const sun=new THREE.SpotLight(0xfff0d0,1.3,40,.9,.5);sun.position.set(2,11,6);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sc.add(sun);
+sc.add(new THREE.HemisphereLight(0xfff3dc,0x4a4a40,1.0));
+const sun=new THREE.SpotLight(0xfff0d0,1.6,48,.9,.5);sun.position.set(-2,15,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00015;sc.add(sun);
 const M=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function box(w,h,d,mat,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||sc).add(m);return m}
 function cyl(r,h,mat,x,y,z,p,s=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s),mat);m.position.set(x,y,z);m.castShadow=true;(p||sc).add(m);return m}
@@ -137,8 +128,8 @@ function pop(boxId,t,up){const b=$(boxId).getBoundingClientRect(),d=document.cre
 function hintFade(on){clearTimeout(hintFade.t);const h=$('hint');h.style.opacity=1;if(on)hintFade.t=setTimeout(()=>h.style.opacity=0,5000)}
 let noteT;function note(m){const n=$('note');n.textContent=m;n.classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.remove('on'),2600)}
 
-// latar: hanya lantai polos, semua benda berasal dari file GLB (public/components/models)
-const HH=6.4;box(70,.3,70,M(0xe6f2ea,.9),0,-.15,6);
+// Ruangan dan halaman berbagi builder 3D dengan halaman utama.
+const HH=6.4;KIOS.bangunLingkungan(sc);
 
 // 1 MESIN ARCADE: cek saldo, stok, dan titipan warga
 const row=new THREE.Group();row.scale.setScalar(.72);row.position.set(0,0,-2.5);sc.add(row);
@@ -147,39 +138,39 @@ KIOS.pasang(pm,'arcade-machine',{s:5.5}).siap.then(tagUlang);
 const pmS=screen(1.84,1.04,0,2.28,.64,pm,0,768);pmS.rotation.x=-.45;
 const NAMA=['Bu Sri','Bu Rina','Bu Wati','Bu Dewi','Pak RT','Bu Lastri','Bu Tini','Bu Yuli'];
 function ambilTitipan(){if(S.busy)return;const r=Math.random(),j=r<.4?'Plastik':r<.8?'Kertas':'Logam',kg=.5+Math.floor(Math.random()*11)*.25,who=NAMA[Math.floor(Math.random()*NAMA.length)];
-  S.stok[j]+=kg;S.m.scan='+'+fmt(kg)+' kg '+j+' dari '+who;note(who+' menitip '+fmt(kg)+' kg '+j+'. Masuk stok Ibu!');redraw()}
-pmS.paint((g,W,H,B)=>{bg(g,W,H);tx(g,'Saldo tersedia',20,40,26,'#9fd9b8','left','700');tx(g,rp(avail()),20,100,56);
-  tx(g,'Stok Ibu',20,146,22,'#9fd9b8','left','700');tx(g,'Plastik '+fmt(S.stok.Plastik)+' · Kertas '+fmt(S.stok.Kertas)+' · Logam '+fmt(S.stok.Logam)+' kg',20,176,22,'#f3c64f','left','700');
-  B(20,H-130,W-40,60,'Ambil titipan warga',S.busy?null:ambilTitipan,'g');
-  tx(g,S.m.scan||(S.riw[0]?'Terakhir '+S.riw[0].k+' · '+rp(Math.abs(S.riw[0].v)):'Belum ada transaksi'),20,H-26,20,'#cfe9da','left','700')});
+  S.stok[j]+=kg;S.m.scan='Simulasi titipan: '+fmt(kg)+' kg '+j;note('Pratinjau titipan dari '+who+'. Tidak disimpan.');redraw()}
+pmS.paint((g,W,H,B)=>{bg(g,W,H);tx(g,'Saldo demo',20,40,26,'#9fd9b8','left','700');tx(g,rp(avail()),20,100,56);
+  tx(g,'Stok simulasi',20,146,22,'#9fd9b8','left','700');tx(g,'Plastik '+fmt(S.stok.Plastik)+' · Kertas '+fmt(S.stok.Kertas)+' · Logam '+fmt(S.stok.Logam)+' kg',20,176,22,'#f3c64f','left','700');
+  B(20,H-130,W-40,60,'Simulasikan titipan',S.busy?null:ambilTitipan,'g');
+  tx(g,S.m.scan||(S.riw[0]?'Riwayat demo '+S.riw[0].k+' · '+rp(Math.abs(S.riw[0].v)):'Data saldo demo'),20,H-26,20,'#cfe9da','left','700')});
 tag(pm,'scan');
 function bagTick(){}
 
 // 2 MESIN TIKET: catat setoran
 const tm=new THREE.Group();tm.position.set(2.4,0,0);row.add(tm);
 KIOS.pasang(tm,'ticket-machine',{s:6.5,putar:'rotate-y',kec:1.8}).siap.then(tagUlang);
-const tmS=screen(1.9,1.5,0,3.2,1.0,tm);tmS.scale.setScalar(.8);
+const tmS=screen(1.7,1.3,0,3.18,1.48,tm);tmS.scale.setScalar(.82);
 tag(tm,'timbang');let wShow=0;
-tmS.paint((g,W,H,B)=>{bg(g,W,H);tx(g,'Transaksi baru',24,42,24,'#9fd9b8','left','600');tx(g,USER_NO+' / '+USER_NAME,W-24,42,24,'#fff','right');if(S.m.tm)tx(g,S.m.tm,24,76,19,'#f3c64f','left','600');tx(g,fmt(wShow)+' kg',24,146,62);
+tmS.paint((g,W,H,B)=>{bg(g,W,H);tx(g,'Pratinjau setoran',24,42,22,'#9fd9b8','left','600');tx(g,USER_NO+' / '+USER_NAME,W-32,42,18,'#fff','right');if(S.m.tm)tx(g,S.m.tm,24,76,19,'#f3c64f','left','600');tx(g,fmt(wShow)+' kg',24,146,62);
  {const L=S.cart,rh=34,vt=170,vb=H-120,vh=vb-vt,ov=L.length*rh>vh,mx=Math.max(0,L.length*rh-vh);S.tmMax=mx;S.tmOff=Math.max(0,Math.min(mx,S.tmOff||0));const xr=ov?W-100:W-24;
   if(L.length)tx(g,L.length+' baris',W-24,146,22,'#9fd9b8','right','600');
-  if(!L.length){tx(g,'Keranjang kosong.',24,206,24,'#9fd9b8','left','700');tx(g,'Pilih sampah di rak katalog.',24,238,22,'#9fd9b8','left','600')}
+  if(!L.length){tx(g,'Pratinjau kosong.',24,206,24,'#9fd9b8','left','700');tx(g,'Pilih contoh sampah di katalog.',24,238,22,'#9fd9b8','left','600')}
   else{g.save();g.beginPath();g.rect(0,vt,W,vh);g.clip();L.forEach((r,i)=>{const y=vt+26+i*rh-S.tmOff;if(y<vt-rh||y>vb+rh)return;tx(g,r.j+' '+fmt(r.kg)+' kg',24,y,24,'#eef5f0','left','600');tx(g,rp(r.kg*J[r.j].h),xr,y,24,'#eef5f0','right','600')});g.restore();
    if(ov){B(W-88,vt,60,56,'▲',S.tmOff>0?()=>{S.tmOff-=rh*2;redraw()}:null,'n');B(W-88,vb-56,60,56,'▼',S.tmOff<mx?()=>{S.tmOff+=rh*2;redraw()}:null,'n');
     const th=Math.max(24,vh*vh/(L.length*rh));g.fillStyle='#ffffff22';g.fillRect(W-16,vt,8,vh);g.fillStyle='#9fd9b8';g.fillRect(W-16,vt+(vh-th)*(S.tmOff/mx),8,th)}}}
- tx(g,'Total '+rp(S.cart.reduce((a,r)=>a+r.kg*J[r.j].h,0)),24,H-96,34,'#f3c64f');
- B(24,H-70,270,54,'Catat & timbang',S.busy||!S.cart.length?null:doSetor,'g');B(308,H-70,180,54,'Kosongkan',S.cart.length&&!S.busy?()=>{S.cart=[];redraw()}:null,'n')});
+ tx(g,'Estimasi '+rp(S.cart.reduce((a,r)=>a+r.kg*J[r.j].h,0)),24,H-96,34,'#f3c64f');
+ B(24,H-70,270,54,'Simulasikan setoran',S.busy||!S.cart.length?null:doSetor,'g');B(308,H-70,180,54,'Kosongkan',S.cart.length&&!S.busy?()=>{S.cart=[];redraw()}:null,'n')});
 
 // 3 MESIN VENDING: daftar harga dan keranjang
 const rk=new THREE.Group();rk.position.set(-3.6,0,0);rk.scale.setScalar(.8);row.add(rk);
 KIOS.pasang(rk,'vending-machine',{s:6.5}).siap.then(tagUlang);
-const kS=screen(2.2,1.85,-.23,3.09,1.72,rk);kS.scale.setScalar(.92);tag(rk,'rak');
-kS.paint((g,W,H,B)=>{bg(g,W,H);tx(g,'Harga sampah · 21 Nov 2026',24,40,22,'#9fd9b8','left','600');Object.keys(J).forEach((k,i)=>B(24+i*160,54,148,56,k,()=>{S.sel=k;redraw()},k===S.sel?'on':'n'));
+const kS=screen(2.0,1.68,-.22,3.08,1.72,rk);kS.scale.setScalar(.9);tag(rk,'rak');
+kS.paint((g,W,H,B)=>{bg(g,W,H);tx(g,'Harga sampah · data demo',32,40,20,'#9fd9b8','left','600');Object.keys(J).forEach((k,i)=>B(24+i*160,54,148,56,k,()=>{S.sel=k;redraw()},k===S.sel?'on':'n'));
  const st=S.stok[S.sel],mx=Math.max(.25,Math.min(20,st));if(S.kg>mx)S.kg=mx;
  if(S.m.rak)tx(g,S.m.rak,24,138,20,'#f3c64f','left','600');else if(st<=0)tx(g,'Ambil sampah di titik kumpul dulu',24,138,20,'#ff8a7a','left','700');
- tx(g,rp(J[S.sel].h)+'/kg',24,190,50);tx(g,'Stok: '+fmt(st)+' kg',24,226,26,st>0?'#8ef0be':'#ff8a7a','left','800');tx(g,'Nilai '+rp(S.kg*J[S.sel].h),W-24,226,26,'#f3c64f','right','800');
- B(24,244,76,60,'−',()=>{S.kg=Math.max(.25,S.kg-.25);redraw()});tx(g,fmt(S.kg)+' kg',W/2,288,40,'#fff','center');B(412,244,76,60,'+',()=>{S.kg=Math.min(mx,S.kg+.25);redraw()});
- const ok=st>=S.kg-1e-9&&st>0;B(24,H-84,464,64,ok?'+ Masukkan keranjang':'Stok kosong',ok?()=>{S.stok[S.sel]-=S.kg;S.cart.push({j:S.sel,kg:S.kg});S.tmOff=1e9;S.m.rak=S.sel+' '+fmt(S.kg)+' kg masuk keranjang';S.m.tm='';S.kg=Math.min(S.kg,Math.max(.25,S.stok[S.sel]));redraw()}:null,'g')});
+ tx(g,rp(J[S.sel].h)+'/kg',24,190,50);tx(g,'Stok: '+fmt(st)+' kg',24,226,26,st>0?'#8ef0be':'#ff8a7a','left','800'); tx(g,'Estimasi '+rp(S.kg*J[S.sel].h),W-24,226,26,'#f3c64f','right','800');
+ B(24,244,76,60,'−',()=>{S.kg=Math.max(.25,S.kg-.25);redraw()});tx(g,fmt(S.kg)+' kg',W/2,288,40,'#fff','center');B(W-100,244,76,60,'+',()=>{S.kg=Math.min(mx,S.kg+.25);redraw()});
+ const ok=st>=S.kg-1e-9&&st>0;B(24,H-84,464,64,ok?'+ Simulasikan pilihan':'Stok demo kosong',ok?()=>{S.stok[S.sel]-=S.kg;S.cart.push({j:S.sel,kg:S.kg});S.tmOff=1e9;S.m.rak=S.sel+' '+fmt(S.kg)+' kg · simulasi';S.m.tm='';S.kg=Math.min(S.kg,Math.max(.25,S.stok[S.sel]));note('Pilihan hanya disimpan sementara di pratinjau lokal.');redraw()}:null,'g')});
 
 // 6 CAPIT
 const cp=new THREE.Group();cp.position.set(8.6,0,0);row.add(cp);
@@ -222,7 +213,7 @@ const bS=screen(1.4,2.4,0,2.1,0,bd,0,512);
 tag(cp,'capit');
 cpS.paint((g,W,H,B)=>{bg(g,W,H,'#1b2a22');const ph=Math.floor(performance.now()/350)%2;
  for(let i=0;i<20;i++){const x=20+i*(W-40)/19;g.fillStyle=(i+ph)%2?'#f3c64f':'#ff8a7a';g.beginPath();g.arc(x,12,6,0,7);g.fill();g.beginPath();g.arc(x,H-12,6,0,7);g.fill()}
- tx(g,'PENARIKAN',24,66,46,'#f3c64f','left','900');tx(g,'Saldo tersedia '+rp(avail()),W-24,66,34,'#8ef0be','right','800');
+ tx(g,'PENARIKAN DEMO',24,66,40,'#f3c64f','left','900');tx(g,'Saldo demo '+rp(avail()),W-24,66,30,'#8ef0be','right','800');
  B(24,86,130,104,'−',()=>{
   if(S.nom>10000){
    S.nom-=10000;
@@ -235,25 +226,25 @@ cpS.paint((g,W,H,B)=>{bg(g,W,H,'#1b2a22');const ph=Math.floor(performance.now()/
  B(W-154,86,130,104,'+',()=>{
   const maxNom=Math.floor(avail()/10000)*10000;
   if(avail()<10000){
-   S.m.cp='Saldo tersedia belum cukup untuk penarikan minimal Rp 10.000.';
-   note('Saldo tersedia belum cukup. Setor sampah terlebih dahulu.');
+   S.m.cp='Saldo demo belum cukup untuk pratinjau penarikan.';
+   note('Saldo contoh belum cukup. Perubahan hanya terjadi di pratinjau.');
    redraw();
    return;
   }
   if(S.nom+10000>maxNom){
-   note('Jumlah sudah mencapai saldo tersedia ('+rp(maxNom)+').');
+   note('Jumlah sudah mencapai saldo demo ('+rp(maxNom)+').');
    return;
   }
   S.nom+=10000;
   redraw();
  });
- B(24,206,W-48,112,'AJUKAN PENARIKAN',S.busy?null:doCapit,'r');
- tx(g,S.m.cp||(avail()<10000?'Saldo tersedia belum cukup. Setor sampah terlebih dahulu.':'Pengajuan akan diperiksa sebelum diproses.'),W/2,364,26,avail()<10000&&!S.m.cp?'#ff8a7a':'#cfe9da','center','800')});
-bS.paint((g,W,H,B)=>{bg(g,W,H,'#12201a');g.fillStyle='#f3c64f';g.fillRect(0,0,W,84);tx(g,'PENGAJUAN PENARIKAN',W/2,58,40,'#2b1f00','center','900');
- if(!S.tarik.length){tx(g,'Belum ada pengajuan',W/2,210,34,'#9fd9b8','center','800');tx(g,'Pilih Penarikan di mesin capit',W/2,256,24,'#cfe9da','center','600')}
+ B(24,206,W-48,112,'SIMULASIKAN PENARIKAN',S.busy?null:doCapit,'r');
+ tx(g,S.m.cp||(avail()<10000?'Saldo demo belum cukup.':'Pratinjau saja · tidak dikirim.'),W/2,364,26,avail()<10000&&!S.m.cp?'#ff8a7a':'#cfe9da','center','800')});
+bS.paint((g,W,H,B)=>{bg(g,W,H,'#12201a');g.fillStyle='#f3c64f';g.fillRect(0,0,W,84);tx(g,'STATUS SIMULASI',W/2,58,40,'#2b1f00','center','900');
+ if(!S.tarik.length){tx(g,'Belum ada simulasi',W/2,210,34,'#9fd9b8','center','800');tx(g,'Tidak ada pengajuan yang dikirim.',W/2,256,24,'#cfe9da','center','600')}
  S.tarik.slice(0,3).forEach((t,i)=>{const y=104+i*252;g.fillStyle='#ffffff14';rr(g,14,y,W-28,236,22);g.fill();tx(g,t.id,34,y+52,36,'#fff');tx(g,rp(t.v),W-34,y+52,36,'#8ef0be','right');
   g.fillStyle=t.st==='Dicairkan'?'#6fe0a2':t.st==='Disetujui'?'#b9d7f2':t.st==='Ditolak'?'#ff8a7a':'#f3c64f';rr(g,34,y+72,190,42,21);g.fill();tx(g,t.st,129,y+102,25,'#1b211e','center','900');
-  const MS={Menunggu:['Pengajuan diterima,','menunggu pemeriksaan pengurus'],Disetujui:['Pengajuan disetujui.','Silakan ambil uang dari nampan mesin.'],Dicairkan:['Penarikan selesai.','Dana masuk ke dompet tunai'],Ditolak:['Pengajuan ditolak.','Dana kembali ke saldo']}[t.st]||['',''];
+  const MS={Menunggu:['Status demo: menunggu','tidak dikirim ke pengurus'],Disetujui:['Status demo: disetujui','simulasi lokal saja'],Dicairkan:['Simulasi selesai.','saldo demo diperbarui'],Ditolak:['Status demo: ditolak','tidak ada data yang disimpan']}[t.st]||['',''];
   const mc=t.st==='Ditolak'?'#ff8a7a':t.st==='Dicairkan'?'#6fe0a2':'#eef5f0';tx(g,MS[0],34,y+158,28,mc,'left','800');tx(g,MS[1],34,y+196,28,mc,'left','800')});
  tx(g,S.m.bd||'',24,H-24,24,'#f3c64f','left','700')});
 
@@ -270,7 +261,7 @@ tag(dr,'pintu');dr.traverse(o=>o.userData.dr=1);
 let doorP=0;
 async function toggleDoor(to){if(S.doorBusy)return;S.doorBusy=1;S.door=S.door?0:1;const a=doorP,b=S.door;$('doorBtn').classList.toggle('on',!!S.door);$('ds').textContent=S.door?'buka':'tutup';nav();redraw();
  await tw(p=>{doorP=a+(b-a)*p;pintuSet(doorP);dl.intensity=doorP*1.3},2200);S.doorBusy=0;
- if(S.door){$('hint').textContent='Seret layar untuk melihat sekeliling. Gunakan W/S atau joystick untuk berjalan, roda mouse atau cubit untuk zoom, dan pilih alat untuk mendekat.';hintFade(1);moveTo(to||(cur==='luar'?'home':cur))}else if(cur==='luar'){$('hint').textContent='Kios masih tertutup. Pilih pintu atau panel di sampingnya untuk membuka.';hintFade(0)}else{$('hint').textContent='Pintu kios tertutup. Pilih tombol Pintu atau panel untuk membukanya kembali.';hintFade(1)}}
+ if(S.door){$('hint').textContent='Pratinjau lokal: alur ini tidak mengirim atau menyimpan transaksi. Seret layar untuk melihat sekeliling, lalu gunakan tombol alat untuk menjelajah.';hintFade(1);moveTo(to||(cur==='luar'?'home':cur))}else if(cur==='luar'){$('hint').textContent='Kios masih tertutup. Pilih pintu atau panel di sampingnya untuk membuka.';hintFade(0)}else{$('hint').textContent='Pintu kios tertutup. Pilih tombol Pintu atau panel untuk membukanya kembali.';hintFade(1)}}
 
 // animasi
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -281,14 +272,14 @@ async function dropItem(j,k){const m=j==='Plastik'?new THREE.Mesh(new THREE.Cyli
  const w0=wShow;await tw(p=>{wShow=w0+k*p;tmS.render()},700);await wait(250);tm.remove(m)}
 async function doSetor(){if(S.busy||!S.cart.length)return;S.busy=true;S.m.tm='';wShow=0;redraw();moveTo('timbang');await wait(700);
  let tot=0;for(const r of S.cart){await dropItem(r.j,r.kg);tot+=r.kg*J[r.j].h}
- S.saldo+=tot;if(S.nom<10000&&avail()>=10000)S.nom=10000;const k='SET-'+String(S.n++).padStart(4,'0'),t='21 Nov';S.riw.unshift({k,t,v:tot,d:S.cart.map(r=>r.j+' '+fmt(r.kg)+' kg').join(', ')});S.cart=[];wShow=0;S.m.tm=k+' sudah dicatat';S.busy=false;redraw();
- S.m.tm=k+' tersimpan. Saldo bertambah '+rp(tot);redraw();note(k+' tersimpan. Saldo bertambah '+rp(tot)+'.')}
+ S.saldo+=tot;if(S.nom<10000&&avail()>=10000)S.nom=10000;const k='SIM-'+String(S.n++).padStart(3,'0'),t='Pratinjau';S.riw.unshift({k,t,v:tot,d:S.cart.map(r=>r.j+' '+fmt(r.kg)+' kg').join(', ')});S.cart=[];wShow=0;S.m.tm='Simulasi selesai · tidak disimpan';S.busy=false;redraw();
+ note('Simulasi setoran selesai. Perubahan saldo demo hanya di halaman ini; data tidak dikirim atau disimpan.')}
 const APPROVE=.6;
 async function doCapit(){if(S.busy)return;
  if(avail()<10000){S.m.cp='Saldo belum cukup. Setor sampah dulu, Bu.';note('Saldo belum cukup untuk menarik uang.');redraw();return}
  if(S.nom<=0||S.nom>avail()){S.m.cp='Pilih nominal dulu dengan tombol + atau −';redraw();return}
  if(prize||S.tarik.some(t=>t.st==='Menunggu'||t.st==='Disetujui')){S.m.cp='Silakan ambil uang dari nampan dulu.';note('Pilih uang di nampan untuk mengambilnya.');redraw();return}
- S.busy=true;S.tahan+=S.nom;const id='TRK-'+String(S.tn++).padStart(4,'0'),v=S.nom,tr={id,v,st:'Menunggu'};S.tarik.unshift(tr);S.m.cp='Capit mengambil uang '+id+'...';S.m.bd='Capit sedang bekerja...';S.nom=Math.min(S.nom,Math.floor(avail()/10000)*10000);redraw();cpRun=true;
+ S.busy=true;S.tahan+=S.nom;const id='SIM-TRK-'+String(S.tn++).padStart(3,'0'),v=S.nom,tr={id,v,st:'Menunggu'};S.tarik.unshift(tr);S.m.cp='Simulasi lokal '+id+'...';S.m.bd='Simulasi capit sedang berjalan...';S.nom=Math.min(S.nom,Math.floor(avail()/10000)*10000);redraw();cpRun=true;
  const t=loot.splice(Math.floor(Math.random()*loot.length),1)[0],ex=t.position.x,ez=t.position.z,ty=t.position.y,x0=trol.position.x,z0=bridge.position.z,h0=H,hd=TOPY-(t.position.y+.4);
  await tw(p=>setF(FA+(.6-FA)*p),350);
  await tw(p=>{trol.position.x=x0+(ex-x0)*p;bridge.position.z=z0+(ez-z0)*p},1100);
@@ -297,19 +288,19 @@ async function doCapit(){if(S.busy)return;
  cp.remove(t);head.add(t);t.position.set(0,-.36,0);t.rotation.set(0,0,0);
  await tw(p=>setH(hd+(.7-hd)*p),900);
  // capit sudah menjepit uang: tunggu keputusan Admin (acak), hasilnya menentukan capit berhasil atau gagal
- S.m.cp='Pengajuan sudah masuk. Menunggu pemeriksaan pengurus...';S.m.bd='Menunggu pemeriksaan pengurus...';redraw();
+ S.m.cp='Pratinjau pengajuan selesai. Tidak dikirim.';S.m.bd='Status contoh diproses secara lokal.';redraw();
  await tw(p=>{t.rotation.z=Math.sin(p*Math.PI*8)*.07},2800);t.rotation.z=0;
  const ok=Math.random()<APPROVE;
  if(!ok){
-  tr.st='Ditolak';S.m.bd='Pengurus menolak '+id;S.m.cp='Pengajuan ditolak. Dana kembali ke saldo.';redraw();
+  tr.st='Ditolak';S.m.bd='Hasil simulasi: ditolak';S.m.cp='Simulasi ditolak. Saldo demo dipulihkan.';redraw();
   const x1=ex+(1.05-ex)*.4,z1=ez+(.55-ez)*.4;
   await tw(p=>{trol.position.x=ex+(x1-ex)*p;bridge.position.z=ez+(z1-ez)*p;t.rotation.z=Math.sin(p*Math.PI*3)*.09},800);
   await tw(p=>setF(-.04+.64*p),300);
   head.remove(t);cp.add(t);t.rotation.set(0,0,0);t.position.set(x1,2.76,z1);
   await tw(p=>{t.position.y=2.76+(ty-2.76)*p*p;t.rotation.z=p*.5},700);t.rotation.z=0;t.position.y=ty;loot.push(t);
   await tw(p=>{trol.position.x=x1*(1-p);bridge.position.z=z1*(1-p);setH(.7+(.5-.7)*p);setF(.6+(.25-.6)*p)},1100);
-  S.tahan-=v;S.nom=Math.min(Math.max(S.nom,10000),Math.floor(avail()/10000)*10000);cpRun=false;S.busy=false;S.m.cp='Pengajuan ditolak. Dana kembali ke saldo tersedia.';S.m.bd=id+' ditolak. Dana kembali ke saldo.';note('Pengajuan ditolak. Dana kembali ke saldo tersedia.');redraw();return}
- tr.st='Disetujui';S.m.bd='Pengurus menyetujui '+id;note('Pengajuan '+id+' disetujui. Uang tersedia di nampan.');redraw();
+  S.tahan-=v;S.nom=Math.min(Math.max(S.nom,10000),Math.floor(avail()/10000)*10000);cpRun=false;S.busy=false;S.m.cp='Simulasi ditolak. Tidak ada perubahan akun.';S.m.bd=id+' · hasil simulasi ditolak';note('Pratinjau penolakan selesai. Tidak ada transaksi nyata.');redraw();return}
+ tr.st='Disetujui';S.m.bd=id+' · hasil simulasi disetujui';note('Pratinjau persetujuan selesai. Tidak dikirim ke pengurus.');redraw();
  await tw(p=>{trol.position.x=ex+(1.05-ex)*p;bridge.position.z=ez+(.55-ez)*p;t.rotation.z=Math.sin(p*Math.PI*3)*.09*(1-p)},1300);
  await tw(p=>setF(-.04+.64*p),350);
  head.remove(t);cp.add(t);t.rotation.set(0,0,0);t.position.set(1.05,TOPY-.7-.36,.55);
@@ -318,19 +309,19 @@ async function doCapit(){if(S.busy)return;
  await tw(p=>{prize.position.z=1.75+.5*p;prize.position.y=.5-.15*p},700);
  await Promise.all([tw(p=>{trol.position.x=1.05*(1-p);bridge.position.z=.55*(1-p);setH(.7+(.5-.7)*p);setF(.6+(.25-.6)*p)},1100),
   (async()=>{const n=cash(t.userData.i);n.position.set(t.userData.sx,1.4+.07,t.userData.sz);n.scale.setScalar(.01);n.userData.sx=t.userData.sx;n.userData.sz=t.userData.sz;n.userData.i=t.userData.i;cp.add(n);loot.push(n);await tw(p=>n.scale.setScalar(.01+.99*p),900)})()]);
- cpRun=false;S.busy=false;S.m.cp='Pengajuan disetujui. Silakan ambil uang dari nampan.';S.m.bd=id+' disetujui. Silakan ambil uang dari nampan.';redraw()}
+ cpRun=false;S.busy=false;S.m.cp='Simulasi disetujui. Data tidak disimpan.';S.m.bd=id+' · pratinjau lokal';redraw()}
 async function takeCash(){if(!prize||S.taking)return;const pz=prize;S.taking=1;
- if(trayState()!==2){S.m.cp='Uang belum tersedia';note('Tunggu sampai pengajuan disetujui.');redraw();const x0=pz.position.x;await tw(p=>{pz.position.x=x0+Math.sin(p*34)*.05*(1-p)},500);pz.position.x=x0;S.taking=0;return}
+ if(trayState()!==2){S.m.cp='Hadiah demo belum tersedia';note('Tunggu hasil simulasi pada pratinjau.');redraw();const x0=pz.position.x;await tw(p=>{pz.position.x=x0+Math.sin(p*34)*.05*(1-p)},500);pz.position.x=x0;S.taking=0;return}
  const t=S.tarik.find(x=>x.id===pz.userData.id),v=t.v,p0=pz.position.clone(),cs=[];
  for(let i=0;i<16;i++){const c=new THREE.Group();cyl(.11,.03,goldM,0,0,0,c,24);c.position.copy(p0);c.position.y+=.1;cp.add(c);cs.push({c,vx:(Math.random()-.5)*1.8,vy:1.8+Math.random()*1.6,vz:.5+Math.random()*1.6,r:Math.random()*10})}
  await tw(p=>{pz.position.set(p0.x,p0.y+p*1.7,p0.z+p*.8);pz.rotation.y=p*12.5;pz.rotation.x=p*3.2;pz.scale.setScalar(1+.7*Math.sin(p*Math.PI)*(1-p*.4)-p*.6);const tt=p*1.1;cs.forEach(o=>{o.c.position.set(p0.x+o.vx*tt,Math.max(.12,p0.y+.1+o.vy*tt-4.2*tt*tt),p0.z+o.vz*tt);o.c.rotation.set(o.r*p,0,o.r*p*.7);o.c.scale.setScalar(p>.75?1-(p-.75)*4:1)})},1100);
- cp.remove(pz);cs.forEach(o=>cp.remove(o.c));prize=null;S.saldo-=v;S.tahan-=v;t.st='Dicairkan';S.riw.unshift({k:t.id,t:'21 Nov',v:-v,d:'Penarikan tunai'});S.nom=Math.min(S.nom,Math.floor(avail()/10000)*10000);S.m.bd=t.id+' selesai. Dana masuk dompet tunai.';S.dompet+=v;S.m.cp='Rp '+rp(v)+' masuk ke dompet tunai.';note('Dana Rp '+rp(v)+' masuk ke dompet tunai.');S.taking=0;redraw()}
+ cp.remove(pz);cs.forEach(o=>cp.remove(o.c));prize=null;S.saldo-=v;S.tahan-=v;t.st='Dicairkan';S.riw.unshift({k:t.id,t:'Pratinjau',v:-v,d:'Simulasi penarikan'});S.nom=Math.min(S.nom,Math.floor(avail()/10000)*10000);S.m.bd=t.id+' selesai dalam simulasi.';S.dompet+=v;S.m.cp='Simulasi Rp '+rp(v)+' masuk ke dompet demo.';note('Hasil hanya pratinjau lokal. Tidak ada data yang disimpan.');S.taking=0;redraw()}
 
 // kamera
-const P={luar:{t:[0,3.2,14.3],r:20,th:0,ph:1.42},home:{t:[0,1.4,-2.5],r:15,th:0,ph:1.3},pintu:{t:[0,2.4,13.4],r:9,th:Math.PI,ph:1.4},scan:{t:[-7.2,1.7,-2.4],r:5.6,th:0,ph:1.25},rak:{t:[-2.6,1.7,-2.4],r:5.6,th:0,ph:1.3},timbang:{t:[1.7,1.7,-2.4],r:5.4,th:0,ph:1.3},capit:{t:[6.2,1.6,-2.5],r:6.5,th:-.1,ph:1.32},papan:{t:[9.3,1.5,-1.85],r:3.6,th:0,ph:1.45}};
+const P={luar:{t:[0,3.2,14.3],r:20,th:0,ph:1.42},home:{t:[0,1.4,-2.5],r:15,th:0,ph:1.3},pintu:{t:[0,2.4,13.4],r:9,th:Math.PI,ph:1.4},scan:{t:[-7.2,1.75,-2.0],r:4.2,th:0,ph:1.42},rak:{t:[-2.6,1.7,-2.4],r:5.6,th:0,ph:1.3},timbang:{t:[1.7,1.7,-2.4],r:5.4,th:0,ph:1.3},capit:{t:[6.2,1.6,-2.5],r:6.5,th:-.1,ph:1.32},papan:{t:[9.3,1.5,-1.85],r:3.6,th:0,ph:1.45}};
 const KEYS=[['home','Luar','#d9d2bf','#a79d84'],['scan','Cek saldo','#b9d7f2','#7ea6c8'],['rak','Harga','#e8c99a','#b8955f'],['timbang','Setoran','#c9ced3','#98a0a8'],['capit','Penarikan','#f6bdb0','#cc8b7d']];
 const ORD=['home','scan','rak','timbang','capit'];
-const NM={luar:'Luar kios',home:'Seluruh kios',pintu:'Pintu kios',scan:'Mesin arcade: cek saldo',rak:'Mesin vending: harga',timbang:'Mesin tiket: setoran',capit:'Mesin capit: penarikan',papan:'Layar pengajuan'};
+const NM={luar:'Luar kios',home:'Seluruh kios',pintu:'Pintu kios',scan:'Mesin arcade: cek saldo demo',rak:'Mesin vending: harga demo',timbang:'Mesin tiket: simulasi setoran',capit:'Mesin capit: simulasi penarikan',papan:'Layar status demo'};
 const cl=o=>JSON.parse(JSON.stringify(o));let G=cl(P.luar),C=cl(P.luar),cur='luar';
 $('keys').innerHTML=KEYS.map(n=>`<button data-k="${n[0]}" style="--c:${n[2]};--d:${n[3]}" onclick="moveTo('${n[0]}')">${n[1]}</button>`).join('');
 function nav(){document.querySelectorAll('#keys button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));$('loc').textContent=NM[cur]||'';$('ds2').textContent=S.door?'Pintu terbuka':'Pintu tertutup';document.querySelector('.home').classList.toggle('on',cur==='luar');$('pad').style.display=cur==='luar'?'none':'flex'}
@@ -368,6 +359,6 @@ function walk(dt){if(cur==='luar'||S.doorBusy)return;const K=k=>kd.has(k),f=(K('
 let lastT=performance.now();
 function loop(){requestAnimationFrame(loop);const nowT=performance.now();walk(Math.min(.05,(nowT-lastT)/1e3));lastT=nowT;['th','ph','r'].forEach(k=>C[k]+=(G[k]-C[k])*.07);for(let i=0;i<3;i++)C.t[i]+=(G.t[i]-C.t[i])*.07;
  const asp=innerWidth/innerHeight,mu=asp<1?Math.min(1.6,1.3/asp):1;if(cur!=='luar'){const c=Math.sin(G.ph)*Math.cos(G.th);if(c>.05)G.r=Math.min(G.r,(13.3-G.t[2])/c/mu)}const r=C.r*mu;cam.position.set(C.t[0]+r*Math.sin(C.ph)*Math.sin(C.th),C.t[1]+r*Math.cos(C.ph),C.t[2]+r*Math.sin(C.ph)*Math.cos(C.th));if(cur!=='luar'){cam.position.x=Math.max(-10,Math.min(10,cam.position.x));cam.position.y=Math.max(.5,Math.min(HH-.4,cam.position.y));cam.position.z=Math.max(-4,Math.min(13.3,cam.position.z))}cam.lookAt(C.t[0],C.t[1],C.t[2]);
- lampTick();bagTick();R.render(sc,cam)}
+ lampTick();bagTick();KIOS.perbaruiAtap(cam);R.render(sc,cam)}
 size();redraw();nav();loop();
 </script></body></html>

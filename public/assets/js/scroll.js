@@ -40,7 +40,6 @@ function draw(){const T0=performance.now(),t=T0/1000,dt=Math.min(.25,(T0-pT)/100
  // fokus tiap alat
  Object.keys(GR).forEach(k=>{const f=sm(cl(1-Math.abs(y-SC_C[k])/(innerHeight*.75)));FOC[k]=f;const g=GR[k];g.rotation.y=SD[k]*(1-f)*.5;g.scale.setScalar(1+.05*f)});
  const pOf=k=>cl((y-SC_C[k])/(innerHeight*.6),-1,1);
- HD.forEach(h=>{h.visible=cur===h.k&&!S.busy&&(!h.cond||h.cond());const q=1+.08*Math.sin(t*6);h.scale.set(h.sx*q,h.sy*q,1);h.position.y=h.by+Math.sin(t*5)*.06});
  LB.forEach(l=>{const f=FOC[l.k]||0,q=1+.15*f;l.sp.scale.set(l.w*q,l.w/4*q,1);l.sp.material.opacity=MQ.matches?f:.55+.45*f;l.sp.visible=cur!=='luar'&&(!MQ.matches||f>.35)});
  RG.forEach(r=>{const f=FOC[r.k]||0;r.m.material.opacity=.12+.7*f*(.75+.25*Math.sin(t*4));r.m.scale.setScalar(1+.05*f*Math.sin(t*4))});
  if(boost>0)boost--;

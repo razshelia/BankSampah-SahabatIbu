@@ -3,7 +3,7 @@ let G=window.GARASI||null;
 // Halaman Profil dan Riwayat tidak punya mesin sendiri: sorotannya dipindah ke mesin terdekat.
 const FK=()=>({struk:'timbang',riwayat:'scan'})[G.fokus]||G.fokus;const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,ROOT=document.documentElement;
 const VW={home:{p:[0,3.4,13.2],t:[0,2,-1]},timbang:{p:[9,3.4,11],t:[5.5,2.3,4.8]},capit:{p:[-.8,3.4,6.5],t:[-4.2,2.2,-2.2]},rak:{p:[1.5,3.6,15],t:[-2.1,2.4,7.8]},luar:{p:[0,5,32],t:[0,3,14.3],pintu:1},scan:{p:[12,3.4,16],t:[8.5,2.1,9.6]}};
-HD.forEach(x=>x.visible=false);LB.forEach(x=>x.sp.visible=false);RG.forEach(x=>x.m.visible=false);
+LB.forEach(x=>x.sp.visible=false);RG.forEach(x=>x.m.visible=false);
 const T0=performance.now();
 
 if(!G){

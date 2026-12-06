@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bank Sampah Sahabat Ibu · Kios Arcade 3D</title>
 <meta name="description" content="Setorkan sampah terpilah, simpan hasilnya sebagai tabungan. Cek harga, saldo, dan riwayat setoran di Bank Sampah Sahabat Ibu, Jember.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=19"><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=23"><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"></head><body>
 <svg width="0" height="0"  class="blade-pos-absolute"  aria-hidden="true">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></symbol>
 <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
@@ -49,7 +49,7 @@
 <aside id="side" class="g" aria-label="Menu utama"><div class="brand"><img class="logo" src="{{ asset('assets/logo-mark.svg') }}" alt="" width="34" height="34"><div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div></div><nav id="keys" aria-label="Menu"></nav><button class="fold" id="fold" onclick="toggleSide()" aria-label="Ciutkan atau perluas menu"><svg class="i"><use href="#i-chev"/></svg><span class="t">Ciutkan menu</span></button></aside><div id="scrim" onclick="toggleSide(false)"></div>
 <i id="pg"></i>
 <main>
-<section class="sec" id="hero" data-k="luar"><div class="card g"><h1>Sampah terpilah bisa jadi <em>tabungan</em>.</h1><p>Cek saldo, lihat harga, atau ajukan penarikan di sini. Buka kios untuk mencoba fiturnya.</p>
+<section class="sec" id="hero" data-k="luar"><div class="card g"><h1>Sampah terpilah bisa jadi <em>tabungan</em>.</h1><p>Jelajahi pratinjau saldo, harga, setoran, dan penarikan. Data demo hanya berjalan di browser dan tidak mengubah akun.</p>
 <div class="how"><div><b><svg class="i"><use href="#i-down"/></svg></b>Gulir ke bawah</div><div><b><svg class="i"><use href="#i-eye"/></svg></b>Pilih alat</div><div><b><svg class="i"><use href="#i-check"/></svg></b>Tekan tombol hijau</div></div>
 <div class="row">
     <a class="btn" href="#scan" onclick="goSec('scan');return false"><svg class="i"><use href="#i-door"/></svg>Jelajahi kios</a>
@@ -169,22 +169,23 @@
     <div class="site-footer-bottom">
         <span>© {{ date('Y') }} Bank Sampah Sahabat Ibu</span>
         <span>Komunitas pengelolaan sampah berbasis masyarakat di Jember</span>
+        <span>Dibuat dengan Three.js · 3D Assets: Mini Arcade &amp; Nature Kit by Kenney.nl (CC0)</span>
     </div>
 </footer>
 <dialog id="dlg"></dialog>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
 <script defer src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
-<script defer src="{{ asset('assets/js/kios3d.js') }}?v=1"></script>
-<script defer src="{{ asset('assets/js/inti.js') }}"></script>
-<script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
-<script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>
-<script defer src="{{ asset('assets/js/pintu.js') }}"></script>
-<script defer src="{{ asset('assets/js/aksi.js') }}?v=2"></script>
-<script defer src="{{ asset('assets/js/kamera-nav.js') }}?v=4"></script>
+<script defer src="{{ asset('assets/js/kios3d.js') }}?v=6"></script>
+<script defer src="{{ asset('assets/js/inti.js') }}?v=3"></script>
+<script defer src="{{ asset('assets/js/ruangan.js') }}?v=2"></script>
+<script defer src="{{ asset('assets/js/alat.js') }}?v=3"></script>
+<script defer src="{{ asset('assets/js/pintu.js') }}?v=2"></script>
+<script defer src="{{ asset('assets/js/aksi.js') }}?v=3"></script>
+<script defer src="{{ asset('assets/js/kamera-nav.js') }}?v=5"></script>
 <script defer src="{{ asset('assets/js/tentang-carousel.js') }}?v=1"></script>
-<script defer src="{{ asset('assets/js/konten.js') }}?v=2"></script>
-<script defer src="{{ asset('assets/js/scroll.js') }}?v=2"></script>
+<script defer src="{{ asset('assets/js/konten.js') }}?v=3"></script>
+<script defer src="{{ asset('assets/js/scroll.js') }}?v=3"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" integrity="sha384-eD5ubmuCcvTdCADWuSchJYE7wcj2nzNr0itbrh6w/KJyBiltSZ8w3VFRBSWu5YQ8" crossorigin="anonymous"></script>
