@@ -13,7 +13,7 @@ class AuthSessionCookieTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_remember_session_timestamp_and_email_preference_cookie_work(): void
+    public function test_login_remember_session_timestamp_and_form_controls_work(): void
     {
         $user = User::forceCreate([
             'name' => 'Admin Sesi',
@@ -24,14 +24,25 @@ class AuthSessionCookieTest extends TestCase
             'must_change_password' => false,
         ]);
 
-        $this->get(route('login'))->assertOk();
+        $loginPage = $this->get(route('login'))->assertOk()
+            ->assertSee('id="remember" name="remember" type="checkbox" value="1"', false)
+            ->assertDontSee('Simpan email di perangkat ini')
+            ->assertDontSee('remember_email');
+        $loginHtml = $loginPage->getContent();
+        $this->assertLessThan(
+            strpos($loginHtml, '<button class="btn" type="submit">Masuk</button>'),
+            strpos($loginHtml, 'id="remember"')
+        );
+        $this->assertLessThan(
+            strpos($loginHtml, 'id="remember"'),
+            strpos($loginHtml, 'id="password"')
+        );
         $sessionIdBeforeLogin = $this->app['session']->driver()->getId();
 
         $response = $this->post(route('login'), [
             'email' => $user->email,
             'password' => 'Password123',
             'remember' => '1',
-            'remember_email' => '1',
         ]);
 
         $response->assertRedirect(route('admin.dashboard'))
@@ -42,10 +53,7 @@ class AuthSessionCookieTest extends TestCase
 
         $cookies = collect($response->headers->getCookies())->keyBy(fn ($cookie) => $cookie->getName());
         $this->assertTrue($cookies->has(Auth::getRecallerName()));
-        $this->assertTrue($cookies->has('preferred_login_email'));
-        $emailCookie = $cookies->get('preferred_login_email');
-        $this->assertTrue($emailCookie->isHttpOnly());
-        $this->assertSame('lax', $emailCookie->getSameSite());
+        $this->assertFalse($cookies->has('preferred_login_email'));
 
         $this->get(route('admin.dashboard'))
             ->assertOk()
@@ -55,17 +63,13 @@ class AuthSessionCookieTest extends TestCase
             ->assertRedirect(route('login'))
             ->assertSessionMissing('auth.logged_in_at');
         $this->assertGuest();
-        $this->withCookie('preferred_login_email', $user->email)
+        $clearLegacyEmail = $this->withCookie('preferred_login_email', $user->email)
             ->get(route('login'))
             ->assertOk()
-            ->assertSee('value="'.$user->email.'"', false)
-            ->assertSee('id="remember_email" name="remember_email" type="checkbox" value="1" checked', false);
-
-        $clearPreference = $this->post(route('login'), [
-            'email' => $user->email,
-            'password' => 'Password123',
-        ]);
-        $expiredEmailCookie = collect($clearPreference->headers->getCookies())
+            ->assertSee('value=""', false)
+            ->assertDontSee('Simpan email di perangkat ini')
+            ->assertDontSee('remember_email');
+        $expiredEmailCookie = collect($clearLegacyEmail->headers->getCookies())
             ->first(fn ($cookie) => $cookie->getName() === 'preferred_login_email');
         $this->assertNotNull($expiredEmailCookie);
         $this->assertLessThanOrEqual(time(), $expiredEmailCookie->getExpiresTime());

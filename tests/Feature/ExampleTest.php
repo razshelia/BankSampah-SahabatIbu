@@ -43,10 +43,12 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSee('id="tentang"', false)
             ->assertSee('Tentang kami')
-            ->assertSee('komunitas dan unit pengelolaan sampah berbasis pemberdayaan masyarakat')
+            ->assertSee('komunitas pengelolaan sampah berbasis masyarakat')
             ->assertSee('berdiri sejak Oktober 2016')
-            ->assertSee('tabungan rutin, tabungan emas, hingga unit usaha koperasi')
-            ->assertSee('berbudaya hidup minim sampah')
+            ->assertSee('memantau saldo dan riwayat setoran')
+            ->assertSee('Pengurus dapat mencatat setoran')
+            ->assertDontSee('tabungan emas')
+            ->assertDontSee('pelatihan daur ulang')
             ->assertSee('data-tentang-berikutnya', false)
             ->assertSee('assets/js/tentang-carousel.js?v=1', false);
         $this->assertSame(5, substr_count($response->getContent(), 'data-tentang-slide'));

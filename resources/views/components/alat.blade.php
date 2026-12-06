@@ -6,14 +6,14 @@
             ...isian dan tombol (slot utama)...
             <x-slot:nampan> ...keterangan di nampan bawah... </x-slot:nampan>
         </x-alat>
-    tool : scan | rak | timbang | struk | riwayat | capit  (kunci yang sama dengan alat di latar.js / GarasiData)
+    tool : scan | rak | timbang | capit (struk dan riwayat disorot pada mesin terdekat)  (kunci yang sama dengan alat di latar.js / GarasiData)
     plat : tulisan di papan nama (samakan dengan label alat di ruangan)
 --}}
 @props(['tool', 'plat'])
 <section {{ $attributes->merge(['class' => 'alat', 'data-alat' => $tool, 'aria-label' => $plat]) }}>
     <header class="alat-plat">
         <h2>{{ $plat }}</h2>
-        <span class="sambung">Tampilan di garasi ikut diperbarui</span>
+        <span class="sambung">Tampilan di kios ikut diperbarui</span>
     </header>
     @isset($layar)
         <div class="layar" aria-live="polite">{{ $layar }}</div>

@@ -10,6 +10,6 @@ class GarasiRouteTest extends TestCase
     {
         $this->get(route('garasi'))
             ->assertOk()
-            ->assertSee('<title>Garasi Bank Sampah 3D</title>', false);
+            ->assertSee('<title>Kios Arcade Bank Sampah 3D</title>', false);
     }
 }

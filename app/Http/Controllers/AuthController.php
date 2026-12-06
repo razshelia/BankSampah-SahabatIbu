@@ -22,7 +22,7 @@ use Throwable;
 
 class AuthController extends Controller
 {
-    private const PREFERRED_LOGIN_EMAIL_COOKIE = 'preferred_login_email';
+    private const LEGACY_LOGIN_EMAIL_COOKIE = 'preferred_login_email';
 
     public function showLoginForm(Request $request): View|RedirectResponse
     {
@@ -30,16 +30,15 @@ class AuthController extends Controller
             return redirect()->route(User::loginRoute(Auth::user()));
         }
 
-        $preferredEmail = $request->cookie(self::PREFERRED_LOGIN_EMAIL_COOKIE);
-        if (
-            ! is_string($preferredEmail)
-            || strlen($preferredEmail) > 255
-            || filter_var($preferredEmail, FILTER_VALIDATE_EMAIL) === false
-        ) {
-            $preferredEmail = null;
+        if ($request->hasCookie(self::LEGACY_LOGIN_EMAIL_COOKIE)) {
+            Cookie::queue(Cookie::forget(
+                self::LEGACY_LOGIN_EMAIL_COOKIE,
+                config('session.path', '/'),
+                config('session.domain')
+            ));
         }
 
-        return view('auth.login', compact('preferredEmail'));
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse|Response
@@ -48,17 +47,11 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
             'remember' => ['sometimes', 'boolean'],
-            'remember_email' => ['sometimes', 'boolean'],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Masukkan alamat email yang valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
-
-        $this->queuePreferredLoginEmail(
-            $validated['email'],
-            (bool) ($validated['remember_email'] ?? false)
-        );
 
         $kunciEmail = Str::transliterate(Str::lower($validated['email']).'|'.$request->ip());
         $kunciIp = 'login-ip|'.$request->ip();
@@ -130,30 +123,6 @@ class AuthController extends Controller
     {
         $request->session()->regenerate();
         $request->session()->put('auth.logged_in_at', now()->toIso8601String());
-    }
-
-    private function queuePreferredLoginEmail(string $email, bool $remember): void
-    {
-        $path = config('session.path', '/');
-        $domain = config('session.domain');
-
-        if (! $remember) {
-            Cookie::queue(Cookie::forget(self::PREFERRED_LOGIN_EMAIL_COOKIE, $path, $domain));
-
-            return;
-        }
-
-        Cookie::queue(
-            self::PREFERRED_LOGIN_EMAIL_COOKIE,
-            $email,
-            60 * 24 * 180,
-            $path,
-            $domain,
-            config('session.secure'),
-            true,
-            false,
-            config('session.same_site', 'lax')
-        );
     }
 
     public function logout(Request $request): RedirectResponse

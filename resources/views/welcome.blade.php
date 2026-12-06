@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="ld"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bank Sampah Sahabat Ibu · Garasi 3D</title>
+<title>Bank Sampah Sahabat Ibu · Kios Arcade 3D</title>
 <meta name="description" content="Setorkan sampah terpilah, simpan hasilnya sebagai tabungan. Cek harga, saldo, dan riwayat setoran di Bank Sampah Sahabat Ibu, Jember.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=19"><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"></head><body>
 <svg width="0" height="0"  class="blade-pos-absolute"  aria-hidden="true">
@@ -45,14 +45,14 @@
     @endauth
 </div></header>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="cue" class="g"><i><svg class="i"><use href="#i-down"/></svg></i>Gulir untuk menjelajahi garasi</div>
+<div id="cue" class="g"><i><svg class="i"><use href="#i-down"/></svg></i>Gulir untuk menjelajahi kios</div>
 <aside id="side" class="g" aria-label="Menu utama"><div class="brand"><img class="logo" src="{{ asset('assets/logo-mark.svg') }}" alt="" width="34" height="34"><div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div></div><nav id="keys" aria-label="Menu"></nav><button class="fold" id="fold" onclick="toggleSide()" aria-label="Ciutkan atau perluas menu"><svg class="i"><use href="#i-chev"/></svg><span class="t">Ciutkan menu</span></button></aside><div id="scrim" onclick="toggleSide(false)"></div>
 <i id="pg"></i>
 <main>
-<section class="sec" id="hero" data-k="luar"><div class="card g"><h1>Sampah terpilah bisa jadi <em>tabungan</em>.</h1><p>Cek saldo, lihat harga, atau ajukan penarikan di sini. Buka garasi untuk mencoba fiturnya.</p>
+<section class="sec" id="hero" data-k="luar"><div class="card g"><h1>Sampah terpilah bisa jadi <em>tabungan</em>.</h1><p>Cek saldo, lihat harga, atau ajukan penarikan di sini. Buka kios untuk mencoba fiturnya.</p>
 <div class="how"><div><b><svg class="i"><use href="#i-down"/></svg></b>Gulir ke bawah</div><div><b><svg class="i"><use href="#i-eye"/></svg></b>Pilih alat</div><div><b><svg class="i"><use href="#i-check"/></svg></b>Tekan tombol hijau</div></div>
 <div class="row">
-    <a class="btn" href="#scan" onclick="goSec('scan');return false"><svg class="i"><use href="#i-door"/></svg>Jelajahi garasi</a>
+    <a class="btn" href="#scan" onclick="goSec('scan');return false"><svg class="i"><use href="#i-door"/></svg>Jelajahi kios</a>
     <a class="btn o" href="{{ route('garasi') }}"><svg class="i"><use href="#i-touch"/></svg>Coba garasi 3D</a>
     @auth
         <a class="btn o" href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('nasabah.dashboard') }}"><svg class="i"><use href="#i-user"/></svg>Buka dashboard</a>
@@ -85,12 +85,12 @@
         <div class="tentang-teks">
             <small class="kick">Tentang kami</small>
             <h2>Berdaya bersama, <em>minim sampah</em></h2>
-            <p>Kami adalah <strong>Bank Sampah Sahabat Ibu</strong>, komunitas dan unit pengelolaan sampah berbasis pemberdayaan masyarakat di Tegal Besar, Kabupaten Jember yang berdiri sejak Oktober 2016. Kami hadir mengajak warga mengubah sampah rumah tangga menjadi tabungan bernilai ekonomi, mulai dari tabungan rutin, tabungan emas, hingga unit usaha koperasi. Melalui pelatihan daur ulang dan edukasi bersama berbagai pihak, kami bertekad mewujudkan masyarakat Jember yang peduli lingkungan, mandiri, dan berbudaya hidup minim sampah.</p>
+            <p><strong>Bank Sampah Sahabat Ibu</strong> adalah komunitas pengelolaan sampah berbasis masyarakat di Tegal Besar, Kabupaten Jember, yang berdiri sejak Oktober 2016. Melalui website ini, nasabah dapat melihat harga sampah, memantau saldo dan riwayat setoran, serta mengajukan penarikan. Pengurus dapat mencatat setoran dan mengelola layanan nasabah.</p>
             <ul class="tentang-fokus" aria-label="Fokus kegiatan">
                 <li>Sejak Oktober 2016</li>
-                <li>Tabungan rutin dan emas</li>
-                <li>Unit usaha koperasi</li>
-                <li>Pelatihan daur ulang dan edukasi</li>
+                <li>Setoran sampah terpilah</li>
+                <li>Pantau harga, saldo, dan riwayat</li>
+                <li>Ajukan penarikan</li>
             </ul>
         </div>
         <div class="tentang-carousel" data-tentang-carousel role="region" aria-roledescription="carousel" aria-label="Foto Bank Sampah Sahabat Ibu">
@@ -173,8 +173,10 @@
 </footer>
 <dialog id="dlg"></dialog>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
+<script defer src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
+<script defer src="{{ asset('assets/js/kios3d.js') }}?v=1"></script>
 <script defer src="{{ asset('assets/js/inti.js') }}"></script>
-<script defer src="{{ asset('assets/js/dekor.js') }}"></script>
 <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
 <script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>
 <script defer src="{{ asset('assets/js/pintu.js') }}"></script>

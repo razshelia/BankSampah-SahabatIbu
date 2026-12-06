@@ -77,7 +77,7 @@
         </div>
 
         <x-slot:nampan>
-            <p>Setelah setoran disimpan, nilainya ditambahkan ke saldo nasabah. Rincian transaksi tersedia di struk.</p>
+            <p>Setelah setoran disimpan, nilainya ditambahkan ke saldo nasabah. Rincian transaksi tersimpan di riwayat setoran.</p>
         </x-slot:nampan>
     </x-alat>
 </form>

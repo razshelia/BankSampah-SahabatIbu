@@ -17,20 +17,10 @@
         @csrf
         <label for="email">
             Email
-            <input id="email" name="email" type="email" autocomplete="username" value="{{ old('email', $preferredEmail ?? '') }}" maxlength="255" required autofocus>
+            <input id="email" name="email" type="email" autocomplete="username" value="{{ old('email') }}" maxlength="255" required autofocus>
             @error('email')
                 <span class="err blade-d-block" data-validation-error-for="email" >{{ $message }}</span>
             @enderror
-        </label>
-
-        <label class="ck" for="remember_email">
-            <input id="remember_email" name="remember_email" type="checkbox" value="1" {{ old('remember_email', ! empty($preferredEmail)) ? 'checked' : '' }}>
-            Simpan email di perangkat ini
-        </label>
-
-        <label class="ck" for="remember">
-            <input id="remember" name="remember" type="checkbox" value="1" {{ old('remember') ? 'checked' : '' }}>
-            Ingat Saya
         </label>
 
         <label for="password"  class="blade-pos-relative" >
@@ -44,6 +34,11 @@
             @error('password')
                 <span class="err blade-d-block" data-validation-error-for="password" >{{ $message }}</span>
             @enderror
+        </label>
+
+        <label class="ck" for="remember">
+            <input id="remember" name="remember" type="checkbox" value="1" {{ old('remember') ? 'checked' : '' }}>
+            Ingat Saya
         </label>
 
         <button class="btn" type="submit">Masuk</button>

@@ -32,7 +32,7 @@ function draw(){const T0=performance.now(),t=T0/1000,dt=Math.min(.25,(T0-pT)/100
  for(let n=0;n<3;n++){C.p[n]+=(G.p[n]-C.p[n])*kk;C.t[n]+=(G.t[n]-C.t[n])*kk}
  cam.position.set(C.p[0]+Math.sin(T0/1900)*.06,C.p[1]+Math.cos(T0/2300)*.03,C.p[2]);cam.lookAt(C.t[0],C.t[1],C.t[2]);
  // pintu mengikuti scroll
- const dp=sm(cl(scrollY/(innerHeight*.28)));dr.scale.y=1-.92*dp;dl.intensity=dp*1.3;const dO=dp>.5;if(dO!==S.door){S.door=dO;redraw();nav()}
+ const dp=sm(cl(scrollY/(innerHeight*.28)));pintuSet(dp);dl.intensity=dp*1.3;const dO=dp>.5;if(dO!==S.door){S.door=dO;redraw();nav()}
  // bagian aktif
  const idx=tt<.5?i:i+1;if(idx!==lastIdx){lastIdx=idx;curSec=SECS[idx].id;cur=SECS[idx].k;nav()}
  const ss=SECS[idx],p0=(y-ss.c)/(innerHeight*.6),si=Math.abs(p0)<.5?Math.floor((p0+.5)*3):-1,key=ss.id+si;
@@ -41,18 +41,17 @@ function draw(){const T0=performance.now(),t=T0/1000,dt=Math.min(.25,(T0-pT)/100
  Object.keys(GR).forEach(k=>{const f=sm(cl(1-Math.abs(y-SC_C[k])/(innerHeight*.75)));FOC[k]=f;const g=GR[k];g.rotation.y=SD[k]*(1-f)*.5;g.scale.setScalar(1+.05*f)});
  const pOf=k=>cl((y-SC_C[k])/(innerHeight*.6),-1,1);
  HD.forEach(h=>{h.visible=cur===h.k&&!S.busy&&(!h.cond||h.cond());const q=1+.08*Math.sin(t*6);h.scale.set(h.sx*q,h.sy*q,1);h.position.y=h.by+Math.sin(t*5)*.06});
- LB.forEach(l=>{const f=FOC[l.k]||0,q=1+.15*f;l.sp.scale.set(l.w*q,l.w/4*q,1);l.sp.material.opacity=MQ.matches?f:.55+.45*f;l.sp.visible=!MQ.matches||f>.35});
+ LB.forEach(l=>{const f=FOC[l.k]||0,q=1+.15*f;l.sp.scale.set(l.w*q,l.w/4*q,1);l.sp.material.opacity=MQ.matches?f:.55+.45*f;l.sp.visible=cur!=='luar'&&(!MQ.matches||f>.35)});
  RG.forEach(r=>{const f=FOC[r.k]||0;r.m.material.opacity=.12+.7*f*(.75+.25*Math.sin(t*4));r.m.scale.setScalar(1+.05*f*Math.sin(t*4))});
- if(boost>0)boost--;beam.position.z=boost?.3+Math.sin(t*14)*.3:.3+pOf('scan')*.3+Math.sin(t*1.2)*.05;
- bR.parent.rotation.y=-.04-pOf('riwayat')*.2+Math.sin(t*1.8)*.02;
+ if(boost>0)boost--;
  if(!S.busy){claw.position.x=Math.sin(pOf('capit')*2)*.9;claw.position.z=Math.cos(pOf('capit')*1.7)*.2;claw.rotation.z=Math.sin(t*1.4)*.05}
- rk.visible=!(cam.position.z>rk.position.z-2.5&&(cur==='capit'||cur==='riwayat'||cur==='struk'));sw.visible=cur==='luar';
- R.render(sc,cam)}
+ rk.visible=!(cam.position.z>rk.position.z-2.5&&cur==='capit');sw.visible=cur==='luar';
+ kiosFrame();R.render(sc,cam)}
 function loop(){frameId=0;if(document.hidden)return;frameId=requestAnimationFrame(loop);draw()}
 function resume(){if(document.hidden)return;size();pT=performance.now();if(!frameId)frameId=requestAnimationFrame(loop);draw()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frameId);frameId=0}else resume()});
 addEventListener('pageshow',resume);
-rcptDraw(null);redraw();resume();
+redraw();resume();
 const SK='<span class="skel" aria-hidden="true"><i class="sk" style="width:38%;height:14px"></i><i class="sk" style="width:82%;height:34px"></i><i class="sk" style="width:100%;height:14px"></i><i class="sk" style="width:90%;height:14px"></i><i class="sk" style="width:100%;height:56px;border-radius:16px"></i><i class="sk" style="width:55%;height:46px;border-radius:999px"></i></span>';
 document.querySelectorAll('.card,.grid>div').forEach(e=>e.insertAdjacentHTML('afterbegin',SK));
 const ready=()=>setTimeout(()=>{document.documentElement.classList.remove('ld');size()},1100);

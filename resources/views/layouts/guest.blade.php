@@ -67,6 +67,9 @@
 
     @if (($dataView ?? 'luar') !== 'error')
         <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+        <script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
+        <script defer src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
+        <script defer src="{{ asset('assets/js/kios3d.js') }}?v=1"></script>
         <script defer src="{{ asset('assets/js/inti.js') }}?v=2"></script>
         <script defer src="{{ asset('assets/js/ruangan.js') }}"></script>
         <script defer src="{{ asset('assets/js/alat.js') }}?v=2"></script>
