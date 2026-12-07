@@ -19,8 +19,11 @@ class AdminContactVisibilityTest extends TestCase
         $nasabah = new User;
         $nasabah->role = 'nasabah';
 
+        config(['app.kontak.whatsapp' => '082337972133']);
+
         $this->actingAs($nasabah)
             ->view('partials.wa-admin')
-            ->assertSee('id="wa-admin"', false);
+            ->assertSee('id="wa-admin"', false)
+            ->assertSee('href="https://wa.me/6282337972133?', false);
     }
 }

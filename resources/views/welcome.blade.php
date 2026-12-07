@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
 <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=6">
 <link rel="stylesheet" href="{{ asset('assets/onboarding.css') }}?v=12">
-<link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=5">
+<link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=6">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"></head>
 <body data-view="luar" class="onb-body">
 @include('partials.icons')

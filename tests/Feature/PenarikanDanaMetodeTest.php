@@ -141,6 +141,28 @@ class PenarikanDanaMetodeTest extends TestCase
             ->assertSee('Rp 100.000');
     }
 
+    public function test_halaman_admin_dan_nasabah_tidak_memuat_hiasan_3d_sidebar(): void
+    {
+        $user = $this->createNasabah();
+
+        $this->actingAs($user)
+            ->get(route('nasabah.penarikan.index'))
+            ->assertOk()
+            ->assertSee('id="nominal"', false)
+            ->assertDontSee('data-3d-ikut', false)
+            ->assertDontSee('three.min.js')
+            ->assertDontSee('assets/js/hiasan3d.js', false);
+
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->get(route('admin.penarikan.index'))
+            ->assertOk()
+            ->assertDontSee('data-3d-ikut', false)
+            ->assertDontSee('three.min.js')
+            ->assertDontSee('assets/js/hiasan3d.js', false);
+    }
+
     public function test_nasabah_warga_tidak_dibatasi_batas_penarikan_umum(): void
     {
         config(['app.bank_sampah.penarikan.batas_maksimal_umum' => 100000]);

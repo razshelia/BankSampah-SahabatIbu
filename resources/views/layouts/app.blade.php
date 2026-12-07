@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/visual.css') }}?v=8">
     <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=1">
-    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=6">
     <script>
         window.onAppPageReady = function (callback) {
             if (document.readyState === 'loading') {
@@ -107,7 +107,6 @@
                 </button>
             </form>
         </nav>
-        <div class="side-3d" data-3d-ikut aria-hidden="true"></div>
         <button class="fold" id="fold" onclick="toggleSide()" aria-label="Ciutkan atau perluas menu">
             <svg class="i"><use href="#i-chev"/></svg><span class="t">Ciutkan menu</span>
         </button>
@@ -140,10 +139,6 @@
         </section>
     </main>
 
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-    <script>window.KIOS_BASE="{{ asset('components/models') }}/";</script>
-    <script defer src="{{ asset('assets/vendor/GLTFLoader.js') }}"></script>
-    <script defer src="{{ asset('assets/js/hiasan3d.js') }}?v=1"></script>
     <script defer src="{{ asset('assets/js/sinkron.js') }}?v=3"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>

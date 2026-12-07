@@ -6,7 +6,7 @@
             ...isian dan tombol (slot utama)...
             <x-slot:nampan> ...keterangan di nampan bawah... </x-slot:nampan>
         </x-alat>
-    tool : scan | rak | timbang | capit | struk | riwayat (menentukan model 3D hiasan di menu samping)
+    tool : identitas jenis alat (scan | rak | timbang | capit | struk | riwayat)
     plat : tulisan di papan nama
 --}}
 @props(['tool', 'plat'])

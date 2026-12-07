@@ -61,13 +61,6 @@ body>main,body>header,body>aside{position:relative}
 .kotak-3d.sedang-seret{cursor:grabbing!important;user-select:none}
 .gagal-3d::after{content:"";position:absolute;inset:0}
 
-/* hiasan di menu samping */
-.side-3d{
-  flex:none;height:208px;margin:10px 4px 8px;border-radius:20px;
-  border:1px solid var(--line);background:linear-gradient(160deg,#ffffff12,#ffffff05);
-}
-@media(max-height:700px){.side-3d{display:none}}
-
 /* hiasan pintu untuk halaman tamu selain login dan pendaftaran */
 .guest-3d{
   position:relative;width:clamp(280px,34vw,430px);aspect-ratio:1/1.06;z-index:3;

@@ -662,3 +662,22 @@ html[data-tema="terang"] #toast.toast-info {
     border-color: #93c5fd;
     color: #1e3a8a;
 }
+
+html[data-tema="terang"] .alat .rp-lcd:before {
+    color: #476d48;
+}
+
+html[data-tema="terang"] .alat .rp-lcd input.rp-input {
+    background: linear-gradient(145deg, #f8f5df, #e6edcf);
+    border-color: #aab991;
+    color: #1b5c34;
+    box-shadow: inset 0 0 14px #51633a18;
+}
+
+html[data-tema="terang"] .alat .rp-lcd input.rp-input::placeholder {
+    color: #526d57;
+}
+
+html[data-tema="terang"] .alat .rp-lcd .validation-indicator {
+    color: #1b5c34;
+}
