@@ -19,7 +19,7 @@
 
         <label class="ck" for="persetujuan_privasi">
             <input id="persetujuan_privasi" name="persetujuan_privasi" type="checkbox" value="1" {{ old('persetujuan_privasi') ? 'checked' : '' }} required>
-            <span>Saya menyetujui pemrosesan data pribadi saya sesuai <a class="lk" href="{{ route('privacy.policy') }}" target="_blank" rel="noopener">Kebijakan Privasi</a> (UU No. 27 Tahun 2022).</span>
+            <span>Saya menyetujui pemrosesan data pribadi saya sesuai <a class="lk" href="{{ route('privacy.policy') }}" target="_blank" rel="noopener">Kebijakan Privasi</a>.</span>
         </label>
         @error('persetujuan_privasi')<span class="err blade-d-block" data-validation-error-for="persetujuan_privasi" >{{ $message }}</span>@enderror
 

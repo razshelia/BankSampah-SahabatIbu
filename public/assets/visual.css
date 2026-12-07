@@ -137,10 +137,6 @@
 /* ---------- menu samping selalu di atas tombol ruangan ---------- */
 #side{z-index:10}
 #side.open{z-index:11}
-#lihat,#pusat{z-index:8}
-@media(min-width:901px){
-  #pusat{left:calc(var(--sw,0px) + 16px)}
-}
 
 /* ---------- ringkasan angka kecil ---------- */
 .mini-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 0}

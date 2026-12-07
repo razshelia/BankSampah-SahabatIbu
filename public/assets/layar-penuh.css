@@ -9,10 +9,9 @@
    ========================================================================== */
 
 /* ---------- 1. isi selebar layar ---------- */
-html.g3d main.pgm{display:block;min-height:100vh;padding:88px 14px 96px}
-html.g3d.lihat main.pgm{display:none}
-@media(min-width:901px){html.g3d main.pgm{padding:100px 28px 96px}}
-html.g3d .box.isi-lebar,.pgm .box.isi-lebar{width:100%;max-width:none;margin:0}
+main.pgm{display:block;min-height:100vh;padding:88px 14px 96px}
+@media(min-width:901px){main.pgm{padding:100px 28px 96px}}
+.pgm .box.isi-lebar{width:100%;max-width:none;margin:0}
 #isi{
   padding:clamp(18px,2.4vw,36px);
   border-radius:clamp(20px,2.2vw,30px);
@@ -22,9 +21,6 @@ html.g3d .box.isi-lebar,.pgm .box.isi-lebar{width:100%;max-width:none;margin:0}
 }
 #isi>h1{font-size:clamp(28px,3.4vw,44px)}
 #isi>.lead{max-width:none}
-
-/* Tombol pusat tetap di kiri-bawah. */
-#pusat{top:auto;right:auto;left:16px;bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 
 /* ---------- 2. alat menjadi latar; isinya jadi bagian halaman ---------- */
 #isi .alat:not(dialog *){
@@ -130,7 +126,7 @@ a.pg-b:hover{border-color:var(--green);color:var(--green)}
   #isi .tbl td:last-child>*{margin:0 0 0 6px}
 }
 @media(max-width:600px){
-  html.g3d main.pgm{padding:78px 8px 92px}
+  main.pgm{padding:78px 8px 92px}
   #isi{padding:16px 14px;border-radius:20px}
   #isi .tbl{padding:2px 8px}
   .pg{justify-content:center}

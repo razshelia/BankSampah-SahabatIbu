@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const cardSelector = '.card.g, .box.g, .kpi > .g, .grid > .g, .how > div';
+    const cardSelector = '.card.g, .box.g, .kpi > .g, .grid > .g, .how > div, .kaca';
     const menuSelector = '#keys a, #keys button, .fold';
     let activeCard = null;
 

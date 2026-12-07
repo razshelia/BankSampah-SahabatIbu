@@ -1,0 +1,152 @@
+/* ==========================================================================
+   TAMPILAN — lapisan gaya bersama (dimuat setelah style.css).
+   - Huruf: Bricolage Grotesque untuk judul, Plus Jakarta Sans untuk isi (keduanya lisensi OFL, ada di assets/fonts).
+     Nama "Rubik" dipetakan ke Plus Jakarta Sans, jadi semua aturan lama ikut berganti huruf tanpa diubah satu per satu.
+   - Latar: gradien hijau yang bergeser pelan menggantikan ruangan 3D lama.
+   - Hiasan 3D: satu kanvas transparan di atas halaman, hanya menggambar di dalam kotak [data-3d].
+   - Kaca, menu samping, tabel, isian, dan kilau kursor tetap memakai gaya dari style.css.
+   ========================================================================== */
+
+@font-face{
+  font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;
+  src:url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;
+  src:url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Rubik";font-style:normal;font-weight:200 800;font-display:swap;
+  src:url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+:root{
+  --f-judul:"Bricolage Grotesque","Plus Jakarta Sans","Segoe UI",sans-serif;
+  --f-isi:"Plus Jakarta Sans","Segoe UI",sans-serif;
+  --amOut:cubic-bezier(.42,0,0,1);
+  --amTail:cubic-bezier(.42,0,.356,1);
+}
+html,body{font-family:var(--f-isi);font-size:17px;line-height:1.55}
+h1,h2,h3,.top-brand span,.brand b{font-family:var(--f-judul);letter-spacing:-.015em}
+h1{font-weight:800;line-height:1.02}
+h2{font-weight:750;line-height:1.08}
+.kick{font-family:var(--f-isi);letter-spacing:.14em;font-weight:700}
+em{font-style:normal;color:var(--green)}
+
+/* ---------- latar gradien yang bergeser pelan ---------- */
+html,body{background:#0e1713}
+body::before{
+  content:"";position:fixed;inset:-12vmax;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(42vmax 36vmax at 12% 8%,#2f7d5b88,transparent 70%),
+    radial-gradient(38vmax 34vmax at 88% 22%,#f3c64f33,transparent 70%),
+    radial-gradient(46vmax 40vmax at 70% 96%,#1f6a6a77,transparent 70%),
+    radial-gradient(30vmax 26vmax at 6% 86%,#6fe0a233,transparent 70%);
+  animation:latar-geser 38s var(--amTail) infinite alternate;
+}
+@keyframes latar-geser{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(2.5vmax,-1.8vmax,0) scale(1.06)}
+  100%{transform:translate3d(-1.8vmax,2.4vmax,0) scale(1.02)}
+}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+body>main,body>header,body>aside{position:relative}
+#top,#side{position:fixed}
+
+/* ---------- kanvas hiasan 3D ---------- */
+.hiasan3d-kanvas{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
+[data-3d]{position:relative;touch-action:pan-y}
+.kotak-3d{cursor:grab}
+.kotak-3d.di-model{cursor:grab}
+.kotak-3d.sedang-seret{cursor:grabbing!important;user-select:none}
+.gagal-3d::after{content:"";position:absolute;inset:0}
+
+/* hiasan di menu samping */
+.side-3d{
+  flex:none;height:208px;margin:10px 4px 8px;border-radius:20px;
+  border:1px solid var(--line);background:linear-gradient(160deg,#ffffff12,#ffffff05);
+}
+@media(max-height:700px){.side-3d{display:none}}
+
+/* hiasan pintu untuk halaman tamu selain login dan pendaftaran */
+.guest-3d{
+  position:relative;width:clamp(280px,34vw,430px);aspect-ratio:1/1.06;z-index:3;
+  display:grid;place-items:end center;padding:12px;overflow:hidden;
+  border:0;border-radius:32px;background:transparent;
+}
+.guest-3d::before{
+  content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,#6fe0a228 0%,#f3c64f14 45%,transparent 72%);
+}
+.guest-3d-ket{
+  position:relative;z-index:2;padding:6px 14px;border-radius:999px;
+  background:#0b1511cc;border:1px solid #ffffff26;font-size:12.5px;font-weight:650;color:#d6ebe0;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;
+}
+@keyframes pgm-keluar-pintu{
+  from{opacity:0;transform:translateX(-42px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+@media(min-width:960px){
+  .pgm.pgm-pintu{
+    grid-template-columns:minmax(300px,430px) minmax(0,520px);
+    justify-content:center;align-items:center;
+    gap:clamp(20px,4vw,52px);
+    padding-inline:clamp(24px,4vw,56px);
+  }
+  .pgm.pgm-pintu>.box{width:100%;animation:pgm-keluar-pintu .72s var(--amOut) both}
+  .pgm.pgm-pintu>.guest-3d{order:-1;justify-self:center}
+}
+@media(max-width:959px){.guest-3d{display:none}}
+@media(prefers-reduced-motion:reduce){.pgm.pgm-pintu>.box{animation:none}}
+
+.pgm.auth-page{padding:clamp(96px,11vh,112px) 20px 28px;align-items:start}
+.pgm.auth-page>.box{box-sizing:border-box;min-width:0;width:min(520px,100%)}
+.pgm.auth-register{padding:clamp(96px,11vh,112px) 20px 28px}
+.pgm.auth-register>.register-box{width:min(980px,100%);padding:28px}
+.register-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;align-items:stretch}
+.register-kolom{display:grid;align-content:start;gap:8px;min-width:0}
+.register-form .alamat-grup.blade-bd-0-p-0-m-0-0-14px{margin:0}
+.register-form .alamat-grup label.blade-d-flex-ai-center-g-10px-mb-6px{min-height:0;gap:8px;margin-bottom:4px}
+.register-form .alamat-grup input[type=radio]{flex:none;width:22px;height:22px;min-height:22px;padding:0;border:0;background:transparent;box-shadow:none;accent-color:#6fe0a2}
+.alamat-rumah{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.alamat-rumah label,.alamat-rumah input{min-width:0}
+.pgm.auth-page .login-box h1,.pgm.auth-register .register-box h1{white-space:nowrap;font-size:clamp(24px,4.6vw,32px);letter-spacing:-.035em}
+
+@media(max-width:700px){
+  .pgm.auth-page{padding:96px 16px 28px}
+  .pgm.auth-register{padding-top:96px}
+  .register-form{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){
+  .pgm.auth-page .login-box h1,.pgm.auth-register .register-box h1{font-size:clamp(19px,6.2vw,24px)}
+}
+
+/* ---------- kilau kursor untuk kaca baru ---------- */
+.kaca{
+  position:relative;
+  background:linear-gradient(150deg,#ffffff1f,#ffffff08);
+  border:1px solid #ffffff26;
+  box-shadow:0 18px 50px #0006,inset 0 1px 0 #ffffff26;
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+}
+.kaca::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  transition:opacity .25s var(--amOut);
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),#ffffff2e,transparent 70%);
+}
+.kaca.pointer-glow::before{opacity:1}
+
+/* ---------- header: lebih ringan, kaca ---------- */
+#top{background:#0c1612b8;border-bottom:1px solid #ffffff1a}
+.top-brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.top-brand span{font-size:20px;font-weight:800}
+
+/* ---------- judul halaman di dalam kotak ---------- */
+.box h1,#isi>h1{font-size:clamp(30px,3.6vw,50px)}
+.box h2,#isi h2{font-size:clamp(22px,2.2vw,30px)}
+.btn{font-family:var(--f-isi);font-weight:750;letter-spacing:.005em}
+table,input,select,textarea,button{font-family:var(--f-isi)}
+
+/* ---------- kilau untuk kartu alat di halaman aplikasi ---------- */
+#isi .alat:not(dialog *)>.layar{position:relative;overflow:hidden}

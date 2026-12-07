@@ -105,8 +105,7 @@
         const html = await response.text();
         const page = new DOMParser().parseFromString(html, 'text/html');
         const nextContent = page.getElementById('isi');
-        const dataNode = page.getElementById('garasi-data');
-        if (!nextContent || !dataNode) {
+        if (!nextContent) {
             if (response.redirected) {
                 window.location.assign(response.url);
             } else if (options.method === 'GET') {
@@ -114,15 +113,6 @@
             } else {
                 showError('Halaman tidak dapat diperbarui. Periksa kembali status perubahan sebelum mencoba lagi.');
             }
-            return false;
-        }
-
-        let garasiData;
-        try {
-            garasiData = JSON.parse(dataNode.textContent);
-        } catch (error) {
-            console.error('Data ruangan 3D tidak dapat dibaca.', error);
-            showError('Halaman gagal diperbarui. Silakan muat ulang.');
             return false;
         }
 
@@ -139,9 +129,6 @@
         updateShell(page, new URL(response.url || target.href));
         content.innerHTML = nextContent.innerHTML;
         if (currentPageScripts) currentPageScripts.replaceChildren();
-
-        window.GARASI = garasiData;
-        if (window.refreshGarasiData) window.refreshGarasiData(garasiData);
 
         if (options.push) {
             const destination = response.url || target.href;

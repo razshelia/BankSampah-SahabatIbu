@@ -278,6 +278,5 @@ class SeederTest extends TestCase
         foreach (['nasabah.dashboard', 'nasabah.setoran.index', 'nasabah.penarikan.index', 'nasabah.katalog.index', 'nasabah.profile.show'] as $rute) {
             $this->actingAs($jungkook)->get(route($rute))->assertOk();
         }
-        $this->actingAs($jungkook)->get(route('garasi'))->assertOk();
     }
 }

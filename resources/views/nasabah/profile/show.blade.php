@@ -119,7 +119,7 @@
 </form>
 
 <p class="sub blade-mt-24px" >
-    Data pribadi Ibu dilindungi sesuai UU No. 27 Tahun 2022. Baca <a class="lk" href="{{ route('privacy.policy') }}">Kebijakan Privasi</a>.
+    Data pribadi Ibu dilindungi. Baca <a class="lk" href="{{ route('privacy.policy') }}">Kebijakan Privasi</a>.
 </p>
 
 <script>

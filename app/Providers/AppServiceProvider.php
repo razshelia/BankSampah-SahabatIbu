@@ -37,7 +37,6 @@ class AppServiceProvider extends ServiceProvider
                 'jumlahPenarikanMenunggu' => $user->isAdmin()
                     ? PenarikanDana::where('status', \App\Models\PenarikanDana::STATUS_MENUNGGU)->count()
                     : 0,
-                'garasiData' => User::garasiDataSafe($user),
             ]);
         });
 

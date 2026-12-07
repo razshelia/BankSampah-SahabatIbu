@@ -24,9 +24,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Garasi 3D: permainan murni di browser (tanpa basis data), boleh dicoba siapa saja tanpa akun.
-Route::get('/garasi', fn () => view('components.garasi'))->name('garasi');
-
 // Area Tamu (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');

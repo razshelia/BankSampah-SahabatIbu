@@ -1,17 +1,8 @@
-/* Sinkronisasi form 3D. */
+/* Sinkronisasi layar form: teks layar mengikuti isian. */
 (function () {
     'use strict';
 
     const rp = function (n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); };
-    const alat3d = function () { return window.ALAT || null; };
-
-    // Tombol alat.
-    document.addEventListener('click', function (e) {
-        const b = e.target.closest ? e.target.closest('.alat .key') : null;
-        if (!b || !alat3d()) { return; }
-        const a = b.closest('.alat');
-        if (a && a.dataset.alat) { alat3d().pulse(a.dataset.alat); }
-    });
 
     // Isian rupiah.
     document.addEventListener('rupiah', function (e) {
@@ -20,7 +11,6 @@
             el.textContent = n > 0 ? rp(n) : (el.dataset.kosong || 'Belum diisi');
             el.classList.toggle('kosong', n <= 0);
         });
-        if (w.dataset.draf && alat3d()) { alat3d().set(w.dataset.draf, n); }
     });
 
     // Teks layar form.

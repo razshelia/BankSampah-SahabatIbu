@@ -1,7 +1,7 @@
 @extends('layouts.guest', ['title' => 'Masuk · Bank Sampah Sahabat Ibu', 'dataView' => 'luar'])
 
 @section('content')
-<section class="box g">
+<section class="box g login-box">
     <small class="kick">Masuk</small>
     <h1>Senang bertemu lagi, <em>Ibu</em></h1>
     <p class="lead">Masuk dengan email atau akun Google.</p>

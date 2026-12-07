@@ -4,7 +4,7 @@
 <article class="box w g">
     <small class="kick">Halaman publik</small>
     <h1>Kebijakan <em>Privasi</em></h1>
-    <small class="v">Versi 1.0 · sesuai UU No. 27 Tahun 2022</small>
+    <small class="v">Versi 1.0</small>
 
     <h2>Data yang kami proses</h2>
     <ul>
