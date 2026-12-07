@@ -55,32 +55,32 @@ class AdminLaporanController extends Controller
         return view('admin.laporan.index', compact('rekap', 'rekapJenis', 'rekapNasabah', 'setoranList', 'penarikanList', 'startDate', 'endDate', 'cariSetoran', 'cariPenarikan'));
     }
 
-    /** Ekspor daftar setoran sebagai SpreadsheetML Excel (F-33). */
+    /** Ekspor daftar setoran sebagai Office Open XML Excel (F-33). */
     public function exportSetoran(Request $request): Response
     {
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
 
         $excel = TransaksiSetoran::exportSetoranExcel($startDate, $endDate);
-        $fileName = 'laporan-bank-sampah-setoran-'.now()->format('Ymd-His').'.xls';
+        $fileName = 'laporan-bank-sampah-setoran-'.now()->format('Ymd-His').'.xlsx';
 
         return response($excel, 200, [
-            'Content-Type' => 'application/vnd.ms-excel; charset=utf-8',
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ]);
     }
 
-    /** Ekspor daftar penarikan dicairkan sebagai SpreadsheetML Excel (F-33). */
+    /** Ekspor daftar penarikan dicairkan sebagai Office Open XML Excel (F-33). */
     public function exportPenarikan(Request $request): Response
     {
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
 
         $excel = TransaksiSetoran::exportPenarikanExcel($startDate, $endDate);
-        $fileName = 'laporan-bank-sampah-penarikan-'.now()->format('Ymd-His').'.xls';
+        $fileName = 'laporan-bank-sampah-penarikan-'.now()->format('Ymd-His').'.xlsx';
 
         return response($excel, 200, [
-            'Content-Type' => 'application/vnd.ms-excel; charset=utf-8',
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ]);
     }

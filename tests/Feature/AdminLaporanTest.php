@@ -132,8 +132,8 @@ class AdminLaporanTest extends TestCase
             ->assertSee('Rp 8.000')
             ->assertSee('id="cari-rekap-jenis"', false)
             ->assertSee('id="cari-rekap-nasabah"', false)
-            ->assertSee('Unduh Excel setoran (.xls)')
-            ->assertSee('Unduh Excel penarikan (.xls)')
+            ->assertSee('Unduh Excel setoran (.xlsx)')
+            ->assertSee('Unduh Excel penarikan (.xlsx)')
             ->assertDontSee('STR-20261129-8104');
         $laporanHtml = $laporanResponse->getContent();
         $this->assertSame(2, substr_count($laporanHtml, 'class="i cari-icon-laporan blade-search-icon"'));
@@ -157,30 +157,65 @@ class AdminLaporanTest extends TestCase
         $excelSetoranResponse = $this->actingAs($admin)
             ->get(route('admin.laporan.export.setoran'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/vnd.ms-excel; charset=utf-8');
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         $this->assertMatchesRegularExpression(
-            '/attachment; filename="laporan-bank-sampah-setoran-\d{8}-\d{6}\.xls"/',
+            '/attachment; filename="laporan-bank-sampah-setoran-\d{8}-\d{6}\.xlsx"/',
             $excelSetoranResponse->headers->get('Content-Disposition')
         );
-        $excelSetoran = $excelSetoranResponse
-            ->getContent();
-        $this->assertNotFalse(simplexml_load_string($excelSetoran));
-        $this->assertStringContainsString('<Data ss:Type="Number">1.50</Data>', $excelSetoran);
-        $this->assertStringContainsString('<Data ss:Type="Number">3000.00</Data>', $excelSetoran);
-        $this->assertStringContainsString('ss:Format="&quot;Rp&quot; #,##0.00"', $excelSetoran);
-        $this->assertStringContainsString('ss:Format="#,##0.00"', $excelSetoran);
+        $setoranParts = $this->readXlsxParts($excelSetoranResponse->getContent());
+        $this->assertStringContainsString('<v>1.50</v>', $setoranParts['xl/worksheets/sheet1.xml']);
+        $this->assertStringContainsString('<v>3000.00</v>', $setoranParts['xl/worksheets/sheet1.xml']);
+        $this->assertStringContainsString('formatCode="&quot;Rp&quot; #,##0.00"', $setoranParts['xl/styles.xml']);
+        $this->assertStringContainsString('formatCode="#,##0.00"', $setoranParts['xl/styles.xml']);
+        $this->assertStringContainsString('FF2D6A4F', $setoranParts['xl/styles.xml']);
+        $this->assertStringContainsString('FFFFFFFF', $setoranParts['xl/styles.xml']);
+        $this->assertStringContainsString('<b/>', $setoranParts['xl/styles.xml']);
+        $this->assertStringContainsString('width="18"', $setoranParts['xl/worksheets/sheet1.xml']);
 
         $excelPenarikanResponse = $this->actingAs($admin)
             ->get(route('admin.laporan.export.penarikan'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/vnd.ms-excel; charset=utf-8');
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         $this->assertMatchesRegularExpression(
-            '/attachment; filename="laporan-bank-sampah-penarikan-\d{8}-\d{6}\.xls"/',
+            '/attachment; filename="laporan-bank-sampah-penarikan-\d{8}-\d{6}\.xlsx"/',
             $excelPenarikanResponse->headers->get('Content-Disposition')
         );
-        $excelPenarikan = $excelPenarikanResponse->getContent();
-        $this->assertNotFalse(simplexml_load_string($excelPenarikan));
-        $this->assertStringContainsString('<Data ss:Type="Number">2500.00</Data>', $excelPenarikan);
-        $this->assertStringContainsString('Bukti #123', $excelPenarikan);
+        $penarikanParts = $this->readXlsxParts($excelPenarikanResponse->getContent());
+        $this->assertStringContainsString('<v>2500.00</v>', $penarikanParts['xl/worksheets/sheet1.xml']);
+        $this->assertStringContainsString('Bukti #123', $penarikanParts['xl/worksheets/sheet1.xml']);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function readXlsxParts(string $contents): array
+    {
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'laporan-xlsx-test-');
+        $this->assertNotFalse($temporaryFile);
+        $this->assertNotFalse(file_put_contents($temporaryFile, $contents));
+
+        $archive = new \ZipArchive();
+        try {
+            $this->assertSame(true, $archive->open($temporaryFile));
+            $parts = [];
+            foreach ([
+                '[Content_Types].xml',
+                '_rels/.rels',
+                'xl/workbook.xml',
+                'xl/_rels/workbook.xml.rels',
+                'xl/styles.xml',
+                'xl/worksheets/sheet1.xml',
+            ] as $part) {
+                $xml = $archive->getFromName($part);
+                $this->assertNotFalse($xml, "Missing XLSX part: {$part}");
+                $this->assertNotFalse(simplexml_load_string($xml), "Invalid XML in XLSX part: {$part}");
+                $parts[$part] = $xml;
+            }
+
+            return $parts;
+        } finally {
+            $archive->close();
+            unlink($temporaryFile);
+        }
     }
 }

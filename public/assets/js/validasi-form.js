@@ -38,10 +38,13 @@
             const wrapper = document.createElement('span');
             wrapper.className = 'validation-control';
             if (hasToggle) wrapper.dataset.hasToggle = 'true';
+            if (field.type === 'date') wrapper.dataset.hasDate = 'true';
             field.before(wrapper);
             wrapper.appendChild(field);
             control = wrapper;
         }
+
+        if (field.type === 'date') control.dataset.hasDate = 'true';
 
         if (!control.querySelector('.validation-indicator')) {
             const indicator = document.createElement('span');

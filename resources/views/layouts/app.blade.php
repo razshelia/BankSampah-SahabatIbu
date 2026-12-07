@@ -8,7 +8,7 @@
     @include('partials.theme-init')
     <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=23">
+    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/alat.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=4">
@@ -150,7 +150,8 @@
     <script defer src="{{ asset('assets/js/tabel.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/visual.js') }}?v=3"></script>
     <script defer src="{{ asset('assets/js/tema.js') }}?v=1"></script>
-    <script defer src="{{ asset('assets/js/validasi-form.js') }}?v=7"></script>
+    <script defer src="{{ asset('assets/js/validasi-form.js') }}?v=8"></script>
+    <script defer src="{{ asset('assets/js/pemilih-tanggal.js') }}?v=1"></script>
     <script>
         function toggleSide(open) {
             const side = document.getElementById('side');

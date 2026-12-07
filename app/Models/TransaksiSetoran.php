@@ -381,11 +381,11 @@ class TransaksiSetoran extends Model
             ];
         }
 
-        return self::spreadsheetXml(
+        return self::spreadsheetXlsx(
             'Setoran',
             ['Nomor Nasabah', 'Nama Nasabah', 'Kode Transaksi', 'Tanggal', 'Total Berat (kg)', 'Total Nilai (Rp)'],
             $rows,
-            [115, 190, 160, 130, 120, 140]
+            [18, 30, 24, 20, 20, 22]
         );
     }
 
@@ -412,60 +412,156 @@ class TransaksiSetoran extends Model
             ];
         }
 
-        return self::spreadsheetXml(
+        return self::spreadsheetXlsx(
             'Penarikan',
             ['Nomor Nasabah', 'Nama Nasabah', 'Kode Penarikan', 'Tanggal Dicairkan', 'Metode', 'Nominal (Rp)', 'Catatan Referensi'],
             $rows,
-            [115, 190, 160, 145, 100, 130, 220]
+            [18, 30, 24, 22, 16, 20, 32]
         );
     }
 
-    private static function spreadsheetXml(string $sheetName, array $headers, array $rows, array $widths): string
+    private static function spreadsheetXlsx(string $sheetName, array $headers, array $rows, array $widths): string
     {
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
-            .'<?mso-application progid="Excel.Sheet"?>'."\n"
-            .'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
-            .'xmlns:o="urn:schemas-microsoft-com:office:office" '
-            .'xmlns:x="urn:schemas-microsoft-com:office:excel" '
-            .'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
-            .'<Styles>'
-            .'<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Bottom"/>'
-            .'<Font ss:FontName="Calibri" ss:Size="11"/></Style>'
-            .'<Style ss:ID="Header"><Alignment ss:Vertical="Center"/>'
-            .'<Font ss:Bold="1" ss:Color="#FFFFFF"/>'
-            .'<Interior ss:Color="#2F6B4F" ss:Pattern="Solid"/></Style>'
-            .'<Style ss:ID="Weight"><NumberFormat ss:Format="#,##0.00"/></Style>'
-            .'<Style ss:ID="Currency"><NumberFormat ss:Format="&quot;Rp&quot; #,##0.00"/></Style>'
-            .'</Styles>'
-            .'<Worksheet ss:Name="'.self::escapeXml($sheetName).'">'
-            .'<Table ss:ExpandedColumnCount="'.count($headers).'" ss:ExpandedRowCount="'.(count($rows) + 1).'">';
-
-        foreach ($widths as $width) {
-            $xml .= '<Column ss:Width="'.(int) $width.'"/>';
+        if (! class_exists(\ZipArchive::class)) {
+            throw new RuntimeException('Ekspor XLSX memerlukan ekstensi PHP ZipArchive.');
         }
 
-        $xml .= '<Row ss:Height="24">';
-        foreach ($headers as $header) {
-            $xml .= self::spreadsheetCell((string) $header, 'String', 'Header');
-        }
-        $xml .= '</Row>';
+        $columnCount = count($headers);
+        $lastColumn = self::spreadsheetColumnName($columnCount);
+        $lastRow = count($rows) + 1;
+        $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<dimension ref="A1:'.$lastColumn.$lastRow.'"/>'
+            .'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            .'<sheetFormatPr defaultRowHeight="15"/><cols>';
 
-        foreach ($rows as $row) {
-            $xml .= '<Row>';
-            foreach ($row as $cell) {
-                $xml .= self::spreadsheetCell((string) $cell[1], $cell[0], $cell[2] ?? null);
+        foreach ($widths as $index => $width) {
+            $column = $index + 1;
+            $sheet .= '<col min="'.$column.'" max="'.$column.'" width="'.(int) $width.'" customWidth="1"/>';
+        }
+
+        $sheet .= '</cols><sheetData><row r="1" ht="24" customHeight="1">';
+        foreach ($headers as $index => $header) {
+            $reference = self::spreadsheetColumnName($index + 1).'1';
+            $sheet .= self::spreadsheetCell($reference, (string) $header, '1');
+        }
+        $sheet .= '</row>';
+
+        foreach ($rows as $rowIndex => $row) {
+            $rowNumber = $rowIndex + 2;
+            $sheet .= '<row r="'.$rowNumber.'">';
+            foreach ($row as $columnIndex => $cell) {
+                $reference = self::spreadsheetColumnName($columnIndex + 1).$rowNumber;
+                $style = match ($cell[0]) {
+                    'Number' => ($cell[2] ?? null) === 'Currency' ? '3' : (($cell[2] ?? null) === 'Weight' ? '2' : null),
+                    default => null,
+                };
+                $sheet .= self::spreadsheetCell($reference, (string) $cell[1], $style, $cell[0] === 'Number');
             }
-            $xml .= '</Row>';
+            $sheet .= '</row>';
         }
 
-        return $xml.'</Table></Worksheet></Workbook>';
+        $sheet .= '</sheetData><autoFilter ref="A1:'.$lastColumn.$lastRow.'"/></worksheet>';
+        $workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            .'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            .'<sheets><sheet name="'.self::escapeXml($sheetName).'" sheetId="1" r:id="rId1"/></sheets></workbook>';
+        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/>'
+            .'<numFmt numFmtId="165" formatCode="&quot;Rp&quot; #,##0.00"/></numFmts>'
+            .'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'
+            .'<font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts>'
+            .'<fills count="3"><fill><patternFill patternType="none"/></fill>'
+            .'<fill><patternFill patternType="gray125"/></fill>'
+            .'<fill><patternFill patternType="solid"><fgColor rgb="FF2D6A4F"/><bgColor indexed="64"/></patternFill></fill></fills>'
+            .'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+            .'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            .'<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            .'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            .'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+            .'<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>'
+            .'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+        $entries = [
+            '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                .'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                .'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                .'<Default Extension="xml" ContentType="application/xml"/>'
+                .'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                .'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+                .'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+            '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+            'xl/workbook.xml' => $workbook,
+            'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+                .'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+            'xl/styles.xml' => $styles,
+            'xl/worksheets/sheet1.xml' => $sheet,
+        ];
+
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'bank-sampah-xlsx-');
+        if ($temporaryFile === false) {
+            throw new RuntimeException('File sementara untuk ekspor XLSX tidak dapat dibuat.');
+        }
+
+        $archive = new \ZipArchive();
+        $archiveOpened = false;
+        try {
+            if ($archive->open($temporaryFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+                throw new RuntimeException('Arsip XLSX tidak dapat dibuat.');
+            }
+            $archiveOpened = true;
+
+            foreach ($entries as $path => $content) {
+                if (! $archive->addFromString($path, $content)) {
+                    throw new RuntimeException("Bagian {$path} tidak dapat ditambahkan ke arsip XLSX.");
+                }
+            }
+            if (! $archive->close()) {
+                throw new RuntimeException('Arsip XLSX tidak dapat diselesaikan.');
+            }
+            $archiveOpened = false;
+
+            $xlsx = file_get_contents($temporaryFile);
+            if ($xlsx === false) {
+                throw new RuntimeException('File XLSX tidak dapat dibaca setelah dibuat.');
+            }
+
+            return $xlsx;
+        } finally {
+            if ($archiveOpened) {
+                $archive->close();
+            }
+            unlink($temporaryFile);
+        }
     }
 
-    private static function spreadsheetCell(string $value, string $type, ?string $style = null): string
+    private static function spreadsheetCell(string $reference, string $value, ?string $style = null, bool $numeric = false): string
     {
-        $styleAttribute = $style === null ? '' : ' ss:StyleID="'.$style.'"';
+        $styleAttribute = $style === null ? '' : ' s="'.$style.'"';
 
-        return '<Cell'.$styleAttribute.'><Data ss:Type="'.$type.'">'.self::escapeXml($value).'</Data></Cell>';
+        if ($numeric) {
+            return '<c r="'.$reference.'"'.$styleAttribute.'><v>'.self::escapeXml($value).'</v></c>';
+        }
+
+        return '<c r="'.$reference.'" t="inlineStr"'.$styleAttribute.'><is><t xml:space="preserve">'
+            .self::escapeXml($value).'</t></is></c>';
+    }
+
+    private static function spreadsheetColumnName(int $column): string
+    {
+        $name = '';
+        while ($column > 0) {
+            $column--;
+            $name = chr(65 + ($column % 26)).$name;
+            $column = intdiv($column, 26);
+        }
+
+        return $name;
     }
 
     private static function escapeXml(string $value): string

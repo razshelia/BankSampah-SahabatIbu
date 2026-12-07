@@ -69,10 +69,10 @@
 
 <div class="row noprint blade-m-20px-0-g-8px" >
     <a href="{{ route('admin.laporan.export.setoran', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn sm blade-td-none" >
-        Unduh Excel setoran (.xls)
+        Unduh Excel setoran (.xlsx)
     </a>
     <a href="{{ route('admin.laporan.export.penarikan', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn sm blade-td-none" >
-        Unduh Excel penarikan (.xls)
+        Unduh Excel penarikan (.xlsx)
     </a>
     <a href="{{ route('admin.laporan.cetak', ['start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank" class="btn o sm blade-td-none" >
         Cetak laporan

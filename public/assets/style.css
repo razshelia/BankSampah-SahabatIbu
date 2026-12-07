@@ -1379,6 +1379,16 @@ a.brand {
     font: inherit
 }
 
+input[type=date] {
+    color-scheme: light
+}
+
+input[type=date]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+    filter: none
+}
+
 .f input:not([type=checkbox])::placeholder {
     color: #68766d
 }
@@ -1417,8 +1427,16 @@ a.brand {
     right: 46px
 }
 
+.validation-control[data-has-date=true] .validation-indicator {
+    right: 46px
+}
+
 .f .validation-control[data-valid=true] > :is(input, select, textarea) {
     padding-right: 44px
+}
+
+.validation-control[data-has-date=true][data-valid=true] > input {
+    padding-right: 72px !important
 }
 
 .validation-control[data-has-toggle=true][data-valid=true] > input {
