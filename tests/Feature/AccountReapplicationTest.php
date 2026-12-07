@@ -131,6 +131,7 @@ class AccountReapplicationTest extends TestCase
             'password' => Hash::make('Password123'),
             'role' => 'nasabah',
             'status' => 'ditolak',
+            'email_verified_at' => now(),
             'must_change_password' => false,
         ]);
 

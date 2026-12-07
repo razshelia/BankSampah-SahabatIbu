@@ -6,6 +6,7 @@ use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -186,12 +187,171 @@ class AuthController extends Controller
         RateLimiter::hit($throttleKey, 3600);
 
         $user = User::registerMandiri($validated);
+        $user->sendEmailVerificationNotification();
 
         Auth::login($user);
         $this->startAuthenticatedSession($request);
 
-        return redirect()->route('account.status')
-            ->with('success', 'Pendaftaran Ibu sudah dikirim. Pengurus akan memeriksa data sebelum akun diaktifkan.');
+        return redirect()->route('verification.notice')
+            ->with('success', 'Pendaftaran terkirim. Periksa email Ibu untuk membuka tautan konfirmasi.');
+    }
+
+    public function showVerificationNotice(Request $request): View|RedirectResponse
+    {
+        $user = $request->user()->fresh() ?? $request->user();
+
+        if ($user->role === 'admin' || $user->hasVerifiedEmail()) {
+            return redirect()->route(User::loginRoute($user));
+        }
+
+        $throttleKey = 'verify_resend|' . $user->id . '|' . $request->ip();
+        $cooldownSeconds = RateLimiter::tooManyAttempts($throttleKey, 2)
+            ? max(1, RateLimiter::availableIn($throttleKey))
+            : (int) session('cooldown_seconds', 0);
+
+        return view('auth.verify-email', [
+            'user' => $user,
+            'cooldownSeconds' => $cooldownSeconds,
+        ]);
+    }
+
+    public function verifyEmail(Request $request, string $id, string $hash): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user || (string) $user->getKey() !== (string) $id || ! hash_equals(sha1($user->getEmailForVerification()), (string) $hash)) {
+            abort(403, 'Tautan konfirmasi email tidak valid atau milik akun lain.');
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+            event(new Verified($user));
+
+            LogAktivitas::catat(
+                aksi: 'verifikasi_email_berhasil',
+                objekTipe: 'User',
+                objekId: $user->id,
+                keterangan: ['email' => $user->email],
+                user: $user
+            );
+        }
+
+        return redirect()->route(User::loginRoute($user))
+            ->with('success', 'Alamat email Ibu sudah terverifikasi. Pendaftaran sekarang menunggu persetujuan pengurus.');
+    }
+
+    public function resendVerificationEmail(Request $request): RedirectResponse|Response
+    {
+        $user = $request->user()->fresh() ?? $request->user();
+
+        if ($user->role === 'admin' || $user->hasVerifiedEmail()) {
+            return redirect()->route(User::loginRoute($user));
+        }
+
+        $throttleKey = 'verify_resend|' . $user->id . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 2)) {
+            $detik = max(1, RateLimiter::availableIn($throttleKey));
+
+            LogAktivitas::catat(
+                aksi: 'verifikasi_email_dibatasi',
+                objekTipe: 'User',
+                objekId: $user->id,
+                keterangan: ['detik' => $detik],
+                user: $user
+            );
+
+            $request->session()->now('error', "Terlalu sering mengirim email konfirmasi. Tunggu {$detik} detik sebelum mencoba lagi.");
+
+            return response()->view('auth.verify-email', [
+                'user' => $user,
+                'cooldownSeconds' => $detik,
+            ], 429)->header('Retry-After', (string) $detik);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+        $user->sendEmailVerificationNotification();
+
+        LogAktivitas::catat(
+            aksi: 'kirim_ulang_verifikasi_email',
+            objekTipe: 'User',
+            objekId: $user->id,
+            keterangan: ['email' => $user->email],
+            user: $user
+        );
+
+        return redirect()->route('verification.notice')
+            ->with('success', "Email konfirmasi sudah dikirim ke {$user->email}.")
+            ->with('cooldown_seconds', 60);
+    }
+
+    public function updateVerificationEmail(Request $request): RedirectResponse|Response
+    {
+        $user = $request->user()->fresh() ?? $request->user();
+
+        abort_unless(
+            $user->role === 'nasabah'
+            && ! $user->hasVerifiedEmail()
+            && $user->status === User::STATUS_MENUNGGU
+            && is_null($user->google_id),
+            403
+        );
+
+        $throttleKey = 'verify_change_email|' . $user->id . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $detik = max(1, RateLimiter::availableIn($throttleKey));
+
+            return back()->withErrors([
+                'email' => "Terlalu sering mengganti alamat email. Tunggu {$detik} detik sebelum mencoba lagi.",
+            ])->withInput();
+        }
+
+        $request->merge([
+            'email' => is_string($request->input('email')) ? Str::lower(trim($request->input('email'))) : $request->input('email'),
+        ]);
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+        ], [
+            'email.required' => 'Alamat email baru wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+        ]);
+
+        if (Str::lower($user->email) === $validated['email']) {
+            return redirect()->route('verification.notice')
+                ->with('status', 'Alamat email sama dengan yang sedang dipakai.');
+        }
+
+        RateLimiter::hit($throttleKey, 600);
+
+        if (User::where('email', $validated['email'])->where('id', '!=', $user->id)->exists()) {
+            return back()->withErrors([
+                'email' => 'Alamat email tersebut tidak dapat dipakai. Gunakan alamat email lain.',
+            ])->withInput();
+        }
+
+        $emailLama = $user->email;
+        $user->forceFill([
+            'email' => $validated['email'],
+            'email_verified_at' => null,
+        ])->save();
+
+        LogAktivitas::catat(
+            aksi: 'ganti_email_verifikasi',
+            objekTipe: 'User',
+            objekId: $user->id,
+            keterangan: [
+                'email_lama' => $emailLama,
+                'email_baru' => $user->email,
+            ],
+            user: $user
+        );
+
+        $user->sendEmailVerificationNotification();
+
+        return redirect()->route('verification.notice')
+            ->with('success', "Alamat email diganti ke {$user->email}. Periksa kotak masuk email baru Ibu.")
+            ->with('cooldown_seconds', 60);
     }
 
     public function showChangeForm(): View
@@ -371,6 +531,10 @@ class AuthController extends Controller
             return $user->role === 'admin'
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('nasabah.dashboard');
+        }
+
+        if ($user->role === 'nasabah' && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
         }
 
         $nasabah = $user->nasabah;

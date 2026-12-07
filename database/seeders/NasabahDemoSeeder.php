@@ -59,7 +59,7 @@ class NasabahDemoSeeder extends Seeder
                         return;
                     }
 
-                    $user = $service->registerMandiri($data);
+                    $user = $service->registerMandiri($data, true);
 
                     if ($n['status'] === 'menunggu') {
                         return;

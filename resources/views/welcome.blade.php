@@ -3,11 +3,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bank Sampah Sahabat Ibu · Perum. Taman Gading, Jember</title>
 <meta name="description" content="Setorkan sampah terpilah, simpan hasilnya sebagai tabungan. Cek harga, saldo, dan riwayat setoran di Bank Sampah Sahabat Ibu, Jember.">
+@include('partials.theme-init')
 <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
 <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=6">
 <link rel="stylesheet" href="{{ asset('assets/onboarding.css') }}?v=12">
+<link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=4">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"></head>
 <body data-view="luar" class="onb-body">
 @include('partials.icons')
@@ -25,6 +27,7 @@
         <a href="#lokasi">Lokasi</a>
     </nav>
     <div class="right">
+        @include('partials.theme-toggle')
         @include('partials.wa-admin')
         @if ($tujuan)
             <a class="g tl welcome-entry" href="{{ $tujuan }}"><svg class="i"><use href="#i-user"/></svg><span class="welcome-entry-label">Buka dashboard</span></a>
@@ -195,4 +198,5 @@
 <script defer src="{{ asset('assets/js/tentang-carousel.js') }}?v=1"></script>
 <script defer src="{{ asset('assets/js/kilau-kartu.js') }}?v=3"></script>
 <script defer src="{{ asset('assets/js/onboarding.js') }}?v=11"></script>
+<script defer src="{{ asset('assets/js/tema.js') }}?v=1"></script>
 </body></html>

@@ -77,7 +77,7 @@ class KategoriAlamatNasabahTest extends TestCase
     {
         $this->post('/register', $this->data(['kategori' => 'warga', 'blok' => 'A', 'nomor_rumah' => '1']));
         $u = User::where('email', 'siti@example.test')->firstOrFail();
-        $u->forceFill(['status' => 'aktif'])->save();
+        $u->forceFill(['status' => 'aktif', 'email_verified_at' => now()])->save();
         $this->actingAs($u)->put(route('nasabah.profile.update'), [
             'telepon' => '081111111111', 'alamat' => 'Jl. Luar 99', 'kategori' => 'umum',
         ])->assertSessionHasNoErrors();

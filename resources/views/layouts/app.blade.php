@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
     <title>{{ $title ?? 'Portal Bank Sampah Sahabat Ibu' }}</title>
+    @include('partials.theme-init')
     <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=23">
@@ -13,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/visual.css') }}?v=8">
     <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=4">
     <script>
         window.onAppPageReady = function (callback) {
             if (document.readyState === 'loading') {
@@ -37,6 +39,7 @@
             </div>
         </div>
         <div class="right">
+            @include('partials.theme-toggle')
             <div class="bal g">
                 @if(auth()->user()->role === 'admin')
                     <small>Pengajuan menunggu</small>
@@ -151,6 +154,7 @@
     <script defer src="{{ asset('assets/js/menu.js') }}"></script>
     <script defer src="{{ asset('assets/js/tabel.js') }}?v=2"></script>
     <script defer src="{{ asset('assets/js/visual.js') }}?v=3"></script>
+    <script defer src="{{ asset('assets/js/tema.js') }}?v=1"></script>
     <script defer src="{{ asset('assets/js/validasi-form.js') }}?v=7"></script>
     <script>
         function toggleSide(open) {

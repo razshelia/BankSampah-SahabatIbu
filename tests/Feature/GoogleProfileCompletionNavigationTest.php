@@ -28,6 +28,8 @@ class GoogleProfileCompletionNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('action="'.route('logout').'"', false)
             ->assertSee('Kembali dan keluar')
+            ->assertDontSee('data-3d="gerbang"', false)
+            ->assertDontSee('pgm-pintu', false)
             ->assertDontSee('<a class="brand g" href="'.url('/').'"', false);
 
         $this->post(route('logout'))

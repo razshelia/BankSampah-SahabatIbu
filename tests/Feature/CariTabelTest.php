@@ -105,7 +105,7 @@ class CariTabelTest extends TestCase
     {
         $user = User::forceCreate([
             'name' => $nama, 'email' => $email, 'password' => 'Password123',
-            'role' => 'nasabah', 'status' => 'aktif', 'must_change_password' => false,
+            'role' => 'nasabah', 'status' => 'aktif', 'email_verified_at' => now(), 'must_change_password' => false,
         ]);
 
         return Nasabah::create([

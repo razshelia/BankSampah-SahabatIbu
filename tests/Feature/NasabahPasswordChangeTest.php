@@ -20,6 +20,7 @@ class NasabahPasswordChangeTest extends TestCase
             'password' => Hash::make('PasswordLama123'),
             'role' => 'nasabah',
             'status' => 'aktif',
+            'email_verified_at' => now(),
             'must_change_password' => false,
         ]);
         Nasabah::create([

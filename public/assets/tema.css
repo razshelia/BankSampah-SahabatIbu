@@ -1,0 +1,583 @@
+:root {
+    color-scheme: dark;
+}
+
+html,
+body {
+    background-color: #102017;
+}
+
+body::before {
+    background:
+        radial-gradient(42vmax 36vmax at 12% 8%, #388c63a1, transparent 70%),
+        radial-gradient(38vmax 34vmax at 88% 22%, #f3c64f40, transparent 70%),
+        radial-gradient(46vmax 40vmax at 70% 96%, #27786c88, transparent 70%),
+        radial-gradient(30vmax 26vmax at 6% 86%, #73e5a83b, transparent 70%);
+}
+
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+}
+
+.theme-toggle .i {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+.theme-icon-moon,
+html[data-tema="terang"] .theme-icon-sun {
+    display: none;
+}
+
+html[data-tema="terang"] .theme-icon-moon {
+    display: block;
+}
+
+.theme-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+html[data-tema="terang"] {
+    color-scheme: light;
+    --ink: #1e2d20;
+    --glass: #f5f2d8d9;
+    --line: #5b6d4252;
+    --green: #1b5c34;
+    --yel: #785206;
+}
+
+html[data-tema="terang"],
+html[data-tema="terang"] body {
+    background-color: #edf0d6;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] body::before {
+    background:
+        radial-gradient(46vmax 38vmax at 10% 8%, #9dca91a8, transparent 72%),
+        radial-gradient(42vmax 36vmax at 90% 20%, #f0d978a6, transparent 72%),
+        radial-gradient(46vmax 40vmax at 72% 95%, #8fc9a099, transparent 72%),
+        radial-gradient(34vmax 30vmax at 7% 84%, #e8d98b91, transparent 72%);
+}
+
+html[data-tema="terang"] body::after {
+    background: radial-gradient(ellipse at 50% 45%, transparent 72%, #65764c12 100%);
+}
+
+html[data-tema="terang"] #top {
+    background: #f3f0dbeF;
+    border-color: #68764d38;
+    box-shadow: 0 8px 26px #52643a1c;
+    color: #293a2b;
+}
+
+html[data-tema="terang"] #side {
+    background: #e7edcfF5;
+    border-color: #70845155;
+    color: #293a2b;
+    box-shadow: 0 18px 48px #52643a2b;
+}
+
+html[data-tema="terang"] #side .brand,
+html[data-tema="terang"] #side nav a,
+html[data-tema="terang"] #side nav button,
+html[data-tema="terang"] #side .gl,
+html[data-tema="terang"] #top .crumb,
+html[data-tema="terang"] #top .bal {
+    color: #293a2b;
+}
+
+html[data-tema="terang"] #side nav a:hover,
+html[data-tema="terang"] #side nav a.on,
+html[data-tema="terang"] #side nav button:hover {
+    background: #d7e5c4;
+    color: #245c3a;
+}
+
+html[data-tema="terang"] .g,
+html[data-tema="terang"] .kaca,
+html[data-tema="terang"] .card.g,
+html[data-tema="terang"] .wide.g,
+html[data-tema="terang"] .pgm > .box.g,
+html[data-tema="terang"] #isi {
+    background: linear-gradient(145deg, #f8f5dfee, #e6edcfed);
+    border-color: #74845455;
+    color: #293a2b;
+    box-shadow: 0 16px 42px #51633a20, inset 0 1px 0 #ffffffc9;
+}
+
+html[data-tema="terang"] #isi {
+    background: linear-gradient(165deg, #f8f5dfeF, #e6edcfF2);
+}
+
+html[data-tema="terang"] .box .lead,
+html[data-tema="terang"] .box ul,
+html[data-tema="terang"] .card p,
+html[data-tema="terang"] .onb-subjudul,
+html[data-tema="terang"] .onb-sorotan span,
+html[data-tema="terang"] .onb-tanya-petunjuk,
+html[data-tema="terang"] .onb-fitur-kartu span:not(.ik),
+html[data-tema="terang"] .onb-info p,
+html[data-tema="terang"] .onb-lokasi address,
+html[data-tema="terang"] .onb-ajak-teks p,
+html[data-tema="terang"] .onb-kaki .site-footer-bottom,
+html[data-tema="terang"] .site-footer-brand small {
+    color: #4b5c42;
+}
+
+html[data-tema="terang"] .onb-judul-sahabat,
+html[data-tema="terang"] .onb-sorotan strong,
+html[data-tema="terang"] .onb-tanda-ket,
+html[data-tema="terang"] .onb-fitur-kartu b,
+html[data-tema="terang"] .onb-info h2,
+html[data-tema="terang"] .onb-info p strong,
+html[data-tema="terang"] .onb-lokasi h2,
+html[data-tema="terang"] .onb-ajak-teks h2,
+html[data-tema="terang"] .onb-ajak-teks .kick {
+    color: #293a2b;
+}
+
+html[data-tema="terang"] .onb-judul-sahabat {
+    text-shadow: 0 5px 20px #65764c22;
+}
+
+html[data-tema="terang"] .onb-judul-ibu {
+    background-image: linear-gradient(125deg, #21683f 0%, #34794d 46%, #80600c 100%);
+    filter: drop-shadow(0 5px 14px #52643a22);
+}
+
+html[data-tema="terang"] .onb-nav a {
+    color: #38533b;
+}
+
+html[data-tema="terang"] .onb-nav a:hover {
+    background: #dce8c9;
+    color: #245c3a;
+}
+
+html[data-tema="terang"] .onb-hero-marquee-lajur span,
+html[data-tema="terang"] .onb-sambung-marquee-lajur span {
+    color: #416d4930;
+}
+
+html[data-tema="terang"] .onb-tanya-kepala,
+html[data-tema="terang"] .onb-fitur-kartu,
+html[data-tema="terang"] .onb-info,
+html[data-tema="terang"] .onb-lokasi,
+html[data-tema="terang"] .onb-ajak {
+    background: linear-gradient(145deg, #f8f5dfeF, #e6edcfed);
+    border-color: #74845455;
+    color: #293a2b;
+    box-shadow: 0 16px 42px #51633a20, inset 0 1px 0 #ffffffc9;
+}
+
+html[data-tema="terang"] .onb-tanda,
+html[data-tema="terang"] .onb-tanya-panah {
+    background: #e2ebcc;
+    border-color: #87986577;
+    color: #31593a;
+}
+
+html[data-tema="terang"] .onb-info-tutup {
+    background: #e8edcf;
+    border-color: #87986577;
+    color: #38533b;
+}
+
+html[data-tema="terang"] .onb-sambung-tombol {
+    background: linear-gradient(150deg, #dce9c8, #c8dfb8);
+    border-color: #6f9c6888;
+    color: #294d34;
+    box-shadow: 0 8px 24px #51633a24;
+}
+
+html[data-tema="terang"] .onb-label,
+html[data-tema="terang"] .guest-3d-ket {
+    background: #f6f1d9eF;
+    border-color: #84936366;
+    color: #344a34;
+}
+
+html[data-tema="terang"] .onb-lokasi .lokasi-peta {
+    border-color: #82915f77;
+}
+
+html[data-tema="terang"] .lokasi .lokasi-panel,
+html[data-tema="terang"] .tentang-panel {
+    background: linear-gradient(145deg, #f8f5dfee, #e6edcfed);
+    border-color: #74845455;
+    color: #293a2b;
+    box-shadow: 0 16px 42px #51633a20;
+}
+
+html[data-tema="terang"] .tentang-panel h2,
+html[data-tema="terang"] .tentang-panel p,
+html[data-tema="terang"] .tentang-panel p strong {
+    color: #293a2b;
+}
+
+html[data-tema="terang"] .tentang-fokus li,
+html[data-tema="terang"] .tentang-kontrol button {
+    background: #e9edcf;
+    border-color: #83926166;
+    color: #38533b;
+}
+
+html[data-tema="terang"] .tentang-slide figcaption {
+    background: #f2efd9f2;
+    color: #293a2b;
+}
+
+html[data-tema="terang"] .box h2,
+html[data-tema="terang"] .box .kick,
+html[data-tema="terang"] .pgm.top .kick {
+    color: #1f5c35;
+}
+
+html[data-tema="terang"] .btn {
+    background: linear-gradient(180deg, #21663c, #174f2d);
+    color: #ffffff;
+    box-shadow: 0 4px 14px #1b5c3438;
+}
+
+html[data-tema="terang"] .btn.o,
+html[data-tema="terang"] .ajak-tombol {
+    background: #eef3dc;
+    color: #184a2b;
+    border-color: #3e6f46;
+    box-shadow: inset 0 0 0 1.5px #3e6f46;
+}
+
+html[data-tema="terang"] .btn.o:hover,
+html[data-tema="terang"] .ajak-tombol:hover {
+    background: #d6e6c5;
+    color: #123b21;
+}
+
+html[data-tema="terang"] .sep,
+html[data-tema="terang"] .sub,
+html[data-tema="terang"] .ajak-teks small,
+html[data-tema="terang"] .box small.v {
+    color: #53644b;
+}
+
+html[data-tema="terang"] .site-footer-nav a,
+html[data-tema="terang"] .site-footer-bottom a {
+    color: #40563b;
+}
+
+html[data-tema="terang"] #site-footer .site-footer-brand small,
+html[data-tema="terang"] #site-footer .site-footer-nav a,
+html[data-tema="terang"] #site-footer .site-footer-bottom {
+    color: #dceae1;
+    opacity: 1;
+}
+
+html[data-tema="terang"] .theme-toggle {
+    background: #e4ebce;
+    border-color: #84936377;
+    color: #765d0e;
+    box-shadow: 0 6px 16px #52643a1c, inset 0 1px 0 #ffffffc9;
+}
+
+html[data-tema="terang"] .theme-toggle:hover {
+    background: #f2e7ac;
+    color: #614d0d;
+}
+
+html[data-tema="terang"] #toast {
+    background: #e2edcf;
+    border-color: #71965c;
+    color: #294d34;
+    box-shadow: 0 14px 34px #53643b2a;
+}
+
+html[data-tema="terang"] .err,
+html[data-tema="terang"] #isi .alat:not(dialog *) .err {
+    color: #a63e32;
+}
+
+html[data-tema="terang"] .f input[aria-invalid="true"],
+html[data-tema="terang"] #isi .alat [aria-invalid="true"] {
+    border-color: #b94b3e;
+}
+
+html[data-tema="terang"] #isi .alat:not(dialog *) small,
+html[data-tema="terang"] #isi .alat:not(dialog *) > .nampan,
+html[data-tema="terang"] #isi .alat:not(dialog *) > .nampan p,
+html[data-tema="terang"] #isi .cari-info,
+html[data-tema="terang"] #isi .pg {
+    color: #3b4c35;
+}
+
+html[data-tema="terang"] #isi .cari-tabel input[type="search"],
+html[data-tema="terang"] .pg-b,
+html[data-tema="terang"] .pg-loncat input {
+    background: #f7f4df;
+    border-color: #7c8d5c77;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] #isi .cari-tabel input[type="search"]::placeholder {
+    color: #55644b;
+}
+
+html[data-tema="terang"] #isi .cari-tabel > .i {
+    color: #1f5c35;
+}
+
+html[data-tema="terang"] #isi .alat > .layar {
+    background: linear-gradient(145deg, #fbf9eb, #e8efd2);
+    border: 1.5px solid #6b7d4e66;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] #isi .layar small {
+    color: #354732;
+}
+
+html[data-tema="terang"] #isi .layar .angka,
+html[data-tema="terang"] #isi .layar .daftar span,
+html[data-tema="terang"] #isi .layar .baca .ok {
+    color: #15522d;
+}
+
+html[data-tema="terang"] #isi .layar .kuning,
+html[data-tema="terang"] #isi .layar .baca b {
+    color: #7a4f04;
+}
+
+html[data-tema="terang"] #isi .layar .merah {
+    color: #9e281d;
+}
+
+html[data-tema="terang"] #isi .layar .baca {
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] #isi .layar .daftar div {
+    background: #2436260d;
+    border: 1px solid #6b7d4e33;
+}
+
+html[data-tema="terang"] .tab-btn {
+    background: #eef2d8;
+    border-color: #6b7d4e66;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] .tab-btn:hover {
+    background: #dde9c8;
+    border-color: #245f3b;
+    color: #143b23;
+}
+
+html[data-tema="terang"] .tab-btn .tab-n {
+    background: #1b5c341f;
+    color: #154929;
+}
+
+html[data-tema="terang"] .tab-btn[aria-selected="true"] {
+    background: #1b5c34;
+    border-color: #1b5c34;
+    color: #ffffff;
+    box-shadow: 0 3px 0 #113e22;
+}
+
+html[data-tema="terang"] .tab-btn[aria-selected="true"] .tab-n {
+    background: #eef4df;
+    color: #15351f;
+}
+
+html[data-tema="terang"] .pg-b.on {
+    background: #1b5c34;
+    border-color: #1b5c34;
+    color: #ffffff;
+}
+
+html[data-tema="terang"] .kpi-ikon .ik {
+    background: #1b5c341a;
+    color: #1b5c34;
+}
+
+html[data-tema="terang"] .kpi-ikon .kuning .ik {
+    background: #7852061c;
+    color: #785206;
+}
+
+html[data-tema="terang"] .kpi-ikon small,
+html[data-tema="terang"] .kpi-ikon .sub,
+html[data-tema="terang"] .mini-stat dt,
+html[data-tema="terang"] .batang-nilai,
+html[data-tema="terang"] .batang-kolom small,
+html[data-tema="terang"] .donat-lubang small,
+html[data-tema="terang"] .kosong-visual,
+html[data-tema="terang"] .jenis-kartu .meta,
+html[data-tema="terang"] #top .bal small {
+    opacity: 1;
+    color: #3c4f37;
+}
+
+html[data-tema="terang"] .mini-stat > div {
+    background: #2436260a;
+    border-color: #6b7d4e44;
+}
+
+html[data-tema="terang"] .progres-jalur {
+    background: #5b6d422e;
+}
+
+html[data-tema="terang"] .progres.biru .progres-jalur i {
+    background: linear-gradient(90deg, #1d6480, #2383a8);
+}
+
+html[data-tema="terang"] .progres.merah .progres-jalur i {
+    background: linear-gradient(90deg, #983220, #c24b33);
+}
+
+html[data-tema="terang"] .tren.turun,
+html[data-tema="terang"] .tambah-jenis .err {
+    color: #a12f23;
+}
+
+html[data-tema="terang"] .pill {
+    background: #f5e6b3;
+    border-color: #9e751488;
+    color: #634405;
+}
+
+html[data-tema="terang"] .pill.ok {
+    background: #d5eedf;
+    border-color: #1f633a88;
+    color: #144d2b;
+}
+
+html[data-tema="terang"] .pill.no {
+    background: #fadbd6;
+    border-color: #b5453888;
+    color: #8c2217;
+}
+
+html[data-tema="terang"] #top .header-icon {
+    background: #e4ebce;
+    border-color: #7c8d5c77;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] #top .header-icon[data-tooltip]::after {
+    background: #1b2a1e;
+    color: #f4f7ef;
+}
+
+html[data-tema="terang"] #top .tl {
+    background: #e8efd2;
+    border-color: #7c8d5c66;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] .validation-indicator {
+    color: #1b5c34;
+}
+
+html[data-tema="terang"] .ck input {
+    accent-color: #1b5c34;
+}
+
+html[data-tema="terang"] .password-change-success {
+    background: #d9eee0;
+    border-color: #2f7d5b88;
+    color: #144d2b;
+}
+
+html[data-tema="terang"] .password-change-success .i {
+    color: #1b5c34;
+}
+
+html[data-tema="terang"] .verify-step {
+    background: #eef2d8;
+    border-color: #6b7d4e55;
+}
+
+html[data-tema="terang"] .verify-step.is-active {
+    background: #dfebd0;
+    border-color: #1b5c34;
+}
+
+html[data-tema="terang"] .verify-step.is-done {
+    background: #e5efd6;
+    border-color: #1b5c3488;
+}
+
+html[data-tema="terang"] .verify-step-num {
+    background: #dde7c7;
+    border-color: #6b7d4e66;
+    color: #1e2d20;
+}
+
+html[data-tema="terang"] .verify-step.is-active .verify-step-num,
+html[data-tema="terang"] .verify-step.is-done .verify-step-num {
+    background: #1b5c34;
+    border-color: #1b5c34;
+    color: #ffffff;
+}
+
+html[data-tema="terang"] .verify-step small {
+    color: #3c4f37;
+}
+
+html[data-tema="terang"] .donat-lubang {
+    background: #e6edcf;
+}
+
+html[data-tema="terang"] dialog:not(.dlg-alat) {
+    background: #f5f2dfee;
+    border-color: #74845477;
+    color: #293a2b;
+}
+
+html[data-tema="terang"] dialog p,
+html[data-tema="terang"] dialog ul {
+    color: #4b5c42;
+}
+
+html[data-tema="terang"] dialog details {
+    background: #e6edcf;
+}
+
+html[data-tema="terang"] dialog::backdrop {
+    background: #34442c55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle {
+        transition: none;
+    }
+}

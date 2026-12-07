@@ -45,6 +45,18 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Verifikasi email pendaftar baru
+    Route::get('/email/verify', [AuthController::class, 'showVerificationNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerificationEmail'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+    Route::post('/email/ganti', [AuthController::class, 'updateVerificationEmail'])
+        ->middleware('throttle:6,1')
+        ->name('verification.email.update');
+
     // Status akun pendaftar (menunggu / ditolak)
     Route::get('/status-pendaftaran', [AuthController::class, 'showAccountStatus'])->name('account.status');
     Route::post('/status-pendaftaran/ajukan-ulang', [AuthController::class, 'ajukanUlang'])->name('account.status.resubmit');
@@ -65,6 +77,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/nasabah', [AdminNasabahController::class, 'index'])->name('nasabah.index');
         Route::get('/pendaftar', [AdminNasabahController::class, 'pendaftar'])->name('nasabah.pendaftar');
         Route::post('/pendaftar/{user}/verifikasi', [AdminNasabahController::class, 'verifikasi'])->name('nasabah.verifikasi');
+        Route::post('/pendaftar/{user}/tandai-email-terverifikasi', [AdminNasabahController::class, 'tandaiEmailTerverifikasi'])->name('nasabah.tandai-email-terverifikasi');
         Route::post('/nasabah/{user}/setujui-ulang', [AdminNasabahController::class, 'setujuiUlang'])->name('nasabah.setujui-ulang');
         Route::get('/nasabah/tambah', [AdminNasabahController::class, 'create'])->name('nasabah.create');
         Route::post('/nasabah', [AdminNasabahController::class, 'store'])->name('nasabah.store');
@@ -103,7 +116,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Area Khusus Nasabah
-    Route::prefix('nasabah')->name('nasabah.')->middleware(['role:nasabah', 'account.active', 'profile.complete'])->group(function () {
+    Route::prefix('nasabah')->name('nasabah.')->middleware(['role:nasabah', 'verified', 'account.active', 'profile.complete'])->group(function () {
         Route::get('/', [NasabahController::class, 'dashboard'])->name('dashboard');
 
         // Riwayat Setoran

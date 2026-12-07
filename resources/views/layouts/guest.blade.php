@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
     <title>{{ $title ?? 'Bank Sampah Sahabat Ibu' }}</title>
+    @include('partials.theme-init')
     <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
     <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=4">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 </head>
 <body data-view="{{ $dataView ?? 'luar' }}">
@@ -17,7 +19,7 @@
         $halamanAutentikasi = request()->routeIs('login', 'register');
         $halamanDaftar = request()->routeIs('register');
         $halamanKebijakan = request()->routeIs('privacy.policy');
-        $tanpaHiasan3d = $halamanAutentikasi || $halamanKebijakan;
+        $tanpaHiasan3d = $halamanAutentikasi || $halamanKebijakan || request()->routeIs('profile.complete.*', 'verification.*');
     @endphp
 
     <header id="top">
@@ -27,6 +29,7 @@
                 <div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div>
             </div>
             <div class="right">
+                @include('partials.theme-toggle')
                 @include('partials.wa-admin')
                 <form method="POST" action="{{ route('logout') }}" class="blade-m-0">
                     @csrf
@@ -39,6 +42,7 @@
                 <div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div>
             </a>
             <div class="right">
+                @include('partials.theme-toggle')
                 @include('partials.wa-admin')
                 <a class="g tl" href="{{ url('/') }}">
                     <svg class="i"><use href="#i-home"/></svg> Kembali ke beranda
@@ -94,5 +98,6 @@
         </script>
         <script defer src="{{ asset('assets/js/validasi-form.js') }}?v=7"></script>
     @endif
+    <script defer src="{{ asset('assets/js/tema.js') }}?v=1"></script>
 </body>
 </html>

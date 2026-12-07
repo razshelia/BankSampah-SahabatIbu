@@ -5,9 +5,26 @@
     <small class="kick">Status pendaftaran</small>
 
     @if($user->status === \App\Models\User::STATUS_MENUNGGU)
-        <h1>Pendaftaran sedang diperiksa</h1>
-        <p class="lead">Halo, <b>{{ $user->name }}</b> ({{ $user->email }}).</p>
+        <h1>Langkah 2 dari 2: menunggu persetujuan pengurus</h1>
+        <p class="lead">Halo, <b>{{ $user->name }}</b> ({{ $user->email }}). Alamat email Ibu sudah terverifikasi.</p>
         <span class="pill">Menunggu</span>
+
+        <ol class="verify-steps" aria-label="Tahap pendaftaran">
+            <li class="verify-step is-done">
+                <span class="verify-step-num" aria-hidden="true">&#10003;</span>
+                <div>
+                    <strong>Langkah 1 dari 2: cek email Ibu</strong>
+                    <small>Email Ibu sudah terkonfirmasi.</small>
+                </div>
+            </li>
+            <li class="verify-step is-active">
+                <span class="verify-step-num" aria-hidden="true">2</span>
+                <div>
+                    <strong>Langkah 2 dari 2: menunggu persetujuan pengurus</strong>
+                    <small>Pengurus memeriksa data sebelum akun diaktifkan.</small>
+                </div>
+            </li>
+        </ol>
 
         <h2>Sambil menunggu, Ibu bisa:</h2>
         <ul>

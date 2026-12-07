@@ -92,7 +92,7 @@ class AuthSessionCookieTest extends TestCase
             'persetujuan_privasi' => '1',
         ]);
 
-        $response->assertRedirect(route('account.status'))
+        $response->assertRedirect(route('verification.notice'))
             ->assertSessionHas('auth.logged_in_at');
         $this->assertNotSame($sessionIdBeforeRegistration, $this->app['session']->driver()->getId());
         $this->assertAuthenticated();
@@ -106,6 +106,7 @@ class AuthSessionCookieTest extends TestCase
             'password' => Hash::make('Password123'),
             'role' => 'nasabah',
             'status' => User::STATUS_AKTIF,
+            'email_verified_at' => now(),
             'must_change_password' => false,
         ]);
         Nasabah::create([

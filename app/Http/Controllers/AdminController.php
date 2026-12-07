@@ -18,7 +18,10 @@ class AdminController extends Controller
     public function dashboard(): View
     {
         $totalNasabahAktif = Nasabah::whereHas('user', fn ($q) => $q->where('status', \App\Models\User::STATUS_AKTIF))->count();
-        $totalPendaftarMenunggu = User::where('role', 'nasabah')->where('status', \App\Models\User::STATUS_MENUNGGU)->count();
+        $totalPendaftarMenunggu = User::where('role', 'nasabah')
+            ->where('status', \App\Models\User::STATUS_MENUNGGU)
+            ->whereNotNull('email_verified_at')
+            ->count();
         $totalPenarikanMenunggu = PenarikanDana::where('status', \App\Models\PenarikanDana::STATUS_MENUNGGU)->count();
 
         $totalSaldoTersimpan = \App\Models\Nasabah::decimalSum(Nasabah::pluck('saldo'), 2);

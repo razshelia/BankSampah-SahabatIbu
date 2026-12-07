@@ -7,8 +7,16 @@
 
 <x-alat tool="scan" plat="Semua pendaftaran">
     <x-slot:layar>
-        <small>Total nasabah terdaftar</small>
+        <small>Siap disetujui &amp; terdaftar</small>
         <b class="angka">{{ $pendaftarList->total() }} orang</b>
+        @if($belumVerifikasiEmailList->isNotEmpty())
+            <div class="kisi blade-mt-12px">
+                <div>
+                    <small>Email belum terverifikasi</small>
+                    <b class="angka kecil kuning">{{ $belumVerifikasiEmailList->count() }} orang</b>
+                </div>
+            </div>
+        @endif
     </x-slot:layar>
     <div class="deret">
         <a href="{{ route('admin.nasabah.create') }}" class="key g">+ Tambah nasabah</a>
@@ -17,6 +25,55 @@
 </x-alat>
 
 @include('partials.cari-tabel', ['placeholder' => 'Cari nama, email, telepon, atau alamat...'])
+
+@if($belumVerifikasiEmailList->isNotEmpty())
+    <section class="blade-mb-20px" aria-labelledby="judul-belum-verifikasi-email">
+        <h2 id="judul-belum-verifikasi-email">Menunggu konfirmasi email</h2>
+        <p class="lead">Pendaftar berikut belum membuka tautan di email. Pengurus dapat menandai email terverifikasi jika Ibu yang bersangkutan tidak bisa membuka email.</p>
+        <div class="tbl" data-cari="server">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Email</th>
+                        <th>Telepon</th>
+                        <th>Kategori</th>
+                        <th>Alamat</th>
+                        <th>Tanggal daftar</th>
+                        <th>Status email</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($belumVerifikasiEmailList as $pendaftar)
+                        <tr>
+                            <td><b>{{ $pendaftar->name }}</b></td>
+                            <td>{{ $pendaftar->email }}</td>
+                            <td>{{ $pendaftar->nasabah->telepon ?? '-' }}</td>
+                            <td><span class="pill {{ ($pendaftar->nasabah->kategori ?? 'warga') === 'umum' ? 'no' : 'ok' }}">{{ ($pendaftar->nasabah->kategori ?? 'warga') === 'umum' ? 'Umum' : 'Warga' }}</span></td>
+                            <td>{{ $pendaftar->nasabah->alamat ?? '-' }}</td>
+                            <td>{{ $pendaftar->created_at->format('d/m/Y H:i') }}</td>
+                            <td><span class="pill kuning">Email belum terverifikasi</span></td>
+                            <td>
+                                <div class="row blade-g-6px">
+                                    <form method="POST" action="{{ route('admin.nasabah.tandai-email-terverifikasi', $pendaftar) }}" class="blade-m-0" onsubmit="return confirm('Tandai email {{ $pendaftar->email }} sudah terverifikasi? Setelah ditandai, pendaftaran ini siap disetujui.')">
+                                        @csrf
+                                        <button class="btn sm" type="submit">Tandai email terverifikasi</button>
+                                    </form>
+                                    <button class="btn o sm" type="button" data-id="{{ $pendaftar->id }}" data-nama="{{ $pendaftar->name }}" data-action="{{ route('admin.nasabah.verifikasi', $pendaftar) }}" onclick="bukaModalTolakDariTombol(this)">
+                                        Tolak
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+@endif
+
+<h2 class="blade-mb-10px">Pendaftar siap disetujui &amp; terverifikasi</h2>
 <div class="tbl" data-cari="server">
     <table>
         <thead>

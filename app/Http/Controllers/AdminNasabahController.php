@@ -36,7 +36,10 @@ class AdminNasabahController extends Controller
         }
 
         $nasabahList = $query->latest()->paginate(15)->withQueryString();
-        $jmlMenunggu = User::where('role', 'nasabah')->where('status', \App\Models\User::STATUS_MENUNGGU)->count();
+        $jmlMenunggu = User::where('role', 'nasabah')
+            ->where('status', \App\Models\User::STATUS_MENUNGGU)
+            ->whereNotNull('email_verified_at')
+            ->count();
 
         return view('admin.nasabah.index', compact('nasabahList', 'search', 'status', 'jmlMenunggu'));
     }
@@ -48,7 +51,9 @@ class AdminNasabahController extends Controller
     {
         $search = self::kata($request);
 
-        $query = User::with('nasabah')->where('role', 'nasabah');
+        $query = User::with('nasabah')
+            ->where('role', 'nasabah')
+            ->whereNotNull('email_verified_at');
 
         self::terapkanCari(
             $query,
@@ -59,7 +64,21 @@ class AdminNasabahController extends Controller
 
         $pendaftarList = $query->latest()->paginate(15)->withQueryString();
 
-        return view('admin.nasabah.pendaftar', compact('pendaftarList', 'search'));
+        $belumVerifikasiQuery = User::with('nasabah')
+            ->where('role', 'nasabah')
+            ->where('status', User::STATUS_MENUNGGU)
+            ->whereNull('email_verified_at');
+
+        self::terapkanCari(
+            $belumVerifikasiQuery,
+            ['users.name', 'users.email'],
+            $search,
+            ['nasabah' => ['nomor_nasabah', 'telepon', 'alamat']]
+        );
+
+        $belumVerifikasiEmailList = $belumVerifikasiQuery->latest()->get();
+
+        return view('admin.nasabah.pendaftar', compact('pendaftarList', 'belumVerifikasiEmailList', 'search'));
     }
 
     /**
@@ -93,6 +112,17 @@ class AdminNasabahController extends Controller
             User::setujuiUlangPendaftar($user, Auth::user());
 
             return back()->with('success', "Pendaftaran {$user->name} disetujui ulang. Akunnya sekarang aktif.");
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function tandaiEmailTerverifikasi(User $user): RedirectResponse
+    {
+        try {
+            User::tandaiEmailTerverifikasi($user, Auth::user());
+
+            return back()->with('success', "Email {$user->name} ditandai terverifikasi. Pendaftaran sekarang siap disetujui.");
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }

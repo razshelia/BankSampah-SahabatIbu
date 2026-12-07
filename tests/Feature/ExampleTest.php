@@ -17,6 +17,9 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
         $response
             ->assertSee('class="box g login-box"', false)
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('assets/tema.css?v=4', false)
+            ->assertSee('assets/js/tema.js?v=1', false)
             ->assertDontSee('data-3d="gerbang"', false)
             ->assertDontSee('three.min.js');
     }

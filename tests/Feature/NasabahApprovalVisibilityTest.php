@@ -105,6 +105,7 @@ class NasabahApprovalVisibilityTest extends TestCase
             'password' => 'Password123',
             'role' => 'nasabah',
             'status' => $status,
+            'email_verified_at' => now(),
             'must_change_password' => false,
         ]);
 

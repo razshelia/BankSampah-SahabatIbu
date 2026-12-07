@@ -293,6 +293,7 @@ class AdminSetoranTest extends TestCase
             'password' => 'Password123',
             'role' => 'nasabah',
             'status' => 'aktif',
+            'email_verified_at' => now(),
             'must_change_password' => false,
         ]);
         $nasabah = Nasabah::create([

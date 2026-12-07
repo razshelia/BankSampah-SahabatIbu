@@ -150,3 +150,22 @@ table,input,select,textarea,button{font-family:var(--f-isi)}
 
 /* ---------- kilau untuk kartu alat di halaman aplikasi ---------- */
 #isi .alat:not(dialog *)>.layar{position:relative;overflow:hidden}
+
+/* ---------- dua langkah verifikasi email ---------- */
+.verify-box{width:min(580px,100%)}
+.verify-steps{list-style:none;margin:18px 0 20px;padding:0;display:grid;gap:12px}
+.verify-step{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:14px 16px;
+  border-radius:18px;border:1px solid var(--line);background:#ffffff0a}
+.verify-step.is-active{border-color:#6fe0a288;background:#6fe0a214}
+.verify-step.is-done{border-color:#6fe0a255;background:#6fe0a20d}
+.verify-step-num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  background:#ffffff14;border:1px solid var(--line);font:800 16px/1 var(--f-judul);color:var(--ink)}
+.verify-step.is-active .verify-step-num,.verify-step.is-done .verify-step-num{background:var(--green);border-color:var(--green);color:#0b1511}
+.verify-step strong{display:block;font-size:16px;line-height:1.3;color:var(--ink)}
+.verify-step small{display:block;margin-top:3px;font-size:13.5px;line-height:1.45;color:#cfe2d6}
+.verify-actions{display:grid;gap:8px}
+.verify-btn-full{width:100%;min-height:54px;font-size:16.5px}
+.verify-cooldown-note{margin:0;text-align:center}
+.verify-change-wrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.verify-change-toggle{margin:0;text-align:center}
+.verify-change-form{margin-top:14px}

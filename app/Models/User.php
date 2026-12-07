@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Hash;
 
 use Illuminate\Support\Facades\DB;
 
+use App\Mail\VerifikasiEmailMailable;
 use App\Models\Nasabah;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -26,6 +27,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
 // MENGGANTIKAN app/Models/User.php bawaan Laravel.
 class User extends Authenticatable implements MustVerifyEmail
@@ -89,11 +93,37 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(PenarikanDana::class, 'diproses_oleh');
     }
 
-    public static function registerMandiri(array $data): User
+    public function hasVerifiedEmail(): bool
+    {
+        if (! array_key_exists('email_verified_at', $this->attributes)) {
+            $this->attributes['email_verified_at'] = $this->exists
+                ? $this->newQuery()->whereKey($this->getKey())->value('email_verified_at')
+                : null;
+        }
+
+        return ! is_null($this->email_verified_at);
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $expireMinutes = (int) Config::get('auth.verification.expire', 60);
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes($expireMinutes),
+            [
+                'id' => $this->getKey(),
+                'hash' => sha1($this->getEmailForVerification()),
+            ]
+        );
+
+        Mail::to($this->email)->send(new VerifikasiEmailMailable($this, $url, $expireMinutes));
+    }
+
+    public static function registerMandiri(array $data, bool $emailTerverifikasi = false): User
     {
         $alamat = Nasabah::normalisasiAlamat($data);
 
-        return DB::transaction(function () use ($data, $alamat) {
+        return DB::transaction(function () use ($data, $alamat, $emailTerverifikasi) {
             $user = new User();
             $user->forceFill([
                 'name' => $data['name'],
@@ -101,7 +131,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 'password' => $data['password'], // casted as 'hashed'
                 'role' => 'nasabah',
                 'status' => \App\Models\User::STATUS_MENUNGGU,
-                'email_verified_at' => now(), // otomatis verified di sistem lokal/prototipe atau lewat mail
+                'email_verified_at' => $emailTerverifikasi ? now() : null,
             ]);
             $user->save();
 
@@ -216,6 +246,10 @@ class User extends Authenticatable implements MustVerifyEmail
             throw new RuntimeException('Pendaftaran ini tidak lagi berstatus Menunggu.');
         }
 
+        if ($setujui && ! $user->hasVerifiedEmail()) {
+            throw new RuntimeException('Email pendaftar belum terverifikasi. Minta pendaftar mengonfirmasi email atau tandai terverifikasi terlebih dahulu.');
+        }
+
         DB::transaction(function () use ($user, $setujui, $alasan, $admin) {
             if ($setujui) {
                 $user->forceFill([
@@ -314,6 +348,10 @@ class User extends Authenticatable implements MustVerifyEmail
                 throw new RuntimeException('Hanya pendaftaran yang ditolak yang dapat disetujui ulang.');
             }
 
+            if (! $pendaftar->hasVerifiedEmail()) {
+                throw new RuntimeException('Email pendaftar belum terverifikasi. Minta pendaftar mengonfirmasi email atau tandai terverifikasi terlebih dahulu.');
+            }
+
             $pendaftar->forceFill([
                 'status' => \App\Models\User::STATUS_AKTIF,
                 'alasan_penolakan' => null,
@@ -329,6 +367,43 @@ class User extends Authenticatable implements MustVerifyEmail
                     'status_sebelumnya' => \App\Models\User::STATUS_DITOLAK,
                     'status_baru' => \App\Models\User::STATUS_AKTIF,
                     'diverifikasi_oleh' => $admin->email,
+                ],
+                user: $admin
+            );
+        });
+    }
+
+    public static function tandaiEmailTerverifikasi(User $user, User $admin): void
+    {
+        if (! $admin->isAdmin()) {
+            throw new RuntimeException('Hanya pengurus yang dapat menandai email terverifikasi.');
+        }
+
+        DB::transaction(function () use ($user, $admin) {
+            $pendaftar = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            if ($pendaftar->role !== 'nasabah') {
+                throw new RuntimeException('Tindakan ini hanya berlaku untuk akun nasabah.');
+            }
+
+            if ($pendaftar->hasVerifiedEmail()) {
+                throw new RuntimeException('Email akun ini sudah terverifikasi.');
+            }
+
+            $pendaftar->forceFill([
+                'email_verified_at' => now(),
+            ])->save();
+
+            LogAktivitas::catat(
+                aksi: 'admin_tandai_email_terverifikasi',
+                objekTipe: 'User',
+                objekId: $pendaftar->id,
+                keterangan: [
+                    'ditandai_oleh_id' => $admin->id,
+                    'ditandai_oleh_email' => $admin->email,
+                    'target_user_id' => $pendaftar->id,
+                    'target_email' => $pendaftar->email,
+                    'target_nama' => $pendaftar->name,
                 ],
                 user: $admin
             );
@@ -443,6 +518,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
         if (! $user->nasabah || empty($user->nasabah->telepon) || empty($user->nasabah->alamat)) {
             return 'profile.complete.form';
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            return 'verification.notice';
         }
 
         if (in_array($user->status, [\App\Models\User::STATUS_MENUNGGU, \App\Models\User::STATUS_DITOLAK], true)) {

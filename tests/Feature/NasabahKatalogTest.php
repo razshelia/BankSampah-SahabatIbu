@@ -31,6 +31,7 @@ class NasabahKatalogTest extends TestCase
             'password' => 'Password123',
             'role' => 'nasabah',
             'status' => 'aktif',
+            'email_verified_at' => now(),
         ])->save();
         Nasabah::create([
             'user_id' => $nasabah->id,
