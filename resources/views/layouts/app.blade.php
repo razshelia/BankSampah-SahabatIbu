@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/visual.css') }}?v=8">
     <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=1">
-    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=5">
     <script>
         window.onAppPageReady = function (callback) {
             if (document.readyState === 'loading') {

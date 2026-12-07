@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
 use RuntimeException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Throwable;
 
 class AuthController extends Controller
@@ -187,13 +188,47 @@ class AuthController extends Controller
         RateLimiter::hit($throttleKey, 3600);
 
         $user = User::registerMandiri($validated);
-        $user->sendEmailVerificationNotification();
+        $delivery = $this->sendVerificationEmail($user);
 
         Auth::login($user);
         $this->startAuthenticatedSession($request);
 
         return redirect()->route('verification.notice')
-            ->with('success', 'Pendaftaran terkirim. Periksa email Ibu untuk membuka tautan konfirmasi.');
+            ->with('clear_form_draft', 'register')
+            ->with($delivery['type'], $delivery['message'])
+            ->with('verification_message', $delivery['message'])
+            ->with('verification_message_type', $delivery['type']);
+    }
+
+    private function sendVerificationEmail(User $user): array
+    {
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (TransportExceptionInterface $exception) {
+            Log::warning('Email verifikasi gagal dikirim karena transport email bermasalah.', [
+                'user_id' => $user->id,
+                'mailer' => config('mail.default'),
+                'exception_class' => get_class($exception),
+            ]);
+
+            return [
+                'type' => 'error',
+                'message' => 'Pendaftaran tersimpan, tetapi email verifikasi gagal dikirim. Periksa MAIL_USERNAME, MAIL_PASSWORD (gunakan App Password Gmail, bukan kata sandi akun), MAIL_HOST, MAIL_PORT, dan MAIL_SCHEME, lalu coba kirim ulang.',
+            ];
+        }
+
+        $mailer = (string) config('mail.default');
+        if (in_array($mailer, ['log', 'array'], true)) {
+            return [
+                'type' => 'warning',
+                'message' => "Pendaftaran tersimpan, tetapi email belum dikirim ke kotak masuk karena MAIL_MAILER={$mailer}. Atur MAIL_MAILER=smtp, MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_SCHEME, MAIL_FROM_ADDRESS, dan MAIL_FROM_NAME di .env.",
+            ];
+        }
+
+        return [
+            'type' => 'success',
+            'message' => "Email verifikasi berhasil dikirim ke {$user->email}. Periksa kotak masuk atau folder spam.",
+        ];
     }
 
     public function showVerificationNotice(Request $request): View|RedirectResponse
@@ -270,7 +305,7 @@ class AuthController extends Controller
         }
 
         RateLimiter::hit($throttleKey, 60);
-        $user->sendEmailVerificationNotification();
+        $delivery = $this->sendVerificationEmail($user);
 
         LogAktivitas::catat(
             aksi: 'kirim_ulang_verifikasi_email',
@@ -281,7 +316,9 @@ class AuthController extends Controller
         );
 
         return redirect()->route('verification.notice')
-            ->with('success', "Email konfirmasi sudah dikirim ke {$user->email}.")
+            ->with($delivery['type'], $delivery['message'])
+            ->with('verification_message', $delivery['message'])
+            ->with('verification_message_type', $delivery['type'])
             ->with('cooldown_seconds', 60);
     }
 
@@ -347,10 +384,12 @@ class AuthController extends Controller
             user: $user
         );
 
-        $user->sendEmailVerificationNotification();
+        $delivery = $this->sendVerificationEmail($user);
 
         return redirect()->route('verification.notice')
-            ->with('success', "Alamat email diganti ke {$user->email}. Periksa kotak masuk email baru Ibu.")
+            ->with($delivery['type'], $delivery['message'])
+            ->with('verification_message', $delivery['message'])
+            ->with('verification_message_type', $delivery['type'])
             ->with('cooldown_seconds', 60);
     }
 
@@ -520,7 +559,8 @@ class AuthController extends Controller
         User::lengkapiProfilGoogle(Auth::user(), $validated);
 
         return redirect()->route('account.status')
-            ->with('success', 'Data profil Ibu sudah lengkap. Pengurus akan memeriksa pendaftaran sebelum akun diaktifkan.');
+            ->with('success', 'Data profil Ibu sudah lengkap. Pengurus akan memeriksa pendaftaran sebelum akun diaktifkan.')
+            ->with('clear_form_draft', 'complete-profile');
     }
 
     public function showAccountStatus(): View|RedirectResponse
@@ -569,7 +609,9 @@ class AuthController extends Controller
 
     public function redirectToGoogle(): RedirectResponse
     {
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            ->with(['prompt' => 'select_account'])
+            ->redirect();
     }
 
     public function handleGoogleCallback(Request $request): RedirectResponse

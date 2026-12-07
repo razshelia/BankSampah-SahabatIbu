@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
     <title>{{ $title ?? 'Bank Sampah Sahabat Ibu' }}</title>
+    @if (session()->has('clear_form_draft'))
+        <meta name="form-draft-clear" content="{{ session('clear_form_draft') }}">
+    @endif
     @include('partials.theme-init')
     <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
-    <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=6">
-    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=5">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 </head>
 <body data-view="{{ $dataView ?? 'luar' }}">
@@ -19,7 +22,7 @@
         $halamanAutentikasi = request()->routeIs('login', 'register');
         $halamanDaftar = request()->routeIs('register');
         $halamanKebijakan = request()->routeIs('privacy.policy');
-        $tanpaHiasan3d = $halamanAutentikasi || $halamanKebijakan || request()->routeIs('profile.complete.*', 'verification.*');
+        $tanpaHiasan3d = $halamanAutentikasi || $halamanKebijakan || request()->routeIs('profile.complete.*', 'verification.*', 'account.status');
     @endphp
 
     <header id="top">
@@ -37,14 +40,14 @@
                 </form>
             </div>
         @else
-            <a class="brand g" href="{{ url('/') }}">
+            <a class="brand g" href="{{ route('home') }}">
                 <img class="logo" src="{{ asset('assets/logo-mark.svg') }}" alt="" width="34" height="34">
                 <div><b>Sahabat Ibu</b><span>Bank Sampah, Jember</span></div>
             </a>
             <div class="right">
                 @include('partials.theme-toggle')
                 @include('partials.wa-admin')
-                <a class="g tl" href="{{ url('/') }}">
+                <a class="g tl" href="{{ route('home') }}">
                     <svg class="i"><use href="#i-home"/></svg> Kembali ke beranda
                 </a>
             </div>
@@ -71,7 +74,7 @@
         <div id="toast" role="status" aria-live="polite"></div>
     @endif
 
-    <main class="pgm{{ ($dataView ?? 'luar') !== 'error' && ! $tanpaHiasan3d ? ' pgm-pintu' : '' }}{{ $halamanAutentikasi ? ' auth-page' : '' }}{{ $halamanDaftar ? ' auth-register' : '' }}">
+    <main class="pgm{{ ($dataView ?? 'luar') !== 'error' && ! $tanpaHiasan3d ? ' pgm-pintu' : '' }}{{ $halamanAutentikasi ? ' auth-page' : '' }}{{ $halamanDaftar ? ' auth-register' : '' }}{{ request()->routeIs('account.status') ? ' status-pendaftaran-page' : '' }}">
         @yield('content')
         @if (($dataView ?? 'luar') !== 'error' && ! $tanpaHiasan3d)
             <div class="guest-3d" data-3d="gerbang" role="button" tabindex="0" aria-label="Pintu 3D interaktif. Klik untuk membuka atau menutup pintu, seret untuk memutar.">
@@ -98,6 +101,7 @@
         </script>
         <script defer src="{{ asset('assets/js/validasi-form.js') }}?v=7"></script>
     @endif
+    <script defer src="{{ asset('assets/js/form-draft.js') }}?v=1"></script>
     <script defer src="{{ asset('assets/js/tema.js') }}?v=1"></script>
 </body>
 </html>

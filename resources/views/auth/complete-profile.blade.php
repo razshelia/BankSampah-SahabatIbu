@@ -6,7 +6,7 @@
     <h1>Lengkapi <em>data Ibu</em></h1>
     <p class="lead"><b>{{ $user->name }}</b>, lengkapi nomor telepon dan alamat agar pengurus dapat memeriksa pendaftaran Ibu.</p>
 
-    <form class="f" method="POST" action="{{ route('profile.complete.store') }}" novalidate>
+    <form class="f" method="POST" action="{{ route('profile.complete.store') }}" data-form-draft="complete-profile" novalidate>
         @csrf
 
         <label for="telepon">

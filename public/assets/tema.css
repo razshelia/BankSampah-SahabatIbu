@@ -581,3 +581,84 @@ html[data-tema="terang"] dialog::backdrop {
         transition: none;
     }
 }
+
+html[data-tema="terang"] #top .burger {
+    background: #e4ebce;
+    border: 1px solid #849363;
+    color: #1e2d20;
+    box-shadow: 0 2px 8px #52643a24;
+}
+
+html[data-tema="terang"] #top .burger:hover {
+    background: #d7e5c4;
+    border-color: #527653;
+    color: #14532d;
+}
+
+html[data-tema="terang"] #keys {
+    scrollbar-width: thin;
+    scrollbar-color: #526d57 #d5e0c8;
+}
+
+html[data-tema="terang"] #keys::-webkit-scrollbar {
+    display: block;
+    width: 11px;
+}
+
+html[data-tema="terang"] #keys::-webkit-scrollbar-track {
+    background: #d5e0c8;
+    border-radius: 999px;
+}
+
+html[data-tema="terang"] #keys::-webkit-scrollbar-thumb {
+    background: #526d57;
+    border: 2px solid #d5e0c8;
+    border-radius: 999px;
+}
+
+html[data-tema="terang"] #keys::-webkit-scrollbar-thumb:hover {
+    background: #355a3d;
+}
+
+html[data-tema="terang"] select {
+    appearance: auto;
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+    color: #1e293b;
+    color-scheme: light;
+}
+
+html[data-tema="terang"] select option {
+    background: #ffffff;
+    color: #1e293b;
+}
+
+html[data-tema="terang"] .verify-delivery-message,
+html[data-tema="terang"] #toast {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #14532d;
+}
+
+html[data-tema="terang"] .verify-delivery-warning,
+html[data-tema="terang"] #toast.toast-warning {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #78350f;
+}
+
+html[data-tema="terang"] .verify-delivery-error,
+html[data-tema="terang"] #toast.toast-error,
+html[data-tema="terang"] .blade-error-alert,
+html[data-tema="terang"] .blade-error-alert-compact {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #7f1d1d;
+}
+
+html[data-tema="terang"] .verify-delivery-info,
+html[data-tema="terang"] #toast.toast-info {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e3a8a;
+}

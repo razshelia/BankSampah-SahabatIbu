@@ -4,7 +4,12 @@
 <section class="box g verify-box">
     <small class="kick">Konfirmasi email</small>
     <h1>Langkah 1 dari 2: <em>cek email Ibu</em></h1>
-    <p class="lead">Kami sudah mengirim tautan konfirmasi ke alamat email <b>{{ $user->email }}</b>. Buka kotak masuk atau folder spam, lalu tekan tombol konfirmasi di dalam pesan.</p>
+    <p class="lead">Kirim tautan konfirmasi ke alamat email <b>{{ $user->email }}</b>, lalu periksa kotak masuk atau folder spam dan tekan tombol konfirmasi di dalam pesan.</p>
+    @if (session('verification_message'))
+        <div class="verify-delivery-message verify-delivery-{{ session('verification_message_type', 'success') }}" role="{{ session('verification_message_type') === 'error' ? 'alert' : 'status' }}">
+            {{ session('verification_message') }}
+        </div>
+    @endif
 
     <ol class="verify-steps" aria-label="Tahap pendaftaran">
         <li class="verify-step is-active">
@@ -24,6 +29,7 @@
     </ol>
 
     <div class="verify-actions">
+        <p class="sub verify-resend-intro">Belum menerima email verifikasi? Kirim ulang tautannya di sini.</p>
         <form method="POST" action="{{ route('verification.send') }}" class="blade-m-0">
             @csrf
             <button
@@ -34,9 +40,9 @@
                 @if(($cooldownSeconds ?? 0) > 0) disabled @endif
             >
                 @if(($cooldownSeconds ?? 0) > 0)
-                    Kirim ulang email ({{ (int) $cooldownSeconds }} detik)
+                    Kirim ulang email verifikasi ({{ (int) $cooldownSeconds }} detik)
                 @else
-                    Kirim ulang email
+                    Kirim ulang email verifikasi
                 @endif
             </button>
         </form>
@@ -91,11 +97,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (remaining <= 0) {
                     window.clearInterval(timer);
                     btn.disabled = false;
-                    btn.textContent = 'Kirim ulang email';
+                    btn.textContent = 'Kirim ulang email verifikasi';
                     if (note) { note.hidden = true; }
                     return;
                 }
-                btn.textContent = 'Kirim ulang email (' + remaining + ' detik)';
+                btn.textContent = 'Kirim ulang email verifikasi (' + remaining + ' detik)';
                 if (secEl) { secEl.textContent = String(remaining); }
             }, 1000);
         }

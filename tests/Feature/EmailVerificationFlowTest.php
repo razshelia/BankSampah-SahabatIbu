@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
 use Mockery;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class EmailVerificationFlowTest extends TestCase
@@ -59,8 +60,11 @@ class EmailVerificationFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Langkah 1 dari 2: cek email Ibu')
             ->assertSee('Langkah 2 dari 2: menunggu persetujuan pengurus')
-            ->assertSee('Kirim ulang email')
-            ->assertSee('Ganti alamat email');
+            ->assertSee('Kirim ulang email verifikasi')
+            ->assertSee(route('verification.send'), false)
+            ->assertSee('Ganti alamat email')
+            ->assertSee(route('home'), false)
+            ->assertSee('Keluar');
 
         $this->actingAs($user)
             ->get(route('nasabah.dashboard'))
@@ -69,6 +73,95 @@ class EmailVerificationFlowTest extends TestCase
         $this->actingAs($user)
             ->get(route('account.status'))
             ->assertRedirect(route('verification.notice'));
+    }
+
+    public function test_unverified_user_can_visit_home_and_status_page_has_no_three_dimensional_assets(): void
+    {
+        $unverified = User::forceCreate([
+            'name' => 'Ibu Belum Verifikasi',
+            'email' => 'belum.verifikasi@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'nasabah',
+            'status' => User::STATUS_MENUNGGU,
+            'email_verified_at' => null,
+        ]);
+
+        $this->actingAs($unverified)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('Lanjutkan pendaftaran')
+            ->assertSee(route('verification.notice'), false);
+
+        $verifiedPending = User::forceCreate([
+            'name' => 'Ibu Menunggu',
+            'email' => 'menunggu@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'nasabah',
+            'status' => User::STATUS_MENUNGGU,
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($verifiedPending)
+            ->get(route('account.status'))
+            ->assertOk()
+            ->assertSee('status-pendaftaran-page', false)
+            ->assertDontSee('data-3d="gerbang"', false)
+            ->assertDontSee('three.min.js')
+            ->assertDontSee('assets/js/hiasan3d.js', false);
+    }
+
+    public function test_registration_warns_when_mailer_does_not_deliver_to_real_inboxes(): void
+    {
+        Config::set('mail.default', 'array');
+
+        $this->post(route('register'), $this->registerPayload())
+            ->assertRedirect(route('verification.notice'));
+
+        $this->get(route('verification.notice'))
+            ->assertOk()
+            ->assertSee('MAIL_MAILER=array')
+            ->assertSee('MAIL_HOST')
+            ->assertSee('MAIL_PASSWORD')
+            ->assertSee('MAIL_SCHEME')
+            ->assertSee('MAIL_FROM_ADDRESS');
+    }
+
+    public function test_google_login_always_requests_account_selection(): void
+    {
+        $provider = Mockery::mock();
+        $provider->shouldReceive('with')
+            ->once()
+            ->with(['prompt' => 'select_account'])
+            ->andReturnSelf();
+        $provider->shouldReceive('redirect')
+            ->once()
+            ->andReturn(redirect('https://accounts.google.com/o/oauth2/auth?prompt=select_account'));
+        Socialite::shouldReceive('driver')
+            ->once()
+            ->with('google')
+            ->andReturn($provider);
+
+        $this->get(route('auth.google'))
+            ->assertRedirect('https://accounts.google.com/o/oauth2/auth?prompt=select_account');
+    }
+
+    public function test_smtp_failure_does_not_undo_registration_and_shows_a_friendly_error(): void
+    {
+        Config::set('mail.default', 'smtp');
+        Mail::shouldReceive('to')
+            ->once()
+            ->with('siti.baru@example.test')
+            ->andThrow(new TransportException('Connection refused'));
+
+        $this->post(route('register'), $this->registerPayload())
+            ->assertRedirect(route('verification.notice'));
+
+        $this->assertDatabaseHas('users', ['email' => 'siti.baru@example.test']);
+
+        $this->get(route('verification.notice'))
+            ->assertOk()
+            ->assertSee('email verifikasi gagal dikirim')
+            ->assertSee('Pendaftaran tersimpan');
     }
 
     public function test_valid_signed_link_verifies_email_and_invalid_expired_or_other_user_links_are_rejected(): void

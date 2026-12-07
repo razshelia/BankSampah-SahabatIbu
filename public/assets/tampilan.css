@@ -122,6 +122,27 @@ body>main,body>header,body>aside{position:relative}
   .pgm.auth-page .login-box h1,.pgm.auth-register .register-box h1{font-size:clamp(19px,6.2vw,24px)}
 }
 
+.pgm.status-pendaftaran-page{
+  box-sizing:border-box;
+  min-height:100vh;
+  padding:80px 20px;
+}
+.status-pendaftaran-page>.box{width:min(760px,100%)}
+.verify-delivery-message{
+  margin:16px 0;
+  padding:12px 14px;
+  border:1px solid #6fe0a266;
+  border-radius:14px;
+  background:#6fe0a214;
+  color:#e4f8eb;
+  line-height:1.5;
+}
+.verify-delivery-warning,.verify-delivery-error{
+  border-color:#f3c64f88;
+  background:#f3c64f14;
+}
+.verify-delivery-error{border-color:#ff8a8a88;background:#ff8a8a14}
+
 /* ---------- kilau kursor untuk kaca baru ---------- */
 .kaca{
   position:relative;

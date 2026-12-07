@@ -18,7 +18,7 @@ class ExampleTest extends TestCase
         $response
             ->assertSee('class="box g login-box"', false)
             ->assertSee('data-theme-toggle', false)
-            ->assertSee('assets/tema.css?v=4', false)
+            ->assertSee('assets/tema.css?v=5', false)
             ->assertSee('assets/js/tema.js?v=1', false)
             ->assertDontSee('data-3d="gerbang"', false)
             ->assertDontSee('three.min.js');
@@ -33,7 +33,9 @@ class ExampleTest extends TestCase
             ->assertSee('auth-register', false)
             ->assertSee('class="box g register-box"', false)
             ->assertSee('register-form', false)
-            ->assertSee('assets/tampilan.css?v=6', false)
+            ->assertSee('assets/tampilan.css?v=7', false)
+            ->assertSee('target="_blank" rel="noopener"', false)
+            ->assertSee('assets/js/form-draft.js?v=1', false)
             ->assertDontSee('data-3d="gerbang"', false)
             ->assertDontSee('three.min.js')
             ->assertDontSee('assets/js/hiasan3d.js', false);

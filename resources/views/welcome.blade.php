@@ -9,12 +9,19 @@
 <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
 <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=6">
 <link rel="stylesheet" href="{{ asset('assets/onboarding.css') }}?v=12">
-<link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=4">
+<link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=5">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"></head>
 <body data-view="luar" class="onb-body">
 @include('partials.icons')
 @php
-    $tujuan = auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : route('nasabah.dashboard')) : null;
+    $tujuan = auth()->check()
+        ? (auth()->user()->role === 'admin'
+            ? route('admin.dashboard')
+            : (auth()->user()->hasVerifiedEmail() ? route('nasabah.dashboard') : route('verification.notice')))
+        : null;
+    $labelTujuan = auth()->check() && auth()->user()->role === 'nasabah' && ! auth()->user()->hasVerifiedEmail()
+        ? 'Lanjutkan pendaftaran'
+        : 'Buka dashboard';
 @endphp
 <header id="top" class="onb-top">
     <a class="top-brand" href="{{ url('/') }}" aria-label="Bank Sampah Sahabat Ibu">
@@ -30,7 +37,7 @@
         @include('partials.theme-toggle')
         @include('partials.wa-admin')
         @if ($tujuan)
-            <a class="g tl welcome-entry" href="{{ $tujuan }}"><svg class="i"><use href="#i-user"/></svg><span class="welcome-entry-label">Buka dashboard</span></a>
+            <a class="g tl welcome-entry" href="{{ $tujuan }}"><svg class="i"><use href="#i-user"/></svg><span class="welcome-entry-label">{{ $labelTujuan }}</span></a>
         @else
             <a class="g tl welcome-entry" href="{{ route('login') }}"><svg class="i"><use href="#i-key"/></svg><span class="welcome-entry-label">Masuk / Daftar</span></a>
         @endif
@@ -51,7 +58,7 @@
             <p class="onb-subjudul">Setorkan sampah terpilah, cek harga per kilogram, dan pantau saldo tabungan warga langsung dari ponsel.</p>
             <div class="onb-hero-aksi">
                 @if ($tujuan)
-                    <a class="btn" href="{{ $tujuan }}"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Buka dashboard</a>
+                    <a class="btn" href="{{ $tujuan }}"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>{{ $labelTujuan }}</a>
                 @else
                     <a class="btn" href="{{ route('login') }}"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>Masuk / Daftar</a>
                 @endif
@@ -163,7 +170,7 @@
         <div class="onb-pintu kaca" data-3d="pintu" data-in role="button" tabindex="0" aria-label="Pintu 3D yang terbuka saat Ibu mendekati tombol Masuk. Seret untuk memutar, klik atau tekan Enter untuk membuka pintu."></div>
         <div class="onb-aksi" data-in>
             @if ($tujuan)
-                <a class="btn" href="{{ $tujuan }}" data-pintu><svg class="i"><use href="#i-user"/></svg>Buka dashboard</a>
+                <a class="btn" href="{{ $tujuan }}" data-pintu><svg class="i"><use href="#i-user"/></svg>{{ $labelTujuan }}</a>
             @else
                 <a class="btn" href="{{ route('login') }}" data-pintu><svg class="i"><use href="#i-key"/></svg>Masuk</a>
                 <a class="btn o" href="{{ route('register') }}" data-pintu><svg class="i"><use href="#i-doc"/></svg>Daftar jadi nasabah</a>

@@ -19,10 +19,14 @@ Route::view('/privacy-policy', 'privacy-policy')->name('privacy.policy');
 Route::get('/', function () {
     if (Auth::check()) {
         $user = Auth::user();
+        if ($user->role === 'nasabah' && ! $user->hasVerifiedEmail()) {
+            return view('welcome');
+        }
+
         return redirect()->route(User::loginRoute($user));
     }
     return view('welcome');
-});
+})->name('home');
 
 // Area Tamu (Guest)
 Route::middleware('guest')->group(function () {

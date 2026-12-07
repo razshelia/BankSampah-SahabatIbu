@@ -13,7 +13,7 @@
 
     <div class="sep">atau</div>
 
-    <form class="f register-form" method="POST" action="{{ route('register') }}" novalidate>
+    <form class="f register-form" method="POST" action="{{ route('register') }}" data-form-draft="register" novalidate>
         @csrf
         <div class="register-kolom">
             <label for="name">
