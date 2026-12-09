@@ -47,6 +47,23 @@ class NasabahOwnershipPolicyTest extends TestCase
         $this->assertDatabaseHas('penarikan_dana', ['id' => $penarikan->id, 'status' => 'menunggu']);
     }
 
+    public function test_nasabah_can_view_their_own_setoran_through_authorization_policy(): void
+    {
+        $owner = $this->createNasabah('pemilik-sendiri@example.test', 'NSB-9004');
+        $setoran = TransaksiSetoran::create([
+            'kode' => 'STR-20261204-9004',
+            'nasabah_id' => $owner->nasabah->id,
+            'admin_id' => $this->createAdmin()->id,
+            'tanggal' => now(),
+            'total_berat' => '1.00',
+            'total_nilai' => '1000.00',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('nasabah.setoran.show', $setoran))
+            ->assertOk();
+    }
+
     public function test_nonaktif_nasabah_cannot_access_setoran_or_penarikan_routes(): void
     {
         $user = $this->createNasabah('nonaktif@example.test', 'NSB-9003', \App\Models\User::STATUS_NONAKTIF);

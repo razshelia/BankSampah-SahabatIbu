@@ -99,7 +99,7 @@ class NasabahController extends Controller
 
     public function setoranShow(TransaksiSetoran $setoran): View
     {
-        abort_unless($setoran->nasabah_id === Auth::user()->nasabah?->id, 403);
+        $this->authorize('view', $setoran);
 
         $setoran->load(['detailSetoran.jenisSampah']);
 

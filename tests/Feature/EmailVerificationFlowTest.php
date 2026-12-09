@@ -50,6 +50,8 @@ class EmailVerificationFlowTest extends TestCase
         $user = User::where('email', 'siti.baru@example.test')->firstOrFail();
         $this->assertNull($user->email_verified_at);
         $this->assertSame(User::STATUS_MENUNGGU, $user->status);
+        $this->assertSame('0.00', $user->nasabah->saldo);
+        $this->assertSame('0.00', $user->nasabah->saldo_ditahan);
 
         Mail::assertSent(VerifikasiEmailMailable::class, function (VerifikasiEmailMailable $mail) use ($user): bool {
             return $mail->hasTo($user->email) && str_contains($mail->verificationUrl, '/email/verify/');

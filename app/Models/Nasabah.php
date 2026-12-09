@@ -123,8 +123,16 @@ class Nasabah extends Model
         return bcadd($value, '0', $scale);
     }
 
-    public static function decimalRound(string|int $value, int $scale): string
+    public static function decimalRound(string|int|float $value, int $scale): string
     {
+        if (is_float($value)) {
+            if (! is_finite($value)) {
+                throw new InvalidArgumentException('Invalid decimal value.');
+            }
+
+            $value = number_format($value, max($scale + 2, 8), '.', '');
+        }
+
         $value = (string) $value;
         if (! preg_match('/\A\d+(?:\.\d+)?\z/', $value)) {
             throw new InvalidArgumentException('Invalid decimal value.');
@@ -142,7 +150,7 @@ class Nasabah extends Model
     }
 
     public static function decimalFormat(
-        string|int $value,
+        string|int|float $value,
         int $scale,
         string $decimalSeparator = '.',
         string $thousandsSeparator = ','
