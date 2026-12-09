@@ -31,7 +31,7 @@ class AdminController extends Controller
         $totalSetoranSukses = \App\Models\Nasabah::decimalSum((clone $setoranSukses)->pluck('total_nilai'), 2);
         $totalBeratSukses = \App\Models\Nasabah::decimalSum($setoranSukses->pluck('total_berat'), 2);
 
-        // Rekap sampah terkumpul per jenis
+
         $rekapSampah = DetailSetoran::select(
             'jenis_sampah.nama',
             'jenis_sampah.satuan',
@@ -48,13 +48,13 @@ class AdminController extends Controller
                 $row->total_nilai = \App\Models\Nasabah::decimalFixed((string) $row->total_nilai, 2);
             });
 
-        // 5 Setoran terbaru
+
         $setoranTerbaru = TransaksiSetoran::with(['nasabah.user', 'admin'])
             ->orderBy('tanggal', 'desc')
             ->take(5)
             ->get();
 
-        // 5 Penarikan terbaru
+
         $penarikanTerbaru = PenarikanDana::with(['nasabah.user'])
             ->orderBy('diajukan_pada', 'desc')
             ->take(5)

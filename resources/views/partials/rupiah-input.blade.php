@@ -1,11 +1,4 @@
-{{--
-    Isian nominal rupiah dengan pintasan (hanya angka, tidak bisa minus).
-    Tampil sebagai layar angka + papan tombol (gaya panel alat, lihat public/assets/alat.css).
-    Variabel: $id, $name, $label, $step (kelipatan tombol +/−), $max (opsional, nilai pintasan maksimum), $value (opsional),
-              $placeholder (opsional), $maxLabel (opsional, teks tombol "isi maksimum"),
-              $draf (opsional: kunci alat 3D yang ikut menampilkan angka ini, mis. 'capit').
-    Setiap perubahan mengirim event 'rupiah' (detail = angka) yang ditangkap public/assets/js/sinkron.js.
---}}
+
 @php
     $rpValue = old($name, $value ?? '');
     $rpStep = (int) ($step ?? 1000);
@@ -83,7 +76,6 @@
                     w.dispatchEvent(new CustomEvent('rupiah', { bubbles: true, detail: amount }));
                 }
             });
-            // Prevent signs and letters; allow one decimal separator only for decimal fields.
             inp.addEventListener('keydown', function (e) {
                 if (e.key.length !== 1 || e.ctrlKey || e.metaKey) return;
                 if (/[0-9]/.test(e.key)) return;

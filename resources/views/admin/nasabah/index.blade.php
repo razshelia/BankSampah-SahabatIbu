@@ -65,7 +65,7 @@
                     </td>
                     <td>
                         <div class="row blade-g-6px" >
-                            @if(!str_starts_with($nasabah->nomor_nasabah, 'ANON-'))
+                            @if($nasabah->user->email !== ('anonim' . $nasabah->id . '@banksampah.local'))
                                 <a href="{{ route('admin.nasabah.edit', $nasabah) }}" class="btn o sm blade-td-none" >Ubah</a>
 
                                 @if(in_array($nasabah->user->status, [\App\Models\User::STATUS_AKTIF, \App\Models\User::STATUS_NONAKTIF], true))

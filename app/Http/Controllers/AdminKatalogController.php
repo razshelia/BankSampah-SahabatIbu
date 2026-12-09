@@ -13,9 +13,7 @@ use Throwable;
 
 class AdminKatalogController extends Controller
 {
-    /**
-     * Tampilkan katalog jenis sampah dan harga berlaku (F-12, F-14).
-     */
+
     public function index(): View
     {
         $jenisList = JenisSampah::with(['harga' => function ($q) {
@@ -64,9 +62,7 @@ class AdminKatalogController extends Controller
         return view('admin.katalog.index', compact('jenisList', 'riwayatHargaTerbaru', 'ringkasan'));
     }
 
-    /**
-     * Tambah jenis sampah baru (F-12).
-     */
+
     public function storeJenis(Request $request): RedirectResponse
     {
         $request->merge([
@@ -102,9 +98,7 @@ class AdminKatalogController extends Controller
         }
     }
 
-    /**
-     * Ubah jenis sampah (F-12).
-     */
+
     public function updateJenis(Request $request, JenisSampah $jenis): RedirectResponse
     {
         $request->merge([
@@ -132,9 +126,7 @@ class AdminKatalogController extends Controller
         }
     }
 
-    /**
-     * Tambah harga baru harian untuk jenis sampah (F-13).
-     */
+
     public function storeHarga(Request $request): RedirectResponse
     {
         $validated = $request->validate([

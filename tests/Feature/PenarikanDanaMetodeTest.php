@@ -83,6 +83,57 @@ class PenarikanDanaMetodeTest extends TestCase
         $this->assertEquals('25000.00', $nasabah->saldo_ditahan);
     }
 
+    public function test_pembatalan_penarikan_menggunakan_dialog_aplikasi_dan_mengembalikan_dana(): void
+    {
+        $user = $this->createNasabah(100000);
+        $this->actingAs($user)->post(route('nasabah.penarikan.store'), [
+            'nominal' => '25000',
+            'metode' => 'tunai',
+        ]);
+        $penarikan = PenarikanDana::firstOrFail();
+
+        $this->get(route('nasabah.penarikan.index'))
+            ->assertOk()
+            ->assertSee('id="modal-batal-penarikan"', false)
+            ->assertSee('bukaModalBatalkanPenarikan(this)', false)
+            ->assertDontSee("confirm('Batalkan pengajuan penarikan ini?')", false);
+
+        $this->post(route('nasabah.penarikan.batalkan', $penarikan))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame(PenarikanDana::STATUS_DIBATALKAN, $penarikan->fresh()->status);
+        $this->assertSame('0.00', $user->nasabah->fresh()->saldo_ditahan);
+        $this->assertSame('100000.00', $user->nasabah->fresh()->saldo);
+    }
+
+    public function test_status_penarikan_menampilkan_catatan_dengan_kelas_teks_terbaca(): void
+    {
+        $user = $this->createNasabah(100000);
+        $this->actingAs($user)->post(route('nasabah.penarikan.store'), [
+            'nominal' => '20000',
+            'metode' => 'tunai',
+        ]);
+        $disetujui = PenarikanDana::firstOrFail();
+        $disetujui->forceFill(['status' => PenarikanDana::STATUS_DISETUJUI])->save();
+
+        $this->actingAs($user)->post(route('nasabah.penarikan.store'), [
+            'nominal' => '10000',
+            'metode' => 'tunai',
+        ]);
+        $dicairkan = PenarikanDana::where('id', '!=', $disetujui->id)->firstOrFail();
+        $dicairkan->forceFill([
+            'status' => PenarikanDana::STATUS_DICAIRKAN,
+            'catatan_referensi' => 'Diterima tunai',
+        ])->save();
+
+        $this->get(route('nasabah.penarikan.index'))
+            ->assertOk()
+            ->assertSee('withdrawal-status-note', false)
+            ->assertSee('Silakan temui pengurus untuk menerima uang')
+            ->assertSee('Referensi: Diterima tunai');
+    }
+
     public function test_pengajuan_melebihi_saldo_tersedia_ditolak_dengan_pemberitahuan(): void
     {
         $user = $this->createNasabah(100000);

@@ -161,22 +161,25 @@
                                 <small  class="blade-c-var-mu-d-block" >Alasan: {{ $tarik->alasan_penolakan }}</small>
                             @elseif($tarik->status === \App\Models\PenarikanDana::STATUS_DISETUJUI)
                                 @if($tarik->metode === 'transfer')
-                                    <small  class="blade-c-var-em-d-block" >Disetujui, sedang diproses untuk transfer</small>
+                                    <small class="withdrawal-status-note">Disetujui, sedang diproses untuk transfer</small>
                                 @else
-                                    <small  class="blade-c-var-em-d-block" >Silakan temui pengurus untuk menerima uang</small>
+                                    <small class="withdrawal-status-note">Silakan temui pengurus untuk menerima uang</small>
                                 @endif
                             @elseif($tarik->status === \App\Models\PenarikanDana::STATUS_DICAIRKAN && $tarik->catatan_referensi)
-                                <small  class="blade-c-var-green-d-block" >Referensi: {{ $tarik->catatan_referensi }}</small>
+                                <small class="withdrawal-status-note">Referensi: {{ $tarik->catatan_referensi }}</small>
                             @endif
                         </td>
                         <td>
                             @if($tarik->status === \App\Models\PenarikanDana::STATUS_MENUNGGU)
-                                <form method="POST" action="{{ route('nasabah.penarikan.batalkan', $tarik) }}"  class="blade-m-0" >
-                                    @csrf
-                                    <button class="btn o sm" type="submit" onclick="return confirm('Batalkan pengajuan penarikan ini?')">
-                                        Batalkan
-                                    </button>
-                                </form>
+                                <button
+                                    class="btn o sm"
+                                    type="button"
+                                    data-id="{{ $tarik->id }}"
+                                    data-kode="{{ $tarik->kode }}"
+                                    data-nominal="Rp {{ \App\Models\Nasabah::decimalFormat($tarik->nominal, 0, ',', '.') }}"
+                                    onclick="bukaModalBatalkanPenarikan(this)">
+                                    Batalkan
+                                </button>
                             @else
                                 <span  class="blade-c-var-mu-fs-12px" >-</span>
                             @endif
@@ -194,4 +197,5 @@
     </div>
     </section>
 </div>
+@include('nasabah.partials.modal-batalkan-penarikan')
 @endsection

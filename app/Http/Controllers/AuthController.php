@@ -73,7 +73,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, (bool) ($validated['remember'] ?? false))) {
             RateLimiter::clear($kunciEmail);
-            // Pertahankan batas IP.
+
             $this->startAuthenticatedSession($request);
 
             $user = Auth::user();
@@ -160,7 +160,7 @@ class AuthController extends Controller
     {
         $throttleKey = 'register|'.$request->ip();
 
-        // Batas 10 registrasi per jam per IP (Lampiran D)
+
         if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             return back()->withErrors([
@@ -466,7 +466,7 @@ class AuthController extends Controller
 
         RateLimiter::hit($throttleKey, 600);
 
-        // Keep the response identical whether or not the email is registered.
+
         $user = User::where('email', $validated['email'])->first();
         $status = Password::sendResetLink($validated);
 
@@ -533,7 +533,7 @@ class AuthController extends Controller
     {
         $user = Auth::user();
 
-        // Jika profil sudah lengkap, arahkan sesuai status
+
         if ($user->nasabah && ! empty($user->nasabah->telepon) && ! empty($user->nasabah->alamat)) {
             if ($user->status === \App\Models\User::STATUS_MENUNGGU || $user->status === \App\Models\User::STATUS_DITOLAK) {
                 return redirect()->route('account.status');
@@ -624,7 +624,7 @@ class AuthController extends Controller
 
         RateLimiter::hit($throttleKey, 60);
 
-        // Jika pengguna menekan tombol Batal / Cancel di layar izin Google (GO-06)
+
         if ($request->has('error')) {
             return redirect()->route('login')->with('error', 'Proses masuk dengan akun Google dibatalkan.');
         }
@@ -647,7 +647,7 @@ class AuthController extends Controller
                 ]);
                 $isNew = true;
             } elseif (is_null($user->google_id) && is_null($user->email_verified_at)) {
-                // Tolak penautan jika akun konvensional sudah ada tetapi email belum diverifikasi (GO-04 / BR-15)
+
                 LogAktivitas::catat(
                     aksi: 'penautan_google_ditolak',
                     objekTipe: 'User',

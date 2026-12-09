@@ -23,7 +23,7 @@ class PenarikanDana extends Model
 
     protected $table = 'penarikan_dana';
 
-    // status dan kolom pemrosesan diubah lewat service (BR-08, BR-09).
+
     protected $fillable = [
         'kode',
         'nasabah_id',
@@ -67,9 +67,7 @@ class PenarikanDana extends Model
         return $this->kode;
     }
 
-    /**
-     * Nomor rekening tersamar (masked) untuk keamanan log / tampilan umum.
-     */
+
     public function getNomorRekeningMaskedAttribute(): ?string
     {
         if (empty($this->nomor_rekening)) {
@@ -134,7 +132,7 @@ class PenarikanDana extends Model
                 throw new RuntimeException('Ditolak: saldo tidak mencukupi. Saldo tersedia saat ini Rp '.\App\Models\Nasabah::decimalFormat($saldoTersedia, 2, ',', '.').'.');
             }
 
-            // Tahan saldo
+
             $lockedNasabah->saldo_ditahan = bcadd((string) $lockedNasabah->saldo_ditahan, $nominalFormatted, 2);
             $lockedNasabah->save();
 
@@ -152,7 +150,7 @@ class PenarikanDana extends Model
             ]);
             $penarikan->save();
 
-            // Masking nomor rekening untuk log agar tidak menyimpan nomor rekening utuh (Privasi & Keamanan)
+
             $maskedRekening = null;
             if ($nomorRekening) {
                 $len = strlen($nomorRekening);
@@ -197,7 +195,7 @@ class PenarikanDana extends Model
         DB::transaction(function () use ($penarikan, $nasabah) {
             $lockedNasabah = Nasabah::where('id', $nasabah->id)->lockForUpdate()->firstOrFail();
 
-            // Kembalikan saldo ditahan
+
             $lockedNasabah->saldo_ditahan = bcsub((string) $lockedNasabah->saldo_ditahan, (string) $penarikan->nominal, 2);
             $lockedNasabah->save();
 
@@ -257,7 +255,7 @@ class PenarikanDana extends Model
         DB::transaction(function () use ($penarikan, $alasan, $admin) {
             $lockedNasabah = Nasabah::where('id', $penarikan->nasabah_id)->lockForUpdate()->firstOrFail();
 
-            // Kembalikan saldo ditahan
+
             $lockedNasabah->saldo_ditahan = bcsub((string) $lockedNasabah->saldo_ditahan, (string) $penarikan->nominal, 2);
             $lockedNasabah->save();
 
@@ -291,7 +289,7 @@ class PenarikanDana extends Model
         DB::transaction(function () use ($penarikan, $admin, $catatanReferensi) {
             $lockedNasabah = Nasabah::where('id', $penarikan->nasabah_id)->lockForUpdate()->firstOrFail();
 
-            // Kurangi saldo utama dan saldo ditahan secara bersamaan
+
             $lockedNasabah->saldo = bcsub((string) $lockedNasabah->saldo, (string) $penarikan->nominal, 2);
             $lockedNasabah->saldo_ditahan = bcsub((string) $lockedNasabah->saldo_ditahan, (string) $penarikan->nominal, 2);
             $lockedNasabah->save();

@@ -1,5 +1,5 @@
 @props(['titik' => [], 'nama' => ''])
-{{-- Grafik garis mini pergerakan harga. Tidak tampil bila datanya kurang dari dua. --}}
+
 @php
     $titik = array_values($titik);
     $n = count($titik);

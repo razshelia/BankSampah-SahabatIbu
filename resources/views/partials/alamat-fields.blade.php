@@ -1,4 +1,4 @@
-{{-- Isian alamat nasabah (BR-19). Variabel opsional: $nasabah (untuk nilai awal pada form ubah). --}}
+
 @php
     $nsb = $nasabah ?? null;
     $kat = old('kategori', $nsb->kategori ?? 'warga');

@@ -8,7 +8,7 @@
     @include('partials.theme-init')
     <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
+    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=25">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/alat.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/layar-penuh.css') }}?v=4">

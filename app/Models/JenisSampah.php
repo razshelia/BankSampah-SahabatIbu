@@ -42,7 +42,7 @@ class JenisSampah extends Model
         return $this->hasMany(HargaSampah::class);
     }
 
-    // Harga yang sedang berlaku = berlaku_mulai terbaru yang tidak melewati hari ini (BR-03)
+
     public function hargaBerlaku(): ?HargaSampah
     {
         return $this->harga()

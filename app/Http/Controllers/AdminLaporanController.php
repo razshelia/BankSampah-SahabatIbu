@@ -11,9 +11,7 @@ use Illuminate\View\View;
 
 class AdminLaporanController extends Controller
 {
-    /**
-     * Tampilkan halaman rekap laporan operasional (F-31, F-32).
-     */
+
     public function index(Request $request): View
     {
         $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
@@ -55,7 +53,7 @@ class AdminLaporanController extends Controller
         return view('admin.laporan.index', compact('rekap', 'rekapJenis', 'rekapNasabah', 'setoranList', 'penarikanList', 'startDate', 'endDate', 'cariSetoran', 'cariPenarikan'));
     }
 
-    /** Ekspor daftar setoran sebagai Office Open XML Excel (F-33). */
+
     public function exportSetoran(Request $request): Response
     {
         $startDate = $request->query('start_date');
@@ -70,7 +68,7 @@ class AdminLaporanController extends Controller
         ]);
     }
 
-    /** Ekspor daftar penarikan dicairkan sebagai Office Open XML Excel (F-33). */
+
     public function exportPenarikan(Request $request): Response
     {
         $startDate = $request->query('start_date');
@@ -85,9 +83,7 @@ class AdminLaporanController extends Controller
         ]);
     }
 
-    /**
-     * Halaman cetak ramah browser (PDF via browser print, F-33).
-     */
+
     public function cetak(Request $request): View
     {
         $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());

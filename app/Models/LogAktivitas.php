@@ -15,7 +15,7 @@ class LogAktivitas extends Model
 {
     protected $table = 'log_aktivitas';
 
-    // Tabel hanya punya created_at.
+
     public const UPDATED_AT = null;
 
     protected $fillable = ['user_id', 'aksi', 'objek_tipe', 'objek_id', 'keterangan', 'ip_address', 'user_agent'];
@@ -39,7 +39,7 @@ class LogAktivitas extends Model
     ): LogAktivitas {
         $currentUser = $user ?? Auth::user();
 
-        // Hindari logging sensitive keys
+
         if (is_array($keterangan)) {
             unset($keterangan['password'], $keterangan['password_confirmation'], $keterangan['_token']);
         }

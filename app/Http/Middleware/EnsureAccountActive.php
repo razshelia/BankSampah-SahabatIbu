@@ -8,9 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAccountActive
 {
-    /**
-     * Handle an incoming request.
-     */
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -19,12 +17,12 @@ class EnsureAccountActive
             return redirect()->route('login');
         }
 
-        // Admin selalu diizinkan
+
         if ($user->role === 'admin') {
             return $next($request);
         }
 
-        // Cek status akun nasabah (BR-13)
+
         if ($user->status === \App\Models\User::STATUS_MENUNGGU || $user->status === \App\Models\User::STATUS_DITOLAK) {
             if (! $request->routeIs('account.status') && ! $request->routeIs('logout')) {
                 return redirect()->route('account.status');

@@ -24,7 +24,7 @@ class NasabahController extends Controller
         $user = Auth::user();
         $nasabah = $user->nasabah;
 
-        // Metrik setoran nasabah
+
         $transaksiBerhasil = $nasabah->transaksiSetoran()
             ->where('status', \App\Models\TransaksiSetoran::STATUS_BERHASIL)
             ->get(['total_berat', 'total_nilai']);
@@ -35,13 +35,13 @@ class NasabahController extends Controller
             ->where('status', \App\Models\TransaksiSetoran::STATUS_BERHASIL)
             ->count();
 
-        // 5 Setoran terbaru
+
         $setoranTerbaru = $nasabah->transaksiSetoran()
             ->orderBy('tanggal', 'desc')
             ->take(5)
             ->get();
 
-        // Penarikan aktif (menunggu atau disetujui)
+
         $penarikanAktif = $nasabah->penarikanDana()
             ->whereIn('status', [\App\Models\PenarikanDana::STATUS_MENUNGGU, \App\Models\PenarikanDana::STATUS_DISETUJUI])
             ->orderBy('diajukan_pada', 'desc')

@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
-// MENGGANTIKAN app/Models/User.php bawaan Laravel.
+
 class User extends Authenticatable implements MustVerifyEmail
 {
     use Notifiable;
@@ -41,8 +41,8 @@ class User extends Authenticatable implements MustVerifyEmail
     public const STATUS_NONAKTIF = 'nonaktif';
     public const STATUS_DITOLAK = 'ditolak';
 
-    // Hanya kolom aman yang boleh diisi massal. role, status, must_change_password,
-    // verified_by, dan verified_at TIDAK boleh diisi dari input pengguna (BR-12, BR-14).
+
+
     protected $fillable = ['name', 'email', 'password', 'google_id'];
 
     protected $hidden = ['password', 'remember_token', 'google_id'];
@@ -128,7 +128,7 @@ class User extends Authenticatable implements MustVerifyEmail
             $user->forceFill([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'password' => $data['password'], // casted as 'hashed'
+                'password' => $data['password'],
                 'role' => 'nasabah',
                 'status' => \App\Models\User::STATUS_MENUNGGU,
                 'email_verified_at' => $emailTerverifikasi ? now() : null,
@@ -470,7 +470,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 'nomor_rumah' => null,
             ]);
 
-            // Kosongkan IP address dan User Agent pada log aktivitas akun ini untuk privasi (BR-18)
+
             $user->logAktivitas()->update([
                 'ip_address' => null,
                 'user_agent' => null,

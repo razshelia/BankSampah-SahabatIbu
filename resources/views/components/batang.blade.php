@@ -1,5 +1,5 @@
 @props(['items' => [], 'judul' => 'Grafik', 'awalan' => '', 'akhiran' => '', 'desimal' => 0, 'tinggi' => 150, 'hitung' => false])
-{{-- Diagram batang vertikal murni CSS. $items: [['label' => 'Nov', 'nilai' => 1000], ...] --}}
+
 @php
     $data = collect($items)->map(function ($i) {
         $nilai = (string) $i['nilai'];

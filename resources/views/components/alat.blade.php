@@ -1,14 +1,4 @@
-{{--
-    Badan alat: bungkus form/isi halaman dalam satu kartu kaca dengan papan nama.
-    Pemakaian:
-        <x-alat tool="capit" plat="Penarikan dana">
-            <x-slot:layar> ...isi layar LCD... </x-slot:layar>
-            ...isian dan tombol (slot utama)...
-            <x-slot:nampan> ...keterangan di nampan bawah... </x-slot:nampan>
-        </x-alat>
-    tool : identitas jenis alat (scan | rak | timbang | capit | struk | riwayat)
-    plat : tulisan di papan nama
---}}
+
 @props(['tool', 'plat'])
 <section {{ $attributes->merge(['class' => 'alat', 'data-alat' => $tool, 'aria-label' => $plat]) }}>
     <header class="alat-plat">

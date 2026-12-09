@@ -11,7 +11,7 @@
     @include('partials.theme-init')
     <link rel="preload" href="{{ asset('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=24">
+    <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=25">
     <link rel="stylesheet" href="{{ asset('assets/tampilan.css') }}?v=7">
     <link rel="stylesheet" href="{{ asset('assets/tema.css') }}?v=6">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">

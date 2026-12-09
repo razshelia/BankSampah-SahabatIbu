@@ -15,7 +15,7 @@ class Nasabah extends Model
     public const KATEGORI_WARGA = 'warga';
     public const KATEGORI_UMUM = 'umum';
 
-    // saldo dan saldo_ditahan sengaja tidak fillable: hanya diubah oleh service (BR-06, NF-09).
+
     protected $fillable = ['user_id', 'nomor_nasabah', 'telepon', 'kategori', 'blok', 'nomor_rumah', 'alamat'];
 
     protected function casts(): array
@@ -48,7 +48,7 @@ class Nasabah extends Model
         return $this->hasMany(PenarikanDana::class);
     }
 
-    // Saldo tersedia = saldo - saldo_ditahan (dipakai oleh BR-07 dan BR-17)
+
     public function getSaldoTersediaAttribute(): string
     {
         return bcsub((string) $this->saldo, (string) $this->saldo_ditahan, 2);

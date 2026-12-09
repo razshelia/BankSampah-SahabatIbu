@@ -9,7 +9,7 @@
     'hitungAwalan' => '',
     'hitungAkhiran' => '',
 ])
-{{-- Batang progres. Persentase dibatasi 0-100 agar tidak keluar jalur. --}}
+
 @php
     $nilaiDecimal = (string) $nilai;
     $maksDecimal = (string) $maks;

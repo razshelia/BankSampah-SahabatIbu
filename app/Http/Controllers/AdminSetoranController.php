@@ -13,9 +13,7 @@ use Throwable;
 
 class AdminSetoranController extends Controller
 {
-    /**
-     * Tampilkan daftar transaksi setoran dengan filter (F-21).
-     */
+
     public function index(Request $request): View
     {
         $nasabahId = $request->query('nasabah_id');
@@ -71,9 +69,7 @@ class AdminSetoranController extends Controller
         ));
     }
 
-    /**
-     * Tampilkan formulir input setoran sampah (F-16).
-     */
+
     public function create(): View
     {
         $nasabahList = Nasabah::with('user')
@@ -88,9 +84,7 @@ class AdminSetoranController extends Controller
         return view('admin.setoran.create', compact('nasabahList', 'jenisList'));
     }
 
-    /**
-     * Simpan transaksi setoran sampah baru (F-17, F-18, F-19).
-     */
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -133,9 +127,7 @@ class AdminSetoranController extends Controller
         }
     }
 
-    /**
-     * Tampilkan detail transaksi setoran dan rincian item.
-     */
+
     public function show(TransaksiSetoran $setoran): View
     {
         $setoran->load(['nasabah.user', 'admin', 'detail.jenisSampah', 'dibatalkanOleh']);
@@ -143,9 +135,7 @@ class AdminSetoranController extends Controller
         return view('admin.setoran.show', compact('setoran'));
     }
 
-    /**
-     * Batalkan transaksi setoran (F-20, BR-10, BR-17).
-     */
+
     public function batalkan(Request $request, TransaksiSetoran $setoran): RedirectResponse
     {
         $validated = $request->validate([

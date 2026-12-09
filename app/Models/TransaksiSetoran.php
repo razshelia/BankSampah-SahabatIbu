@@ -32,7 +32,7 @@ class TransaksiSetoran extends Model
 
     protected $table = 'transaksi_setoran';
 
-    // status dan kolom pembatalan diubah lewat service, bukan input langsung (BR-10, BR-17).
+
     protected $fillable = ['kode', 'nasabah_id', 'admin_id', 'tanggal', 'total_berat', 'total_nilai'];
 
     protected function casts(): array
@@ -93,7 +93,7 @@ class TransaksiSetoran extends Model
         }
 
         return DB::transaction(function () use ($nasabahId, $items, $admin) {
-            // Lock record nasabah untuk integritas saldo
+
             $nasabah = Nasabah::with('user')->where('id', $nasabahId)->lockForUpdate()->firstOrFail();
 
             if ($nasabah->user->status !== \App\Models\User::STATUS_AKTIF) {
@@ -121,7 +121,7 @@ class TransaksiSetoran extends Model
                     throw new RuntimeException("Jenis sampah {$jenisSampah->nama} tidak aktif.");
                 }
 
-                // Ambil harga yang berlaku saat ini (BR-03)
+
                 $hargaBerlaku = $jenisSampah->hargaBerlaku();
                 if (! $hargaBerlaku) {
                     throw new RuntimeException("Harga untuk {$jenisSampah->nama} belum tersedia. Tetapkan harga sebelum mencatat setoran.");
@@ -160,7 +160,7 @@ class TransaksiSetoran extends Model
                 ]));
             }
 
-            // Tambah saldo nasabah secara atomik (BR-06)
+
             $nasabah->saldo = bcadd((string) $nasabah->saldo, $totalNilai, 2);
             $nasabah->save();
 
@@ -205,13 +205,13 @@ class TransaksiSetoran extends Model
 
             $nasabah = Nasabah::where('id', $transaksi->nasabah_id)->lockForUpdate()->firstOrFail();
 
-            // Aturan BR-17: Pembatalan setoran ditolak jika saldo tersedia < total nilai transaksi
+
             $saldoTersedia = bcsub((string) $nasabah->saldo, (string) $nasabah->saldo_ditahan, 2);
             if (bccomp($saldoTersedia, (string) $transaksi->total_nilai, 2) < 0) {
                 throw new RuntimeException('Setoran tidak dapat dibatalkan karena saldo tersedia (Rp '.\App\Models\Nasabah::decimalFormat($saldoTersedia, 2, ',', '.').') kurang dari nilai setoran (Rp '.\App\Models\Nasabah::decimalFormat($transaksi->total_nilai, 2, ',', '.').').');
             }
 
-            // Kurangi saldo nasabah
+
             $nasabah->saldo = bcsub((string) $nasabah->saldo, (string) $transaksi->total_nilai, 2);
             $nasabah->save();
 

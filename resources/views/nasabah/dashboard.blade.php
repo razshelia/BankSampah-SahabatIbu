@@ -129,19 +129,25 @@
                                 <span class="pill {{ $tarik->status === \App\Models\PenarikanDana::STATUS_DISETUJUI ? 'ok' : '' }}">
                                     {{ ucfirst($tarik->status) }}
                                 </span>
+                                @if($tarik->status === \App\Models\PenarikanDana::STATUS_DISETUJUI)
+                                    <small class="withdrawal-status-note">Menunggu pengurus menyelesaikan pengajuan.</small>
+                                @endif
                             </td>
                             <td>
                                 @if($tarik->status === \App\Models\PenarikanDana::STATUS_MENUNGGU)
-                                    <form method="POST" action="{{ route('nasabah.penarikan.batalkan', $tarik) }}"  class="blade-m-0" >
-                                        @csrf
-                                        <button class="btn o sm" type="submit" onclick="return confirm('Batalkan pengajuan penarikan ini?')">
-                                            Batalkan
-                                        </button>
-                                    </form>
+                                    <button
+                                        class="btn o sm"
+                                        type="button"
+                                        data-id="{{ $tarik->id }}"
+                                        data-kode="{{ $tarik->kode }}"
+                                        data-nominal="Rp {{ \App\Models\Nasabah::decimalFormat($tarik->nominal, 0, ',', '.') }}"
+                                        onclick="bukaModalBatalkanPenarikan(this)">
+                                        Batalkan
+                                    </button>
                                 @elseif($tarik->metode === 'transfer')
-                                    <small  class="blade-c-var-em" >Sedang diproses untuk transfer</small>
+                                    <small class="withdrawal-status-note">Sedang diproses untuk transfer</small>
                                 @else
-                                    <small  class="blade-c-var-em" >Silakan temui pengurus untuk menerima uang</small>
+                                    <small class="withdrawal-status-note">Silakan temui pengurus untuk menerima uang</small>
                                 @endif
                             </td>
                         </tr>
@@ -154,4 +160,5 @@
     @endif
     </section>
 </div>
+@include('nasabah.partials.modal-batalkan-penarikan')
 @endsection

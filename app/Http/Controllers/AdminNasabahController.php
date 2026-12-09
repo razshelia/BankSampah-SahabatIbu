@@ -14,9 +14,7 @@ use Throwable;
 
 class AdminNasabahController extends Controller
 {
-    /**
-     * Tampilkan daftar nasabah dengan pencarian & filter status (F-08).
-     */
+
     public function index(Request $request): View
     {
         $search = self::kata($request);
@@ -44,9 +42,7 @@ class AdminNasabahController extends Controller
         return view('admin.nasabah.index', compact('nasabahList', 'search', 'status', 'jmlMenunggu'));
     }
 
-    /**
-     * Tampilkan daftar pendaftar yang menunggu verifikasi (F-38).
-     */
+
     public function pendaftar(Request $request): View
     {
         $search = self::kata($request);
@@ -81,9 +77,7 @@ class AdminNasabahController extends Controller
         return view('admin.nasabah.pendaftar', compact('pendaftarList', 'belumVerifikasiEmailList', 'search'));
     }
 
-    /**
-     * Proses verifikasi pendaftar nasabah (F-38).
-     */
+
     public function verifikasi(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
@@ -128,17 +122,13 @@ class AdminNasabahController extends Controller
         }
     }
 
-    /**
-     * Tampilkan formulir tambah nasabah langsung oleh Admin (F-07).
-     */
+
     public function create(): View
     {
         return view('admin.nasabah.create');
     }
 
-    /**
-     * Simpan nasabah baru yang ditambahkan langsung oleh Admin (F-07).
-     */
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -163,17 +153,13 @@ class AdminNasabahController extends Controller
         }
     }
 
-    /**
-     * Tampilkan formulir ubah data nasabah (F-09).
-     */
+
     public function edit(Nasabah $nasabah): View
     {
         return view('admin.nasabah.edit', compact('nasabah'));
     }
 
-    /**
-     * Perbarui data nasabah (F-09).
-     */
+
     public function update(Request $request, Nasabah $nasabah): RedirectResponse
     {
         $validated = $request->validate([
@@ -196,7 +182,7 @@ class AdminNasabahController extends Controller
             aksi: 'admin_ubah_nasabah',
             objekTipe: 'Nasabah',
             objekId: $nasabah->id,
-            // Teks alamat tidak ditulis ke log agar tidak tersisa setelah anonimisasi (BR-18).
+
             keterangan: [
                 'nomor_nasabah' => $nasabah->nomor_nasabah,
                 'kategori_lama' => $alamatLama['kategori'],
@@ -209,9 +195,7 @@ class AdminNasabahController extends Controller
         return redirect()->route('admin.nasabah.index')->with('success', "Data nasabah {$nasabah->user->name} sudah diperbarui.");
     }
 
-    /**
-     * Aktifkan atau nonaktifkan nasabah (F-10).
-     */
+
     public function toggleStatus(User $user): RedirectResponse
     {
         try {
@@ -223,9 +207,7 @@ class AdminNasabahController extends Controller
         }
     }
 
-    /**
-     * Anonimisasi akun nasabah nonaktif (BR-18, F-43).
-     */
+
     public function anonimkan(Request $request, Nasabah $nasabah): RedirectResponse
     {
         $request->validate(['konfirmasi' => ['required', 'in:ANONIMKAN']], [

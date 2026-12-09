@@ -1,8 +1,5 @@
 @props(['items' => [], 'satuan' => '', 'judul' => 'Komposisi', 'tengah' => null, 'desimal' => 2, 'hitung' => false])
-{{--
-    Diagram donat murni CSS. $items: [['label' => ..., 'nilai' => ...], ...]
-    Teks lengkap tersedia di legenda (bisa dibaca pembaca layar), diagram hanya hiasan.
---}}
+
 @php
     $warna = ['#6fe0a2', '#f3c64f', '#5ec2e6', '#f08f6b', '#b79cf0', '#e58bb8', '#9ad46a', '#d6d6d6'];
     $data = collect($items)->map(function ($i) {

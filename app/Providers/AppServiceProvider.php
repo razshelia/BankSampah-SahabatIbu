@@ -12,17 +12,17 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /** Register services. */
+
     public function register(): void
     {
-        //
+
     }
 
-    /** Bootstrap services. */
+
     public function boot(): void
     {
         Model::shouldBeStrict(! app()->isProduction());
-        // Pagination ringkas.
+
         Paginator::defaultView('components.pagination');
         Paginator::defaultSimpleView('components.pagination');
 

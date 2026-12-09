@@ -122,7 +122,6 @@
         }
 
         inputs.forEach(inp => {
-            // hanya angka, koma, titik: tanda minus dan huruf tidak diterima
             inp.addEventListener('input', () => {
                 const bersih = inp.value.replace(/[^0-9.,]/g, '');
                 if (bersih !== inp.value) { inp.value = bersih; }
@@ -131,7 +130,6 @@
         });
         pilih.addEventListener('change', hitungTotal);
 
-        // tombol + dan − bergeser 0,25 dan tidak pernah di bawah 0
         form.querySelectorAll('[data-langkah]').forEach(tombol => {
             tombol.addEventListener('click', () => {
                 const inp = tombol.closest('.langkah').querySelector('.input-berat');
@@ -144,7 +142,6 @@
 
         hitungTotal();
 
-        // Ganti koma ke titik saat submit
         form.addEventListener('submit', function () {
             inputs.forEach(inp => {
                 if (inp.value) {

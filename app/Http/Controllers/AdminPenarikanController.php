@@ -11,9 +11,7 @@ use Throwable;
 
 class AdminPenarikanController extends Controller
 {
-    /**
-     * Tampilkan daftar pengajuan penarikan dana dengan filter status.
-     */
+
     public function index(Request $request): View
     {
         $status = $request->query('status');
@@ -40,9 +38,7 @@ class AdminPenarikanController extends Controller
         return view('admin.penarikan.index', compact('penarikanList', 'status', 'search'));
     }
 
-    /**
-     * Admin menyetujui pengajuan penarikan dana (F-29).
-     */
+
     public function setujui(PenarikanDana $penarikan): RedirectResponse
     {
         try {
@@ -56,9 +52,7 @@ class AdminPenarikanController extends Controller
         }
     }
 
-    /**
-     * Admin menolak pengajuan penarikan dana dengan alasan wajib (F-29).
-     */
+
     public function tolak(Request $request, PenarikanDana $penarikan): RedirectResponse
     {
         $validated = $request->validate([
@@ -80,9 +74,7 @@ class AdminPenarikanController extends Controller
         }
     }
 
-    /**
-     * Admin konfirmasi pencairan dana tunai / transfer (F-30).
-     */
+
     public function cairkan(Request $request, PenarikanDana $penarikan): RedirectResponse
     {
         $validated = $request->validate([

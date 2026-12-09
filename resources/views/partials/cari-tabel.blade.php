@@ -1,11 +1,4 @@
-{{--
-    Kotak cari untuk tabel yang datanya dibagi per halaman (pencarian dijalankan di server,
-    jadi mencakup semua halaman). Tabel tanpa halaman memakai pencarian di browser (tabel.js).
 
-    Pakai:  @include('partials.cari-tabel', ['placeholder' => 'Cari kode atau nama...'])
-    Opsi :  'cariParam' => nama parameter query (default 'q')
-            'cariHlm' => nama parameter halaman yang direset saat mencari (default 'page')
---}}
 @php
     $cariParam = $cariParam ?? 'q';
     $cariHlm = $cariHlm ?? 'page';

@@ -1,4 +1,4 @@
-{{-- Pagination ringkas: tombol kecil, nomor halaman dengan jendela sempit. --}}
+
 @if ($paginator->hasPages())
     @php
         $now = $paginator->currentPage();
