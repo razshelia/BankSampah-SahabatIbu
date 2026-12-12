@@ -12,7 +12,10 @@ class StandardErrorResponsesTest extends TestCase
         $this->get('/halaman-yang-tidak-ada')
             ->assertNotFound()
             ->assertDontSee('Halaman tidak ditemukan')
-            ->assertDontSee('three.min.js');
+            ->assertDontSee('three.min.js')
+            ->assertDontSee('Stack trace')
+            ->assertDontSee('vendor/laravel')
+            ->assertDontSee('C:\\laragon');
     }
 
     public function test_forbidden_error_uses_the_framework_response(): void
@@ -21,7 +24,10 @@ class StandardErrorResponsesTest extends TestCase
 
         $this->get('/test-error-terlarang')
             ->assertForbidden()
-            ->assertDontSee('Akun Ibu belum memiliki izin');
+            ->assertDontSee('Akun Ibu belum memiliki izin')
+            ->assertDontSee('Stack trace')
+            ->assertDontSee('vendor/laravel')
+            ->assertDontSee('C:\\laragon');
     }
 
     public function test_server_error_uses_the_framework_response_without_exposing_details(): void
@@ -34,5 +40,24 @@ class StandardErrorResponsesTest extends TestCase
             ->assertDontSee('Ada gangguan sementara')
             ->assertDontSee('detail internal')
             ->assertDontSee('three.min.js');
+    }
+
+    public function test_get_on_a_post_only_mutation_route_returns_safe_method_not_allowed(): void
+    {
+        config(['app.env' => 'production', 'app.debug' => false]);
+        $mutationRan = false;
+        Route::post('/test-mutasi-km07', function () use (&$mutationRan) {
+            $mutationRan = true;
+
+            return response('changed');
+        });
+
+        $this->get('/test-mutasi-km07')
+            ->assertStatus(405)
+            ->assertDontSee('changed')
+            ->assertDontSee('vendor/laravel')
+            ->assertDontSee('app/Http');
+
+        $this->assertFalse($mutationRan);
     }
 }

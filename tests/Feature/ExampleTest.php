@@ -2,14 +2,10 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
     public function test_the_application_returns_a_successful_response(): void
     {
         $response = $this->get('/login');
@@ -64,10 +60,26 @@ class ExampleTest extends TestCase
             ->assertSee('https://share.google/ijzkyY7dWiCSQ1ahh', false)
             ->assertSee('Peta lokasi Bank Sampah Sahabat Ibu di Jember')
             ->assertSee('maps?output=embed', false);
+        $response
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $this->assertStringContainsString(
             "frame-src 'self' https://www.google.com",
             (string) $response->headers->get('Content-Security-Policy')
         );
+    }
+
+    public function test_https_requests_receive_hsts(): void
+    {
+        config([
+            'app.env' => 'production',
+            'app.url' => 'https://sahabatibu.web.id',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
     }
 
     public function test_welcome_page_shows_the_about_us_description(): void

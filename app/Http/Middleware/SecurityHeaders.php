@@ -19,9 +19,10 @@ class SecurityHeaders
         };
 
         $https = $request->isSecure()
-            || (app()->isProduction() && str_starts_with((string) config('app.url'), 'https://'));
+            || (config('app.env') === 'production' && str_starts_with((string) config('app.url'), 'https://'));
 
         $isi('X-Content-Type-Options', 'nosniff');
+        $isi('X-Frame-Options', 'SAMEORIGIN');
         $isi('Referrer-Policy', (string) config('app.security.referrer_policy'));
 
         $csp = [];

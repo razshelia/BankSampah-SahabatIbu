@@ -16,9 +16,15 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
-        $proxy = env('TRUSTED_PROXIES');
-        if (is_string($proxy) && $proxy !== '') {
-            $middleware->trustProxies(at: $proxy === '*' ? '*' : array_map('trim', explode(',', $proxy)));
+        $trustedProxies = array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('TRUSTED_PROXIES', ''))
+        )));
+        if (env('APP_ENV', 'production') === 'production' && in_array('*', $trustedProxies, true)) {
+            throw new \LogicException('TRUSTED_PROXIES must list trusted proxy IP addresses or CIDR ranges in production.');
+        }
+        if ($trustedProxies !== []) {
+            $middleware->trustProxies(at: $trustedProxies);
         }
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
