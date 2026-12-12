@@ -74,12 +74,12 @@
         <label for="password"  class="blade-pos-relative" >
             Kata sandi baru
             <span class="pw-wrap blade-d-block-pos-relative" >
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required  class="blade-pr-44px-w-100-box-border-box" >
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required  class="blade-pr-44px-w-100-box-border-box" >
                 <button type="button" class="pw-eye blade-password-toggle" aria-label="Tampilkan kata sandi baru" aria-pressed="false" aria-controls="password" onclick="toggleProfilePassword('password', 'icon-profile-new-password', this, 'kata sandi baru')" >
                     <svg class="i blade-w-20px-h-20px" id="icon-profile-new-password" ><use href="#i-eye"/></svg>
                 </button>
             </span>
-            <small>Minimal 8 karakter, kombinasi huruf dan angka.</small>
+            <small>Minimal 10 karakter, kombinasi huruf dan angka.</small>
             @error('password')<span class="err" data-validation-error-for="password">{{ $message }}</span>@enderror
         </label>
 

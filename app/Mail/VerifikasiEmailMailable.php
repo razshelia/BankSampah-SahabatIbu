@@ -16,8 +16,20 @@ class VerifikasiEmailMailable extends Mailable
     public function __construct(
         public User $user,
         public string $verificationUrl,
-        public int $expireMinutes = 60,
+        public int $expireMinutes = 1440,
     ) {
+        $this->durasi = self::labelDurasi($expireMinutes);
+    }
+
+    public string $durasi = '';
+
+    public static function labelDurasi(int $menit): string
+    {
+        if ($menit >= 60 && $menit % 60 === 0) {
+            return ($menit / 60).' jam';
+        }
+
+        return $menit.' menit';
     }
 
     public function envelope(): Envelope

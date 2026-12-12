@@ -106,15 +106,18 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function sendEmailVerificationNotification(): void
     {
-        $expireMinutes = (int) Config::get('auth.verification.expire', 60);
-        $url = URL::temporarySignedRoute(
+        $expireMinutes = (int) Config::get('auth.verification.expire', 1440);
+
+        $path = URL::temporarySignedRoute(
             'verification.verify',
             now()->addMinutes($expireMinutes),
             [
                 'id' => $this->getKey(),
                 'hash' => sha1($this->getEmailForVerification()),
-            ]
+            ],
+            absolute: false
         );
+        $url = URL::to($path);
 
         Mail::to($this->email)->send(new VerifikasiEmailMailable($this, $url, $expireMinutes));
     }

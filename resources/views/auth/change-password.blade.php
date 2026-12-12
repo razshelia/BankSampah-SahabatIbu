@@ -25,9 +25,9 @@
         @endif
 
         <label for="password"  class="blade-pos-relative" >
-            Kata sandi baru (minimal 8 karakter, berisi huruf dan angka)
+            Kata sandi baru (minimal 10 karakter, berisi huruf dan angka)
             <span class="pw-wrap blade-d-block-pos-relative" >
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required autofocus  class="blade-pr-44px-w-100-box-border-box" >
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required autofocus  class="blade-pr-44px-w-100-box-border-box" >
                 <button type="button" onclick="togglePw('password','icon-cp-new')" aria-label="Tampilkan"  class="blade-password-toggle" >
                     <svg class="i blade-w-20px-h-20px" id="icon-cp-new" ><use href="#i-eye"/></svg>
                 </button>

@@ -4,7 +4,7 @@
 <section class="box g">
     <small class="kick">Pemulihan akun</small>
     <h1>Atur ulang <em>kata sandi</em></h1>
-    <p class="lead">Buat kata sandi baru. Gunakan minimal 8 karakter yang terdiri dari huruf dan angka.</p>
+    <p class="lead">Buat kata sandi baru. Gunakan minimal 10 karakter yang terdiri dari huruf dan angka.</p>
 
     <form class="f" method="POST" action="{{ route('password.reset.update') }}" novalidate>
         @csrf
@@ -18,7 +18,7 @@
 
         <label for="password">
             Kata sandi baru
-            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required autofocus>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required autofocus>
             @error('password')<span class="err blade-d-block" data-validation-error-for="password" >{{ $message }}</span>@enderror
         </label>
 

@@ -134,6 +134,7 @@ return [
             'maks_per_email' => (int) env('LOGIN_MAX_PER_EMAIL', 5),
             'maks_per_ip' => (int) env('LOGIN_MAX_PER_IP', 20),
             'detik' => 60,
+            'tingkat_detik' => [60, 300, 900],
         ],
         'penarikan' => [
             'batas_maksimal_umum' => (string) env('BATAS_PENARIKAN_UMUM', '100000'),
@@ -154,12 +155,12 @@ return [
         ],
         'csp' => [
             'default-src' => ["'self'"],
-            'script-src' => ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net'],
+            'script-src' => ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net', 'https://challenges.cloudflare.com'],
             'style-src' => ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
             'font-src' => ["'self'", 'https://fonts.gstatic.com'],
             'img-src' => ["'self'", 'data:', 'blob:'],
-            'connect-src' => ["'self'"],
-            'frame-src' => ["'self'", 'https://www.google.com'],
+            'connect-src' => ["'self'", 'https://challenges.cloudflare.com'],
+            'frame-src' => ["'self'", 'https://www.google.com', 'https://challenges.cloudflare.com'],
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],
             'form-action' => ["'self'"],

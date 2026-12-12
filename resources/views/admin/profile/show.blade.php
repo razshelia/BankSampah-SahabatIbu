@@ -16,8 +16,8 @@
     </label>
 
     <label for="password">
-        Kata sandi baru (minimal 8 karakter, berisi huruf dan angka)
-        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required>
+        Kata sandi baru (minimal 10 karakter, berisi huruf dan angka)
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" data-validation-pattern-message="Tambahkan minimal satu huruf dan satu angka." required>
         @error('password')<span class="err blade-d-block" data-validation-error-for="password" >{{ $message }}</span>@enderror
     </label>
 

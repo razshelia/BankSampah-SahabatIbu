@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\User;
+use App\Rules\KataSandiKuat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -136,13 +137,12 @@ class AdminNasabahController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
             ...Nasabah::aturanAlamat(),
-            'password' => ['required', 'string', 'min:8', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+            'password' => ['required', 'string', new KataSandiKuat($request->input('email'))],
         ], [
             ...Nasabah::pesanAlamat(),
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'telepon.regex' => 'Nomor telepon hanya boleh memuat angka dan tanda +.',
-            'password.regex' => 'Kata sandi harus minimal 8 karakter dan memuat huruf serta angka.',
         ]);
 
         try {

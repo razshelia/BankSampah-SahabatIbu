@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\LogAktivitas;
 use App\Models\Nasabah;
 use App\Models\User;
+use App\Rules\KataSandiKuat;
+use App\Rules\Turnstile;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
@@ -49,6 +52,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
             'remember' => ['sometimes', 'boolean'],
+            'cf-turnstile-response' => [new Turnstile],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Masukkan alamat email yang valid.',
@@ -57,6 +61,11 @@ class AuthController extends Controller
 
         $kunciEmail = Str::transliterate(Str::lower($validated['email']).'|'.$request->ip());
         $kunciIp = 'login-ip|'.$request->ip();
+
+        $sisaKunci = $this->sisaKunciLogin($kunciEmail);
+        if ($sisaKunci > 0) {
+            return $this->tolakTerlaluBanyak($request, $sisaKunci, 'email');
+        }
 
         if (RateLimiter::tooManyAttempts($kunciEmail, config('app.bank_sampah.login.maks_per_email'))) {
             return $this->tolakTerlaluBanyak($request, RateLimiter::availableIn($kunciEmail), 'email');
@@ -73,6 +82,8 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, (bool) ($validated['remember'] ?? false))) {
             RateLimiter::clear($kunciEmail);
+            RateLimiter::clear('login-tingkat|'.$kunciEmail);
+            Cache::forget('login-kunci|'.$kunciEmail);
 
             $this->startAuthenticatedSession($request);
 
@@ -91,6 +102,10 @@ class AuthController extends Controller
         RateLimiter::hit($kunciEmail, config('app.bank_sampah.login.detik'));
         RateLimiter::hit($kunciIp, config('app.bank_sampah.login.detik'));
 
+        if (RateLimiter::tooManyAttempts($kunciEmail, config('app.bank_sampah.login.maks_per_email'))) {
+            $this->pasangKunciLogin($kunciEmail);
+        }
+
         LogAktivitas::catat(
             aksi: 'login_gagal',
             keterangan: ['email' => $validated['email']]
@@ -99,6 +114,24 @@ class AuthController extends Controller
         return back()->withErrors([
             'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
         ])->onlyInput('email');
+    }
+
+    private function pasangKunciLogin(string $kunciEmail): void
+    {
+        $tingkat = RateLimiter::attempts('login-tingkat|'.$kunciEmail);
+        $daftar = array_values(array_filter((array) config('app.bank_sampah.login.tingkat_detik', [60, 300, 900])));
+        $detik = (int) ($daftar[min($tingkat, count($daftar) - 1)] ?? 60);
+
+        RateLimiter::hit('login-tingkat|'.$kunciEmail, 86400);
+        Cache::put('login-kunci|'.$kunciEmail, now()->timestamp + $detik, $detik);
+        RateLimiter::clear($kunciEmail);
+    }
+
+    private function sisaKunciLogin(string $kunciEmail): int
+    {
+        $sampai = (int) Cache::get('login-kunci|'.$kunciEmail, 0);
+
+        return max(0, $sampai - now()->timestamp);
     }
 
     private function tolakTerlaluBanyak(Request $request, int $detik, string $jenis): Response
@@ -174,14 +207,14 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
             ...Nasabah::aturanAlamat(),
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+            'password' => ['required', 'string', 'confirmed', new KataSandiKuat($request->input('email'))],
             'persetujuan_privasi' => ['accepted'],
+            'cf-turnstile-response' => [new Turnstile],
         ], [
             ...Nasabah::pesanAlamat(),
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'telepon.regex' => 'Format nomor telepon hanya boleh berisi angka dan tanda +.',
-            'password.regex' => 'Kata sandi harus terdiri dari minimal 8 karakter dan memuat kombinasi huruf dan angka.',
             'persetujuan_privasi.accepted' => 'Anda wajib menyetujui Kebijakan Privasi dan pemrosesan data pribadi untuk melanjutkan.',
         ]);
 
@@ -250,12 +283,12 @@ class AuthController extends Controller
         ]);
     }
 
-    public function verifyEmail(Request $request, string $id, string $hash): RedirectResponse
+    public function verifyEmail(Request $request, string $id, string $hash): View
     {
-        $user = $request->user();
+        $user = User::whereKey($id)->where('role', 'nasabah')->first();
 
-        if (! $user || (string) $user->getKey() !== (string) $id || ! hash_equals(sha1($user->getEmailForVerification()), (string) $hash)) {
-            abort(403, 'Tautan konfirmasi email tidak valid atau milik akun lain.');
+        if (! $user || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+            abort(403, 'Tautan konfirmasi email tidak valid.');
         }
 
         if (! $user->hasVerifiedEmail()) {
@@ -271,8 +304,13 @@ class AuthController extends Controller
             );
         }
 
-        return redirect()->route(User::loginRoute($user))
-            ->with('success', 'Alamat email Ibu sudah terverifikasi. Pendaftaran sekarang menunggu persetujuan pengurus.');
+        if (Auth::check() && (int) Auth::id() === (int) $user->id) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return view('auth.email-terverifikasi', ['status' => $user->fresh()->status]);
     }
 
     public function resendVerificationEmail(Request $request): RedirectResponse|Response
@@ -404,12 +442,11 @@ class AuthController extends Controller
     {
         $user = Auth::user();
         $mustChangePassword = $user->must_change_password;
-        $rules = ['password' => ['required', 'string', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/']];
+        $rules = ['password' => ['required', 'string', 'confirmed', new KataSandiKuat($user->email)]];
         if (! $mustChangePassword) {
             $rules['current_password'] = ['required', 'current_password'];
         }
         $validated = $request->validate($rules, [
-            'password.regex' => 'Kata sandi baru harus terdiri dari minimal 8 karakter, dengan huruf dan angka.',
             'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
         ]);
 
@@ -493,12 +530,11 @@ class AuthController extends Controller
         $validated = $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+            'password' => ['required', 'string', 'confirmed', new KataSandiKuat($request->input('email'))],
         ], [
             'token.required' => 'Token reset kata sandi wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Masukkan alamat email yang valid.',
-            'password.regex' => 'Kata sandi harus minimal 8 karakter dan memuat kombinasi huruf dan angka.',
         ]);
 
         $status = Password::reset(
@@ -563,9 +599,13 @@ class AuthController extends Controller
             ->with('clear_form_draft', 'complete-profile');
     }
 
-    public function showAccountStatus(): View|RedirectResponse
+    public function showAccountStatus(Request $request): View|RedirectResponse
     {
         $user = Auth::user();
+
+        if ($keluar = \App\Http\Middleware\EnsureAccountActive::akhiriBilaBaruDisetujui($request)) {
+            return $keluar;
+        }
 
         if ($user->role === 'admin' || $user->status === \App\Models\User::STATUS_AKTIF) {
             return $user->role === 'admin'
@@ -578,6 +618,10 @@ class AuthController extends Controller
         }
 
         $nasabah = $user->nasabah;
+
+        if ($user->status === \App\Models\User::STATUS_MENUNGGU) {
+            $request->session()->put('menunggu_persetujuan', $user->id);
+        }
 
         return view('auth.status-pendaftaran', compact('user', 'nasabah'));
     }

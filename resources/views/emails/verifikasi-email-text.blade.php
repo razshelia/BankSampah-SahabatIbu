@@ -6,7 +6,7 @@ Halo Ibu {{ $user->name }},
 Kami menerima pendaftaran nasabah atas alamat email {{ $user->email }}.
 Buka tautan berikut untuk membuktikan kepemilikan email sebelum pengurus memeriksa data Ibu:
 
-{{ $verificationUrl }}
+{!! $verificationUrl !!}
 
-Tautan ini berlaku selama {{ $expireMinutes }} menit.
+Tautan ini berlaku selama {{ $durasi }}.
 Jika Ibu tidak merasa mendaftar di Bank Sampah Sahabat Ibu, abaikan pesan ini.

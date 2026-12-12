@@ -166,7 +166,7 @@ class EmailVerificationFlowTest extends TestCase
             ->assertSee('Pendaftaran tersimpan');
     }
 
-    public function test_valid_signed_link_verifies_email_and_invalid_expired_or_other_user_links_are_rejected(): void
+    private function kirimPendaftaranDanAmbilTautan(): array
     {
         Mail::fake();
         $this->post(route('register'), $this->registerPayload())->assertRedirect(route('verification.notice'));
@@ -179,56 +179,178 @@ class EmailVerificationFlowTest extends TestCase
         });
         $this->assertNotNull($sentUrl);
 
-        // Tampered signature rejected
-        $this->actingAs($user)
-            ->get($sentUrl . 'tampered')
-            ->assertForbidden();
-        $this->assertNull($user->fresh()->email_verified_at);
+        return [$user, $sentUrl];
+    }
 
-        // Belongs to another user rejected
-        $otherUser = User::forceCreate([
-            'name' => 'Warga Lain',
-            'email' => 'warga.lain@example.test',
-            'password' => Hash::make('Password123'),
-            'role' => 'nasabah',
-            'status' => User::STATUS_MENUNGGU,
-        ]);
-        $this->actingAs($otherUser)
-            ->get($sentUrl)
-            ->assertForbidden();
-        $this->assertNull($user->fresh()->email_verified_at);
+    public function test_valid_link_verifies_email_without_login_and_shows_verified_page(): void
+    {
+        [$user, $sentUrl] = $this->kirimPendaftaranDanAmbilTautan();
 
-        // Unauthenticated rejected (redirected to login without verifying)
         $this->flushSession();
         $this->app['auth']->forgetGuards();
-        $this->get($sentUrl)->assertRedirect(route('login'));
-        $this->assertNull($user->fresh()->email_verified_at);
 
-        // Expired link rejected
-        $this->travel(61)->minutes();
-        $this->actingAs($user)
-            ->get($sentUrl)
-            ->assertForbidden();
-        $this->assertNull($user->fresh()->email_verified_at);
-        $this->travelBack();
-
-        // Fresh valid link succeeds
-        $freshUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes((int) Config::get('auth.verification.expire', 60)),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
-
-        $this->actingAs($user)
-            ->get($freshUrl)
-            ->assertRedirect(route('account.status'));
+        $this->get($sentUrl)
+            ->assertOk()
+            ->assertSee('sudah terverifikasi')
+            ->assertSee(route('login'), false);
+        $this->assertGuest();
 
         $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertSame(User::STATUS_MENUNGGU, $user->fresh()->status);
         $this->assertDatabaseHas('log_aktivitas', [
             'aksi' => 'verifikasi_email_berhasil',
             'objek_tipe' => 'User',
             'objek_id' => $user->id,
         ]);
+
+        $this->get($sentUrl)->assertOk()->assertSee('sudah terverifikasi');
+        $this->assertSame(1, LogAktivitas::where('aksi', 'verifikasi_email_berhasil')->where('objek_id', $user->id)->count());
+    }
+
+    public function test_verifying_while_logged_in_ends_the_session_so_the_user_logs_in_again(): void
+    {
+        [$user, $sentUrl] = $this->kirimPendaftaranDanAmbilTautan();
+
+        $this->actingAs($user)->get($sentUrl)->assertOk()->assertSee('sudah terverifikasi');
+
+        $this->assertGuest();
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_link_is_still_valid_when_host_or_scheme_differs_from_the_email(): void
+    {
+        [$user, $sentUrl] = $this->kirimPendaftaranDanAmbilTautan();
+
+        $path = parse_url($sentUrl, PHP_URL_PATH).'?'.parse_url($sentUrl, PHP_URL_QUERY);
+        $this->assertStringContainsString('signature=', $path);
+
+        $this->get('https://proxy-lain.example.test'.$path)->assertOk()->assertSee('sudah terverifikasi');
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_plain_text_email_keeps_the_link_unescaped(): void
+    {
+        [$user, $sentUrl] = $this->kirimPendaftaranDanAmbilTautan();
+
+        $mail = new VerifikasiEmailMailable($user, $sentUrl, 1440);
+        $teks = view('emails.verifikasi-email-text', [
+            'user' => $user,
+            'verificationUrl' => $sentUrl,
+            'expireMinutes' => 1440,
+            'durasi' => $mail->durasi,
+        ])->render();
+
+        $this->assertStringContainsString($sentUrl, $teks);
+        $this->assertStringNotContainsString('&amp;', $teks);
+        $this->assertStringContainsString('24 jam', $teks);
+    }
+
+    public function test_tampered_expired_and_wrong_hash_links_show_a_friendly_page_and_do_not_verify(): void
+    {
+        [$user, $sentUrl] = $this->kirimPendaftaranDanAmbilTautan();
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+
+        $this->get($sentUrl.'x')
+            ->assertForbidden()
+            ->assertSee('sudah tidak berlaku')
+            ->assertDontSee('Invalid signature');
+        $this->assertNull($user->fresh()->email_verified_at);
+
+        $hashSalah = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1('orang.lain@example.test')],
+            absolute: false
+        );
+        $this->get($hashSalah)->assertForbidden();
+        $this->assertNull($user->fresh()->email_verified_at);
+
+        $menit = (int) Config::get('auth.verification.expire', 1440);
+        $this->assertSame(1440, $menit);
+        $this->travel($menit + 1)->minutes();
+        $this->get($sentUrl)
+            ->assertForbidden()
+            ->assertSee('sudah tidak berlaku')
+            ->assertSee('24 jam');
+        $this->assertNull($user->fresh()->email_verified_at);
+        $this->travelBack();
+
+        $this->travel($menit - 60)->minutes();
+        $this->get($sentUrl)->assertOk();
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->travelBack();
+    }
+
+    public function test_link_for_admin_account_is_rejected(): void
+    {
+        $this->seed(AdminSeeder::class);
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $admin->id, 'hash' => sha1($admin->email)],
+            absolute: false
+        );
+
+        $this->get($url)->assertForbidden();
+    }
+
+    public function test_approved_registrant_must_log_in_again_instead_of_entering_directly(): void
+    {
+        $user = User::forceCreate([
+            'name' => 'Warga Menunggu',
+            'email' => 'menunggu@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'nasabah',
+            'status' => User::STATUS_MENUNGGU,
+            'email_verified_at' => now(),
+        ]);
+        Nasabah::forceCreate([
+            'user_id' => $user->id,
+            'nomor_nasabah' => 'NSB-9991',
+            'telepon' => '081200000001',
+            'alamat' => 'Blok A No. 1',
+            'saldo' => 0,
+        ]);
+
+        $user = User::findOrFail($user->id);
+        $this->actingAs($user)->get(route('account.status'))->assertOk();
+
+        $user->forceFill(['status' => User::STATUS_AKTIF])->save();
+
+        $this->get(route('nasabah.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('success');
+        $this->assertGuest();
+        $this->assertDatabaseHas('log_aktivitas', ['aksi' => 'masuk_ulang_setelah_disetujui', 'objek_id' => $user->id]);
+
+        $this->post(route('login'), ['email' => 'menunggu@example.test', 'password' => 'Password123'])
+            ->assertRedirect(route('nasabah.dashboard'));
+        $this->get(route('nasabah.dashboard'))->assertOk();
+    }
+
+    public function test_active_user_who_never_waited_is_not_forced_to_log_in_again(): void
+    {
+        $user = User::forceCreate([
+            'name' => 'Warga Aktif',
+            'email' => 'aktif@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'nasabah',
+            'status' => User::STATUS_AKTIF,
+            'email_verified_at' => now(),
+        ]);
+        Nasabah::forceCreate([
+            'user_id' => $user->id,
+            'nomor_nasabah' => 'NSB-9992',
+            'telepon' => '081200000002',
+            'alamat' => 'Blok A No. 2',
+            'saldo' => 0,
+        ]);
+
+        $this->actingAs($user)->get(route('nasabah.dashboard'))->assertOk();
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_resend_verification_email_is_strictly_throttled(): void

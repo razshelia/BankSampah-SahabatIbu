@@ -21,7 +21,7 @@
                     <a href="{{ $verificationUrl }}" style="display:inline-block;padding:14px 26px;background-color:#1b5c34;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;border-radius:999px;">Konfirmasi Email Saya</a>
                 </p>
 
-                <p style="margin:0 0 12px;font-size:14px;color:#4a5d48;">Tautan ini berlaku selama {{ $expireMinutes }} menit. Jika tombol di atas tidak berfungsi, salin dan buka tautan berikut di browser:</p>
+                <p style="margin:0 0 12px;font-size:14px;color:#4a5d48;">Tautan ini berlaku selama {{ $durasi }}. Jika tombol di atas tidak berfungsi, salin dan buka tautan berikut di browser:</p>
                 <p style="margin:0 0 18px;font-size:13px;word-break:break-all;color:#1b5c34;">{{ $verificationUrl }}</p>
 
                 <p style="margin:0;font-size:13.5px;color:#5a6b58;">Jika Ibu tidak merasa mendaftar di Bank Sampah Sahabat Ibu, abaikan pesan ini.</p>

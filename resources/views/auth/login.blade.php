@@ -41,6 +41,8 @@
             Ingat Saya
         </label>
 
+        <x-turnstile />
+
         <button class="btn" type="submit">Masuk</button>
     </form>
 

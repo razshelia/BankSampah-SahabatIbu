@@ -2861,3 +2861,5 @@ html.scroll-observer-ready .onboarding-pair.in{opacity:1;transform:none}
     display: grid;
     gap: 12px;
 }
+
+.turnstile-kotak{margin:14px 0;min-height:65px}
